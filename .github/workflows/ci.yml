@@ -17,6 +17,8 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      # On Linux, Chinese captions burn in Noto Sans CJK (captionFontForText). The runner image
+      # ships no CJK font, so without this package the caption burn tests cannot see the words.
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-cjk
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
