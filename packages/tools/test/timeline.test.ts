@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
@@ -9,7 +9,7 @@ import { resolveFfmpegTools } from '@orkas/video-studio-core';
 import * as renderTool from '../src/render/render.js';
 import * as timelineTool from '../src/composition/timeline.js';
 import { checkTimeline, renderTimeline, shipTimeline, timelineStatus } from '../src/composition/timeline-actions.js';
-import { importTimelineAssets, prepareTimeline, withTimelineLock } from '../src/composition/timeline.js';
+import { importTimelineAssets, prepareTimeline, TIMELINE_SHIP_VIDEO_ID_DESCRIPTION, TIMELINE_VIDEO_ID_DESCRIPTION, withTimelineLock } from '../src/composition/timeline.js';
 import { importedScreensMessage } from '../src/composition/screens.js';
 const roots: string[] = [];
 afterEach(() => { vi.restoreAllMocks(); for (const p of roots.splice(0)) rmSync(p, { recursive: true, force: true }); });
@@ -170,6 +170,30 @@ describe('manifest v3 HyperFrames bridge', () => {
     expect(existsSync(lock)).toBe(true);
   });
 
+  // 2026-12-06: a video copied to a Turkish-named folder was refused twice by a message that named
+  // no rule. Each timeline command says which names a video id can take, and changes nothing.
+  it('says which names a video id can take when one is refused, and leaves every file as it was', async () => {
+    const { production, project } = setup();
+    const manifest = readFileSync(join(project, 'manifest.json'), 'utf8');
+    const input = join(production, 'final.mp4');
+    writeFileSync(input, 'existing render');
+    const refusal = 'video_id must be the timeline folder name under videos/, not a path. Use only ASCII letters, digits, _ and -, starting with a letter or digit (e.g. product-demo_01).';
+    // The CLI and MCP describe the same rule beside the field, before a name is refused.
+    for (const described of [TIMELINE_VIDEO_ID_DESCRIPTION, TIMELINE_SHIP_VIDEO_ID_DESCRIPTION]) expect(described).toContain(refusal.split('not a path. ')[1]);
+    for (const invalid of ['产品演示', 'ana-türkçe', '-demo', '../other', 'videos/main', 'a b']) {
+      await expect(prepareTimeline({ production, video_id: invalid })).rejects.toThrow(refusal);
+      await expect(timelineStatus({ production, video_id: invalid })).rejects.toThrow(refusal);
+      await expect(checkTimeline({ production, video_id: invalid })).rejects.toThrow(refusal);
+      await expect(renderTimeline({ production, video_id: invalid, output: join(production, 'out.mp4') })).rejects.toThrow(refusal);
+      await expect(shipTimeline({ production, video_id: invalid, input })).rejects.toThrow(refusal);
+    }
+    expect(readdirSync(join(production, 'videos'))).toEqual(['main']);
+    expect(readFileSync(join(project, 'manifest.json'), 'utf8')).toBe(manifest);
+    expect(readFileSync(input, 'utf8')).toBe('existing render');
+    expect(existsSync(join(production, 'versions.json'))).toBe(false);
+    expect(existsSync(join(production, 'out.mp4'))).toBe(false);
+    expect((await prepareTimeline({ production, video_id: 'main' })).ok).toBe(true);
+  });
   it('refuses to replace an independently authored legacy manifest', async () => {
     const { production, project } = setup();
     writeFileSync(join(project, 'composition-manifest.json'), '{"owned":"by-user"}');

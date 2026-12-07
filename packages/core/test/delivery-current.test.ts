@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   assessDeliveredExpectations, assessCutsOffBeat, assessHeldShot, assessMotionAgainstReference, assessNarrationOverSpeech, assessSilentStretches,
-  heardFrameSamples, heldStillScenes, heldStillsDeliveredMessage, heldStillsFinding, heldStillsMessage, linePlaybacks, narrationPlaybackFindings,
+  heardFrameSamples, heldStillScenes, heldStillsDeliveredMessage, heldStillsFinding, heldStillsMessage, heldStillsStop, linePlaybacks, narrationPlaybackFindings,
   NARRATION_PLAYBACK_RATE, originalAudioComparable, originalAudioHeard, originalAudioUnverifiedIssue, parseDeliveredAudioMeasurement,
   parseMotionSamples, parseVisualHints, quarterMedians, REFERENCE_MOTION_CODE, referenceComparisonReport, referenceMoments, referenceMotionIssue,
   spreadIndexes, type LinePlayback,
@@ -104,6 +104,39 @@ describe('a video built from held stills', () => {
     expect(heldStillScenes([{ startSec: 0, endSec: 5 }], story([{ startSec: 2, endSec: 4 }, { startSec: 1, endSec: 3 }]))).toEqual([{ id: 'story', seconds: 2 }]);
   });
 
+  // 2026-12-07: two explainers and a training video went out as cards of points or one diagram
+  // standing still 94–98% of the time. A diagram whose parts come in as the voice names them
+  // measures 68–88% still, so the page counts only with the pictures, past 90%, and not on the canvas.
+  it('stops pictures held past half, and pictures and the page together past 90% except on the canvas', () => {
+    const page = [
+      { id: 'points', startSec: 0, endSec: 5, footage: [], pictures: false },
+      { id: 'summary', startSec: 5, endSec: 10, footage: [], pictures: false },
+    ];
+    expect(heldStillsStop([{ startSec: 0, endSec: 10 }], page, 10)).toEqual({ share: 1, scenes: [{ id: 'points', seconds: 5 }, { id: 'summary', seconds: 5 }] });
+    expect(heldStillsStop([{ startSec: 0, endSec: 8.5 }], page, 10)).toBeNull();
+    expect(heldStillsStop([{ startSec: 0, endSec: 10 }], page, 10, false)).toBeNull();
+
+    const mixed = [
+      { id: 'hook', startSec: 0, endSec: 2, footage: [], pictures: true },
+      { id: 'points', startSec: 2, endSec: 6, footage: [], pictures: false },
+    ];
+    expect(heldStillsStop([{ startSec: 0, endSec: 6 }], mixed, 6)).toEqual({ share: 1, scenes: [{ id: 'points', seconds: 4 }, { id: 'hook', seconds: 2 }] });
+    expect(heldStillsStop([{ startSec: 0, endSec: 6 }], mixed, 6, false)).toBeNull();
+
+    // Pictures past half name only the pictures, on the canvas too; footage that plays is never counted.
+    const promo = [
+      { id: 'hook', startSec: 0, endSec: 4, footage: [], pictures: true },
+      { id: 'points', startSec: 4, endSec: 5, footage: [], pictures: false },
+      { id: 'street', startSec: 5, endSec: 6, footage: [{ startSec: 5, endSec: 6 }], pictures: true },
+    ];
+    for (const pageCounts of [true, false]) {
+      const stop = heldStillsStop([{ startSec: 0, endSec: 6 }], promo, 6, pageCounts);
+      expect(stop?.scenes).toEqual([{ id: 'hook', seconds: 4 }]);
+      expect(stop?.share).toBeCloseTo(4 / 6, 5);
+    }
+    expect(heldStillsStop([{ startSec: 0, endSec: 6 }], promo, 0)).toBeNull();
+  });
+
   it('gives the canvas the share held and the scenes the message names', () => {
     const held = ['a', 'b', 'c', 'd', 'e'].map((id, index) => ({ id, seconds: 5 - index }));
     expect(heldStillsFinding(0.764, held)).toEqual({ percent: 76, scenes: held.slice(0, 4) });
@@ -112,7 +145,7 @@ describe('a video built from held stills', () => {
 
   it('says which scenes stand still and how to make them move, then what to say once delivered', () => {
     const held = [{ id: 'hook', seconds: 2 }, { id: 'site', seconds: 2 }];
-    expect(heldStillsMessage(0.66, held)).toBe('66% of this video is a still frame held for a second or more, so it plays as a slideshow. It stands still in scenes "hook" (2.0 s), "site" (2.0 s). Make those scenes move, then render and deliver again: where the shot need not be the user\'s own, such as a place or people using this kind of thing, put in footage the user supplies or a generated clip; where it is the user\'s own product or photo, move across it with a slow push in, pan or scroll; on a screen of a site or app, show the step the line names done on it with ./assets/vendor/screen-demo.js (timeline.md).');
+    expect(heldStillsMessage(0.66, held)).toBe('66% of this video is a still frame held for a second or more, so it plays as a slideshow. It stands still in scenes "hook" (2.0 s), "site" (2.0 s). Make those scenes move, then render and deliver again: where the shot need not be the user\'s own, such as a place or people using this kind of thing, put in footage the user supplies or a generated clip; where it is the user\'s own product or photo, move across it with a slow push in, pan or scroll; on a screen of a site or app, show the step the line names done on it with ./assets/vendor/screen-demo.js (timeline.md); in a scene drawn in the page, such as a diagram or a card of points, bring in each part as the voice names it and draw the thing the line is about instead of holding its words (explainer.md).');
     expect(heldStillsMessage(0.7, [{ id: 'screens', seconds: 4 }])).toContain('It stands still in scene "screens" (4.0 s).');
     expect(heldStillsMessage(0.9, ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => ({ id, seconds: 1 })))).toContain('"d" (1.0 s) and 2 more.');
     expect(heldStillsDeliveredMessage(0.66, held)).toBe('66% of this video still stands still after one round of changes, in scenes "hook" (2.0 s), "site" (2.0 s). It is delivered as it is: say in your reply which scenes still hold still, so the user can ask for more movement.');

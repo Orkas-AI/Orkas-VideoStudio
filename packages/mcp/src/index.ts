@@ -122,12 +122,12 @@ server.tool(
 server.tool('composition_prepare', 'Create a HyperFrames scaffold from composition-manifest.json without overwriting authored HTML.', { project: z.string() }, ({ project }) => format(compositionTool.prepareComposition(project), project));
 server.tool('composition_reconcile', 'Apply manifest timing/audio metadata while preserving authored visual content.', { project: z.string() }, ({ project }) => format(compositionTool.reconcileComposition(project), project));
 
-server.tool('timeline_prepare', 'Timeline prepare.', { production: z.string(), video_id: z.string().optional() }, (p) => format(compositionTool.prepareTimeline(p), p.production));
-server.tool('timeline_status', 'Timeline status.', { production: z.string(), video_id: z.string().optional() }, (p) => format(compositionTool.timelineStatus(p)));
-server.tool('timeline_check', 'Timeline check.', { production: z.string(), video_id: z.string().optional() }, (p) => format(compositionTool.checkTimeline(p)));
-server.tool('timeline_snapshot', 'Timeline snapshot.', { production: z.string(), video_id: z.string().optional(), output: z.string() }, (p) => format(compositionTool.snapshotTimeline(p)));
-server.tool('timeline_render', 'Timeline render.', { production: z.string(), video_id: z.string().optional(), output: z.string(), quality: z.enum(['draft', 'high']).optional() }, (p) => format(compositionTool.renderTimeline(p), p.production));
-server.tool('timeline_ship', 'Timeline ship.', { production: z.string(), video_id: z.string().optional(), input: z.string(), accept_findings: z.array(z.string()).max(32).optional(), accept_reason: z.string().optional(), cut_to_beat: z.boolean().optional(), reference: z.string().optional().describe('Video this one was made from; delivery sets the two side by side and names the quarters that move much less'), expect: z.object({ durationSec: z.number().positive().optional().describe('Requested duration in seconds, if known. A difference is advisory, including when video_id is set.'), aspect: z.string().optional(), audio: z.boolean().optional(), captions: z.boolean().optional().describe('Deprecated and ignored: burned captions cannot be read from the container') }).strict().optional() }, (p) => format(compositionTool.shipTimeline(p), p.production));
+server.tool('timeline_prepare', 'Timeline prepare.', { production: z.string(), video_id: z.string().optional().describe(compositionTool.TIMELINE_VIDEO_ID_DESCRIPTION) }, (p) => format(compositionTool.prepareTimeline(p), p.production));
+server.tool('timeline_status', 'Timeline status.', { production: z.string(), video_id: z.string().optional().describe(compositionTool.TIMELINE_VIDEO_ID_DESCRIPTION) }, (p) => format(compositionTool.timelineStatus(p)));
+server.tool('timeline_check', 'Timeline check.', { production: z.string(), video_id: z.string().optional().describe(compositionTool.TIMELINE_VIDEO_ID_DESCRIPTION) }, (p) => format(compositionTool.checkTimeline(p)));
+server.tool('timeline_snapshot', 'Timeline snapshot.', { production: z.string(), video_id: z.string().optional().describe(compositionTool.TIMELINE_VIDEO_ID_DESCRIPTION), output: z.string() }, (p) => format(compositionTool.snapshotTimeline(p)));
+server.tool('timeline_render', 'Timeline render.', { production: z.string(), video_id: z.string().optional().describe(compositionTool.TIMELINE_VIDEO_ID_DESCRIPTION), output: z.string(), quality: z.enum(['draft', 'high']).optional() }, (p) => format(compositionTool.renderTimeline(p), p.production));
+server.tool('timeline_ship', 'Timeline ship.', { production: z.string(), video_id: z.string().optional().describe(compositionTool.TIMELINE_SHIP_VIDEO_ID_DESCRIPTION), input: z.string(), accept_findings: z.array(z.string()).max(32).optional(), accept_reason: z.string().optional(), cut_to_beat: z.boolean().optional(), reference: z.string().optional().describe('Video this one was made from; delivery sets the two side by side and names the quarters that move much less'), expect: z.object({ durationSec: z.number().positive().optional().describe('Requested duration in seconds, if known. A difference is advisory, including when video_id is set.'), aspect: z.string().optional(), audio: z.boolean().optional(), captions: z.boolean().optional().describe('Deprecated and ignored: burned captions cannot be read from the container') }).strict().optional() }, (p) => format(compositionTool.shipTimeline(p), p.production));
 server.tool('timeline_import', 'Timeline import.', { production: z.string(), video_id: z.string().optional(), inputs: z.array(z.string()).min(1).max(100) }, (p) => format(compositionTool.importTimelineAssets(p), p.production));
 
 // --- edit (ffmpeg) ---------------------------------------------------------
@@ -152,6 +152,17 @@ server.tool(
   (a) => format(edit.reframe(a, editProgress)),
 );
 server.tool('edit_burnsubs', 'Burn captions, optionally covering a measured band of old captions.', { input: z.string(), srt: z.string(), output: z.string(), cover: z.object({ top: z.number(), bottom: z.number() }).optional() }, ({ input, srt, output, cover }) => format(edit.burnsubs(input, srt, output, { ...editProgress, cover })));
+server.tool(
+  'edit_captions',
+  'Write an .srt of the words said in a finished cut from its word-level transcript: short phrases in step with the speech, each line fitting the frame; optional highlighted terms, corrected words and headings at the top. Burn it with edit_burnsubs.',
+  {
+    input: z.string(), transcript: z.string(), output: z.string(),
+    emphasis: z.array(z.string()).optional().describe('Words or numbers to highlight wherever they are said'),
+    fixes: z.record(z.string()).optional().describe('What the transcript misheard, mapped to what was said'),
+    headings: z.record(z.string()).optional().describe('The words that bring a heading in, mapped to the heading shown at the top until the next'),
+  },
+  (a) => format(edit.captions(a, editProgress)),
+);
 server.tool(
   'edit_overlay',
   'Composite an overlay image/video at (x,y).',
@@ -317,10 +328,10 @@ server.tool(
     output: z.string(),
     model: z.string().optional(),
     size: z.string().optional(),
-    reference_images: z.array(z.string()).max(4).optional(),
-    reference_image_urls: z.array(z.string()).max(4).optional(),
+    reference_images: z.array(z.string()).max(4).optional().describe('Local reference image paths. Max 4 across paths and URLs combined.'),
+    reference_image_urls: z.array(z.string()).max(4).optional().describe('Public reference image URLs. Max 4 across paths and URLs combined.'),
     reference_bindings: z.array(z.object({
-      index: z.number().int().nonnegative(),
+      index: z.number().int().nonnegative().describe('Zero-based; local paths come before URLs.'),
       role: z.enum(['style', 'identity', 'composition', 'structure', 'content', 'mask', 'edit_source']),
       strength: z.number().min(0).max(1).optional(),
       preserve: z.array(z.string()).optional(),

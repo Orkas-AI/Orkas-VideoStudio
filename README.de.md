@@ -297,7 +297,7 @@ Führen Sie `ovs <command> --help` aus, um die typisierten Eingaben jedes Befehl
 |---|---|
 | Einrichtung | `doctor`, `skills [--install]`, `skill <name>` |
 | Produktion | `timeline import · prepare · status · check · snapshot · render · ship`, `studio` |
-| Schnitt (ffmpeg) | `edit probe · trim · concat · reframe · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
+| Schnitt (ffmpeg) | `edit probe · trim · concat · reframe · captions · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
 | Analyse | `transcribe`, `phrases`, `silence`, `scenes`, `quality`, `beats`, `activity` |
 | Sprecherstimme | `narration timing · fit`, `speech-capabilities`, `speak` |
 | Generierung | `image`, `image-prepare`, `video`, `video-models`, `video-params` |

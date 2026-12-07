@@ -297,7 +297,7 @@ ovs video-params --request '{"duration":5,"ratio":"9:16"}' # what that request w
 |---|---|
 | 設定 | `doctor`、`skills [--install]`、`skill <name>` |
 | 製作 | `timeline import · prepare · status · check · snapshot · render · ship`、`studio` |
-| 剪輯（ffmpeg） | `edit probe · trim · concat · reframe · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
+| 剪輯（ffmpeg） | `edit probe · trim · concat · reframe · captions · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
 | 分析 | `transcribe`、`phrases`、`silence`、`scenes`、`quality`、`beats`、`activity` |
 | 旁白 | `narration timing · fit`、`speech-capabilities`、`speak` |
 | 生成 | `image`、`image-prepare`、`video`、`video-models`、`video-params` |

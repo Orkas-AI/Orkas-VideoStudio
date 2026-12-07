@@ -295,6 +295,33 @@ suite('normalize-loudness reaches the delivery loudness (real ffmpeg)', () => {
     await run(bins.ffmpeg as string, buildNormalizeLoudnessArgs(quiet, single));
     expect(Math.abs(integrated(single) + 14)).toBeGreaterThan(2);
   }, 120_000);
+
+  // Normalizing cut the end of the sound: loudnorm flushes in 100 ms blocks and its last,
+  // partial block could lose audible samples, including on a track longer than its picture.
+  it.each([6, 6.4])('keeps a %s-second audio track whole when normalizing a six-second picture', async (audioSeconds) => {
+    const input = join(dir, `tail-${audioSeconds}.mp4`);
+    const output = join(dir, `tail-${audioSeconds}-normalized.mp4`);
+    const made = spawnSync(bins.ffmpeg as string, ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=blue:s=160x90:r=25:d=6',
+      '-f', 'lavfi', '-i', `sine=frequency=440:sample_rate=48000:duration=${audioSeconds},volume=4,aformat=channel_layouts=stereo`,
+      '-c:v', 'libx264', '-c:a', 'aac', input], { encoding: 'utf8', timeout: 15_000 });
+    expect(made.status, made.stderr).toBe(0);
+    const durations = (file: string) => {
+      const probed = spawnSync(bins.ffprobe as string, ['-v', 'error', '-show_entries', 'stream=codec_type,duration', '-of', 'json', file], { encoding: 'utf8', timeout: 15_000 });
+      expect(probed.status, probed.stderr).toBe(0);
+      return (JSON.parse(probed.stdout).streams as Array<{ codec_type: string; duration: string }>).map((stream) => [stream.codec_type, Number(stream.duration)]);
+    };
+    expect(durations(input)).toEqual([['video', 6], ['audio', audioSeconds]]);
+    await normalizeLoudness(input, output);
+    expect(durations(output)).toEqual([['video', 6], ['audio', audioSeconds]]);
+    const decoded = spawnSync(bins.ffmpeg as string, ['-v', 'error', '-i', output, '-map', '0:a:0', '-ac', '1', '-ar', '8000', '-f', 'f32le', 'pipe:1'], { timeout: 15_000, maxBuffer: 1 << 24 });
+    expect(decoded.status, decoded.stderr.toString()).toBe(0);
+    // A container can report the right end even when samples were dropped; allow one AAC frame of rounding.
+    expect(decoded.stdout.length / 4 / 8000).toBeGreaterThanOrEqual(audioSeconds - 1024 / 48000);
+    const tail = decoded.stdout.subarray((Math.round(audioSeconds * 8000) - 800) * 4);
+    let energy = 0;
+    for (let offset = 0; offset + 4 <= tail.length; offset += 4) energy += tail.readFloatLE(offset) ** 2;
+    expect(energy / (tail.length / 4)).toBeGreaterThan(0.0001);
+  }, 120_000);
 });
 
 // A cut at a place in the music (start 3.005s into a 4s clip) returned a 0.97s piece

@@ -297,7 +297,7 @@ ovs video-params --request '{"duration":5,"ratio":"9:16"}' # what that request w
 |---|---|
 | การตั้งค่า | `doctor`, `skills [--install]`, `skill <name>` |
 | โปรดักชัน | `timeline import · prepare · status · check · snapshot · render · ship`, `studio` |
-| ตัดต่อ (ffmpeg) | `edit probe · trim · concat · reframe · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
+| ตัดต่อ (ffmpeg) | `edit probe · trim · concat · reframe · captions · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
 | วิเคราะห์ | `transcribe`, `phrases`, `silence`, `scenes`, `quality`, `beats`, `activity` |
 | เสียงบรรยาย | `narration timing · fit`, `speech-capabilities`, `speak` |
 | การสร้างสื่อ | `image`, `image-prepare`, `video`, `video-models`, `video-params` |

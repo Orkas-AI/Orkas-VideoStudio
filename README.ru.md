@@ -297,7 +297,7 @@ ovs video-params --request '{"duration":5,"ratio":"9:16"}' # what that request w
 |---|---|
 | Настройка | `doctor`, `skills [--install]`, `skill <name>` |
 | Рабочая папка | `timeline import · prepare · status · check · snapshot · render · ship`, `studio` |
-| Монтаж (ffmpeg) | `edit probe · trim · concat · reframe · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
+| Монтаж (ffmpeg) | `edit probe · trim · concat · reframe · captions · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
 | Анализ | `transcribe`, `phrases`, `silence`, `scenes`, `quality`, `beats`, `activity` |
 | Озвучка | `narration timing · fit`, `speech-capabilities`, `speak` |
 | Генерация | `image`, `image-prepare`, `video`, `video-models`, `video-params` |

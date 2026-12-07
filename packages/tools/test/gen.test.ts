@@ -602,6 +602,29 @@ describe('generateImage (OpenAI-compatible)', () => {
       await srv.close();
     }
   });
+
+  it('refuses five references across local paths and URLs before any request', async () => {
+    const reference = join(dir, 'combined-local.png');
+    writeFileSync(reference, VALID_PNG);
+    const srv = await startServer((_req, res) => { res.writeHead(500); res.end(); });
+    const out = join(dir, 'combined-limit.png');
+    try {
+      const refused = await generateImage({
+        prompt: 'Editorial portrait',
+        output: out,
+        reference_images: [reference],
+        reference_image_urls: Array.from({ length: 4 }, (_, i) => `${srv.baseUrl}/ref-${i}.png`),
+      }, { image: { provider: 'gemini', base_url: srv.baseUrl, api_key: 'gk', model: 'gemini-test' } })
+        .then(() => null, (error: Error) => error.message);
+      // Each list is within 4 on its own; the limit counts both together, so say so.
+      expect(refused).toMatch(/at most 4 reference images across local paths and URLs combined/);
+      expect(srv.requests).toHaveLength(0);
+      expect(existsSync(out)).toBe(false);
+      expect(existsSync(`${out}.image.lock`)).toBe(false);
+    } finally {
+      await srv.close();
+    }
+  });
 });
 
 describe('generateVideo (Doubao Seedance task + poll)', () => {

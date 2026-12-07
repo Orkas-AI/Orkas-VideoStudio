@@ -443,7 +443,7 @@ underscores, for example `timeline_prepare` and `edit_trim_silence`.
 |---|---|
 | Setup | `doctor`, `skills [--install]`, `skill <name>` |
 | Production | `timeline import · prepare · status · check · snapshot · render · ship`, `studio` |
-| Edit (ffmpeg) | `edit probe · trim · concat · reframe · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
+| Edit (ffmpeg) | `edit probe · trim · concat · reframe · captions · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
 | Analyze | `transcribe`, `phrases`, `silence`, `scenes`, `quality`, `beats`, `activity` |
 | Narration | `narration timing · fit`, `speech-capabilities`, `speak` |
 | Generation | `image`, `image-prepare`, `video`, `video-models`, `video-params` |

@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { existsSync } from 'node:fs';
-import { copyFile, mkdir, mkdtemp, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readdir, readFile, rename, rm, symlink, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -234,7 +234,7 @@ describe('timeline ship of a video built from held stills', () => {
     await ff([...parts.flatMap((source) => ['-f', 'lavfi', '-i', source]), '-filter_complex', '[0:v][1:v]concat=n=2:v=1:a=0[v]', '-map', '[v]', ...encode, file]);
     return file;
   }
-  const heldMessage = /^6[0-9]% of this video is a still frame held for a second or more, so it plays as a slideshow\. It stands still in scenes "(hook|site)" \(2\.0 s\), "(hook|site)" \(2\.0 s\)\. Make those scenes move, then render and deliver again: where the shot need not be the user's own, such as a place or people using this kind of thing, put in footage the user supplies or a generated clip; where it is the user's own product or photo, move across it with a slow push in, pan or scroll; on a screen of a site or app, show the step the line names done on it with \.\/assets\/vendor\/screen-demo\.js \(timeline\.md\)\.$/;
+  const heldMessage = /^6[0-9]% of this video is a still frame held for a second or more, so it plays as a slideshow\. It stands still in scenes "(hook|site)" \(2\.0 s\), "(hook|site)" \(2\.0 s\)\. Make those scenes move, then render and deliver again: where the shot need not be the user's own, such as a place or people using this kind of thing, put in footage the user supplies or a generated clip; where it is the user's own product or photo, move across it with a slow push in, pan or scroll; on a screen of a site or app, show the step the line names done on it with \.\/assets\/vendor\/screen-demo\.js \(timeline\.md\); in a scene drawn in the page, such as a diagram or a card of points, bring in each part as the voice names it and draw the thing the line is about instead of holding its words \(explainer\.md\)\.$/;
 
   it('stops it and names the scenes that stand still', async () => {
     const made = await production(promoScenes, stillAssets, stillFiles);
@@ -255,7 +255,62 @@ describe('timeline ship of a video built from held stills', () => {
     expect(found(result, 'DELIVERY_HELD_STILLS')?.message).toMatch(/^6[0-9]% of this video is a still frame held for a second or more, so it plays as a slideshow\. It stands still in scene "screens" \(4\.0 s\)\. Make those scenes move/);
   });
 
-  it('only warns about a page drawn and held, and never counts footage that holds still', async () => {
+  /** Still for `stillSec`, then moving for `movingSec`. */
+  async function holds(directory: string, name: string, stillSec: number, movingSec = 0, colour = '0x336699') {
+    const file = join(directory, name);
+    const sources = [`color=c=${colour}:s=360x640:r=30:d=${stillSec}`, ...(movingSec > 0 ? [`testsrc2=s=360x640:r=30:d=${movingSec}`] : [])];
+    await ff([...sources.flatMap((source) => ['-f', 'lavfi', '-i', source]), '-filter_complex', `${sources.map((_s, index) => `[${index}:v]`).join('')}concat=n=${sources.length}:v=1:a=0[v]`, '-map', '[v]', ...encode, file]);
+    return file;
+  }
+  const pageScenes = (seconds: number) => [
+    { id: 'points', duration: seconds, text: { title: { value: 'Three points' } } },
+    { id: 'summary', duration: seconds, text: { title: { value: 'In short' } } },
+  ];
+
+  // 2026-12-07: two explainers and a training video went out as cards of points or one diagram
+  // standing still 94–98% of the time. A diagram whose parts come in as the voice names them
+  // measures 68–88% still, so the page has its own, higher line.
+  it('stops a video drawn in the page that stands still for over 90% of it, and gives it one round of changes', async () => {
+    const made = await production(pageScenes(3), [], {});
+    const stopped = await made.ship(await made.rendered(await holds(made.directory, 'cards.mp4', 6)));
+    expect(stopped.ok).toBe(false);
+    expect(found(stopped, 'DELIVERY_HELD_STILLS')).toMatchObject({ severity: 'error' });
+    expect(found(stopped, 'DELIVERY_HELD_STILLS')?.message).toMatch(/^(99|100)% of this video is a still frame held for a second or more, so it plays as a slideshow\. It stands still in scenes "(points|summary)" \(3\.0 s\), "(points|summary)" \(3\.0 s\)\. Make those scenes move, then render and deliver again: .* in a scene drawn in the page, such as a diagram or a card of points, bring in each part as the voice names it and draw the thing the line is about instead of holding its words \(explainer\.md\)\.$/);
+
+    const delivered = await made.ship(await made.rendered(await holds(made.directory, 'cards-2.mp4', 6, 0, '0x993366')));
+    expect(delivered.ok, JSON.stringify(delivered.issues)).toBe(true);
+    expect(found(delivered, 'DELIVERY_HELD_STILLS')).toMatchObject({ severity: 'warning' });
+    expect(found(delivered, 'DELIVERY_HELD_STILLS')?.message).toMatch(/^(99|100)% of this video still stands still after one round of changes, in scenes "(points|summary)" \(3\.0 s\), "(points|summary)" \(3\.0 s\)\./);
+  });
+
+  it('lets out a page that moves for more than a tenth of the video', async () => {
+    const made = await production(pageScenes(5), [], {});
+    const result = await made.ship(await made.rendered(await holds(made.directory, 'cards.mp4', 8.5, 1.5)));
+    expect(result.ok, JSON.stringify(result.issues)).toBe(true);
+    expect(codes(result)).not.toContain('DELIVERY_HELD_STILLS');
+    expect(codes(result)).toContain('DELIVERY_MOSTLY_STATIC');
+  });
+
+  it('counts still pictures and the page together toward the page\'s line', async () => {
+    const made = await production([
+      { id: 'hook', clips: [{ id: 'hook-shot', asset: 'shot', in: 0, dur: 2 }] },
+      { id: 'points', duration: 4, text: { title: { value: 'Three points' } } },
+    ], stillAssets, stillFiles);
+    const result = await made.ship(await made.rendered(await holds(made.directory, 'cards.mp4', 6)));
+    expect(result.ok).toBe(false);
+    expect(found(result, 'DELIVERY_HELD_STILLS')?.message).toMatch(/^(99|100)% of this video is a still frame held for a second or more, so it plays as a slideshow\. It stands still in scenes "points" \(4\.0 s\), "hook" \(2\.0 s\)\./);
+  });
+
+  it('asks the canvas about held pictures only, not about a page the user laid out', async () => {
+    const made = await production(pageScenes(3), [], {});
+    const reviewHeldStills = vi.fn(async () => () => true);
+    const result = await made.ship(await made.rendered(await holds(made.directory, 'cards.mp4', 6)), { reviewHeldStills });
+    expect(result.ok, JSON.stringify(result.issues)).toBe(true);
+    expect(reviewHeldStills).not.toHaveBeenCalled();
+    expect(codes(result)).not.toContain('DELIVERY_HELD_STILLS');
+  });
+
+  it('only warns about a page drawn and held for part of the video, and never counts footage that holds still', async () => {
     const drawn = await production([
       { id: 'diagram', duration: 4, text: { title: { value: 'How it works' } } },
       { id: 'street', clips: [{ id: 'street-walk', asset: 'walk', in: 0, dur: 2 }] },
@@ -423,6 +478,110 @@ describe('timeline ship of a video built from held stills', () => {
       expect(existsSync(join(made.directory, 'versions'))).toBe(false);
       expect(existsSync(join(made.directory, 'versions.json'))).toBe(false);
     });
+  });
+});
+
+// 2026-12-03: a timeline render shipped without its video id was delivered as a standalone file,
+// skipping the timeline's own checks. The render now says its video id, and a file that is exactly
+// one timeline's last render, at that path with those bytes, is checked as that timeline.
+describe('timeline ship of a timeline render without its video id', () => {
+  const page = [{ id: 'opening', duration: 2, text: { title: { value: 'Hello' } } }];
+  async function cut(directory: string, name: string, source = 'testsrc2') {
+    const file = join(directory, name);
+    await ff(['-f', 'lavfi', '-i', `${source}=s=360x640:r=30:d=2`, ...encode, file]);
+    return file;
+  }
+  async function editTimeline(directory: string) {
+    const manifest = join(directory, 'videos', 'main', 'manifest.json');
+    await writeFile(manifest, JSON.stringify({ ...JSON.parse(await readFile(manifest, 'utf8')), label: 'Edited' }));
+  }
+
+  it('says the video id with the render, checks the render shipped without it and delivers it once rendered again', async () => {
+    const made = await production(page, [], {});
+    const source = await cut(made.directory, 'cut.mp4');
+    vi.spyOn(renderTool, 'render').mockImplementation(async (params) => { await copyFile(source, params.output); return { output: params.output }; });
+    const output = join(made.directory, 'render', 'main.mp4');
+    expect(await renderTimeline({ production: made.directory, output })).toMatchObject({ ok: true, video_id: 'main', output });
+    await editTimeline(made.directory);
+    const ship = () => shipped(shipTimeline({ production: made.directory, input: output }));
+    expect(await ship()).toMatchObject({ ok: false, issues: [expect.objectContaining({ code: 'DELIVERY_TIMELINE_CHANGED' })] });
+    expect(existsSync(join(made.directory, 'versions.json'))).toBe(false);
+
+    expect(await renderTimeline({ production: made.directory, output })).toMatchObject({ ok: true, video_id: 'main' });
+    expect(await videoUpToDate(made.directory, 'main')).toBe(false);
+    expect(await ship()).toMatchObject({ ok: true, version: { id: 'v1', video_id: 'main' } });
+    // The canvas sees the timeline delivered, as after a ship that names it.
+    expect(await videoUpToDate(made.directory, 'main')).toBe(true);
+    expect(await made.ship(output)).toMatchObject({ ok: true, version: { id: 'v1', video_id: 'main' } });
+    expect(JSON.parse(await readFile(join(made.directory, 'versions.json'), 'utf8')).versions).toHaveLength(1);
+  });
+
+  it('names the render by the video id it was asked for when that folder is a link', async () => {
+    const made = await production(page, [], {});
+    const source = await cut(made.directory, 'cut.mp4');
+    vi.spyOn(renderTool, 'render').mockImplementation(async (params) => { await copyFile(source, params.output); return { output: params.output }; });
+    await rename(join(made.directory, 'videos', 'main'), join(made.directory, 'videos', 'take-2'));
+    await symlink('take-2', join(made.directory, 'videos', 'main'), 'dir');
+    const output = join(made.directory, 'render', 'main.mp4');
+    expect(await renderTimeline({ production: made.directory, output })).toMatchObject({ ok: true, video_id: 'main', output });
+  });
+
+  it('does not publish through the timeline it found when the file is replaced during delivery', async () => {
+    const made = await production(page, [], {});
+    const input = await made.rendered(await cut(made.directory, 'cut.mp4'));
+    const other = await cut(made.directory, 'other.mp4', 'testsrc');
+    const takeFrames = evidenceTool.deliveredFrames;
+    vi.spyOn(evidenceTool, 'deliveredFrames').mockImplementationOnce(async (...args) => {
+      const evidence = await takeFrames(...args);
+      await copyFile(other, input);
+      return evidence;
+    });
+    expect(await shipped(shipTimeline({ production: made.directory, input }))).toMatchObject({ ok: false, issues: [expect.objectContaining({ code: 'DELIVERY_TIMELINE_CHANGED' })] });
+    expect(existsSync(join(made.directory, 'versions.json'))).toBe(false);
+    expect(await readdir(join(made.directory, 'versions')).catch(() => [])).toEqual([]);
+  });
+
+  it.each(['different path', 'different bytes', 'two records', 'record without the bytes'] as const)('delivers a standalone file when no one render is certain (%s)', async (reason) => {
+    const made = await production(page, [], {});
+    let input = await made.rendered(await cut(made.directory, 'cut.mp4'));
+    // Taken for the timeline, the file would be stopped as made before this edit.
+    await editTimeline(made.directory);
+    const record = join(made.directory, 'videos', 'main', '.ovs-render.json');
+    if (reason === 'different path') {
+      const copy = join(made.directory, 'standalone.mp4');
+      await copyFile(input, copy);
+      input = copy;
+    } else if (reason === 'different bytes') {
+      await ff(['-f', 'lavfi', '-i', 'testsrc=s=360x640:r=30:d=2', ...encode, input]);
+    } else if (reason === 'two records') {
+      await mkdir(join(made.directory, 'videos', 'second'));
+      for (const file of ['manifest.json', '.ovs-render.json']) await copyFile(join(made.directory, 'videos', 'main', file), join(made.directory, 'videos', 'second', file));
+    } else {
+      const { output_sha256: _sha, ...older } = JSON.parse(await readFile(record, 'utf8'));
+      await writeFile(record, JSON.stringify(older));
+    }
+    const result = await shipped(shipTimeline({ production: made.directory, input, expect: { audio: false } }));
+    expect(result.ok, JSON.stringify(result.issues)).toBe(true);
+    expect(result.version).not.toHaveProperty('video_id');
+  });
+
+  // 2026-12-03: delivering the render made before a canvas edit marked the edited timeline as
+  // delivered, so the next Update rendered nothing. Here that file is never delivered for the timeline.
+  it.each(['first delivery', 'repeat delivery'] as const)('keeps an edited timeline pending when asked to deliver the render made before the edit (%s)', async (mode) => {
+    const made = await production(page, [], {});
+    const old = await made.rendered(await cut(made.directory, 'cut.mp4'));
+    if (mode === 'repeat delivery') {
+      expect(await made.ship(old)).toMatchObject({ ok: true, version: { id: 'v1' } });
+      expect(await videoUpToDate(made.directory, 'main')).toBe(true);
+    }
+    await editTimeline(made.directory);
+    const kept = await made.ship(old, { accept_findings: ['DELIVERY_TIMELINE_CHANGED'], accept_reason: 'Keep the previous cut for now.' });
+    expect(kept).toMatchObject({ ok: false, issues: [expect.objectContaining({ code: 'DELIVERY_TIMELINE_CHANGED' })] });
+    expect(await videoUpToDate(made.directory, 'main')).toBe(false);
+
+    const fresh = await made.rendered(await cut(made.directory, 'cut-2.mp4', 'testsrc'));
+    expect(await made.ship(fresh)).toMatchObject({ ok: true, version: { id: mode === 'repeat delivery' ? 'v2' : 'v1' } });
+    expect(await videoUpToDate(made.directory, 'main')).toBe(true);
   });
 });
 

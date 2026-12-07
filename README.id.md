@@ -297,7 +297,7 @@ Jalankan `ovs <command> --help` untuk melihat input bertipe setiap perintah. Ala
 |---|---|
 | Penyiapan | `doctor`, `skills [--install]`, `skill <name>` |
 | Produksi | `timeline import · prepare · status · check · snapshot · render · ship`, `studio` |
-| Edit (ffmpeg) | `edit probe · trim · concat · reframe · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
+| Edit (ffmpeg) | `edit probe · trim · concat · reframe · captions · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
 | Analisis | `transcribe`, `phrases`, `silence`, `scenes`, `quality`, `beats`, `activity` |
 | Narasi | `narration timing · fit`, `speech-capabilities`, `speak` |
 | Pembuatan konten | `image`, `image-prepare`, `video`, `video-models`, `video-params` |

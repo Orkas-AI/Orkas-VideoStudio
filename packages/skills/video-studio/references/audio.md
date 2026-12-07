@@ -6,8 +6,10 @@ Use licensed music supplied by the user or otherwise available for this use. Rec
 
 Before synthesis follow [script timing](script-timing.md). `ovs speech-capabilities` lists the configured provider/model/voice and language constraints without secrets. Paid synthesis follows [generation authority](generation.md). Make one file per scene or fixed picture window with `ovs speak --text "Exact line" --out lamp-ad/voice/hook.mp3 `; pass the configured voice, model, language, format and speed explicitly when needed. Run `ovs narration fit` before and after synthesis. Register the returned file in `assets.json`, then reference its id in `narration.asset`. Lines for different scenes that do not depend on each other can be voiced at the same time, each with its own `--out` path; a line whose wording depends on another take's timing waits for that take's measured length.
 
-For several lines in the same voice, keep the first fitting take. Use its measured
-duration divided by its generic estimate as `--duration-scale`, when available.
+For several lines with the same route, model, voice and language, keep the first
+fitting take. Use its measured duration divided by its generic estimate as
+`--duration-scale`, when available; a take in another model, voice or language
+does not calibrate these lines.
 Check only the remaining lines with
 `ovs narration fit --lines '[{"text":"Exact line","target_duration":4}]'`.
 It accepts up to 50 lines, reports estimated overruns by input index and sends

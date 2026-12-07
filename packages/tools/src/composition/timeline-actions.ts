@@ -9,13 +9,11 @@ import { render, check, snapshot, qaHasBlockingFailure } from '../render/render.
 import { verifyTimelineDelivery } from '../render/delivery.js';
 import { originalClipAudioWarnings, type KeptClipAudio } from '../render/narration-playback.js';
 import { compareWithReference, writeReferenceComparisonSheet } from '../render/reference-compare.js';
-import { prepareTimeline, readTimelineJson, timelineContained, timelineDigest, withTimelineLock, writeTimelineJson } from './timeline.js';
+import { prepareTimeline, readTimelineJson, timelineContained, timelineDigest, timelineVideoId, withTimelineLock, writeTimelineJson } from './timeline.js';
 
 type Scope = { production: string; video_id?: string; signal?: AbortSignal };
-const videoFolder = (root: string, id: string) => {
-  if (!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(id)) throw new Error('Invalid video id.');
-  return join(root, 'videos', id);
-};
+const VIDEO_ID = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
+const videoFolder = (root: string, id: string) => join(root, 'videos', timelineVideoId(id));
 async function inputHash(root: string, project: string, signal?: AbortSignal) {
   const hashes: string[] = [];
   hashes.push(await timelineDigest(join(project, 'manifest.json'), signal));
@@ -206,7 +204,8 @@ export async function renderTimeline(p: Scope & { output: string; quality?: 'dra
       await fs.rename(temporary, out);
       const record = { source_sha256: signature, output_sha256: outputSha, output: out, rendered_at: new Date().toISOString(), visual_review: { status: 'not_checked' } };
       await writeTimelineJson(join(prepared.project, '.ovs-render.json'), record);
-      return { ok: true, ...record };
+      // The id to ship it with; a ship that leaves it out still finds this render by path and bytes.
+      return { ok: true, video_id: p.video_id ?? 'main', ...record };
     } finally {
       await Promise.all([fs.rm(temporary, { force: true }), fs.rm(snapshot, { recursive: true, force: true })]);
     }
@@ -246,6 +245,38 @@ const REVIEW_EXPIRED = { ok: false, errorCode: 'E_VIDEO_SHIP_REVIEW_EXPIRED', me
 const TIMELINE_CHANGED = { code: 'DELIVERY_TIMELINE_CHANGED', severity: 'error', message: 'Render the current timeline before delivering this file.' } as const;
 const CANVAS_REVIEW_REASON = 'User confirmed this rendered version on the video canvas.';
 
+/** Video folders looked through, and the largest render record read, to find a render by its file. */
+const RENDER_LOOKUP_MAX_ENTRIES = 128;
+const RENDER_LOOKUP_MAX_RECORD_BYTES = 256 * 1024;
+/** The video whose last render is exactly this file, at this path with these bytes, for a ship
+ *  that names no video; none when no record says so, more than one does, or the folder has too
+ *  many entries to tell. 2026-12-03: a timeline render shipped without its video id skipped the
+ *  timeline's checks. */
+async function recordedRenderOf(root: string, input: string, sha: string, signal?: AbortSignal): Promise<string | undefined> {
+  const videos = await fs.opendir(join(root, 'videos')).catch(() => null);
+  if (!videos) return undefined;
+  let scanned = 0;
+  let match: string | undefined;
+  for await (const entry of videos) {
+    signal?.throwIfAborted();
+    // A partial scan cannot establish a unique match.
+    if (++scanned > RENDER_LOOKUP_MAX_ENTRIES) return undefined;
+    if (!entry.isDirectory() || !VIDEO_ID.test(entry.name)) continue;
+    const folder = join(root, 'videos', entry.name);
+    const record = join(folder, '.ovs-render.json');
+    const [recordInfo, manifestInfo] = await Promise.all([fs.lstat(record).catch(() => null), fs.lstat(join(folder, 'manifest.json')).catch(() => null)]);
+    if (!recordInfo?.isFile() || recordInfo.size > RENDER_LOOKUP_MAX_RECORD_BYTES || !manifestInfo?.isFile()) continue;
+    const rendered = await readTimelineJson(record, null).catch(() => null) as { output?: unknown; output_sha256?: unknown } | null;
+    if (rendered?.output_sha256 !== sha || typeof rendered.output !== 'string' || !isAbsolute(rendered.output)) continue;
+    if (await fs.realpath(rendered.output).catch(() => null) !== input) continue;
+    const contained = await fs.realpath(folder).then(real => { timelineContained(root, real); return true; }).catch(() => false);
+    if (!contained) continue;
+    if (match) return undefined;
+    match = entry.name;
+  }
+  return match;
+}
+
 export type ShipTimelineInput = Scope & {
   input: string; accept_findings?: string[]; accept_reason?: string; cut_to_beat?: boolean; reference?: string;
   /** `durationSec` is the requested length: a difference is advice, with or without a timeline.
@@ -261,6 +292,7 @@ export async function shipTimeline(p: ShipTimelineInput) {
     const input = await fs.realpath(resolve(p.input));
     const initial = await fs.stat(input);
     const sha = await timelineDigest(input, p.signal);
+    const videoId = p.video_id ?? await recordedRenderOf(root, input, sha, p.signal);
     const inputIsCurrent = async () => {
       const now = await fs.stat(input).catch(() => null);
       return !!now && now.dev === initial.dev && now.ino === initial.ino && now.size === initial.size
@@ -283,8 +315,8 @@ export async function shipTimeline(p: ShipTimelineInput) {
     let expectation: Parameters<typeof verifyTimelineDelivery>[4] = { ...expected, ...requested };
     let project: string | undefined;
     let renderedSignature: string | undefined;
-    if (p.video_id) {
-      project = timelineContained(root, await fs.realpath(videoFolder(root, p.video_id)));
+    if (videoId) {
+      project = timelineContained(root, await fs.realpath(videoFolder(root, videoId)));
       const parsed = parseVideoManifest(await readTimelineJson(join(project, 'manifest.json')));
       if (!parsed.manifest) return { kind: 'done' as const, result: { ok: false, issues: parsed.issues } };
       const manifest = parsed.manifest, timeline = deriveVideoTimeline(manifest);
@@ -334,18 +366,18 @@ export async function shipTimeline(p: ShipTimelineInput) {
     // held, is delivered with the finding as a warning; the same file is stopped again. The canvas
     // asks the user instead, so its own update keeps no such round.
     const heldStopped = heldStoppedOf(stored);
-    const stoppedSha = p.video_id && typeof heldStopped[p.video_id] === 'string' && /^[0-9a-f]{64}$/.test(heldStopped[p.video_id]) ? heldStopped[p.video_id] : undefined;
+    const stoppedSha = videoId && typeof heldStopped[videoId] === 'string' && /^[0-9a-f]{64}$/.test(heldStopped[videoId]) ? heldStopped[videoId] : undefined;
     const held: { finding?: HeldStillsFinding } = {};
-    if (checked.spec?.durationSec) issues.push(...await deliveredHints(input, checked.spec.durationSec, p.cut_to_beat === true, p.signal, p.video_id ? {
-      sceneSpans, stoppedBefore: !p.reviewHeldStills && !!stoppedSha && stoppedSha !== sha,
+    if (checked.spec?.durationSec) issues.push(...await deliveredHints(input, checked.spec.durationSec, p.cut_to_beat === true, p.signal, videoId ? {
+      sceneSpans, stoppedBefore: !p.reviewHeldStills && !!stoppedSha && stoppedSha !== sha, pageCounts: !p.reviewHeldStills,
       ...(p.reviewHeldStills ? { onHeldStills: (finding: HeldStillsFinding) => { held.finding = finding; } } : {}),
     } : undefined));
-    const checkedLatest = stored.versions.filter(v => v.video_id === p.video_id).at(-1);
+    const checkedLatest = stored.versions.filter(v => v.video_id === videoId).at(-1);
     /** Publishes the checked file. `stillReviewed` re-checks a canvas review after each slow step
      *  and just before recording; once it fails, nothing is recorded and the copy and frames go. */
     const deliver = async (reason: string | undefined, stillReviewed?: () => Promise<boolean>) => {
       // A delivery ends the round of changes a held-stills stop began.
-      const { [p.video_id ?? '']: _ended, ...stillStopped } = heldStoppedOf(stored);
+      const { [videoId ?? '']: _ended, ...stillStopped } = heldStoppedOf(stored);
       const heldRecord = { held_stills_stopped: Object.keys(stillStopped).length ? stillStopped : undefined };
       // Measured only for a delivery that goes ahead: a blocked one is fixed first. A comparison that cannot run says nothing.
       const comparison = reference ? await compareWithReference({ reference, video: input, videoSec: checked.spec?.durationSec ?? null, signal: p.signal }) : null;
@@ -369,14 +401,14 @@ export async function shipTimeline(p: ShipTimelineInput) {
         if (!await inputIsCurrent()) return { ok: false, issues: [TIMELINE_CHANGED] };
         return null;
       };
-      const renderSignatures = p.video_id && renderedSignature
-        ? { delivered_signatures: { ...stored.delivered_signatures, [p.video_id]: renderedSignature } } : {};
+      const renderSignatures = videoId && renderedSignature
+        ? { delivered_signatures: { ...stored.delivered_signatures, [videoId]: renderedSignature } } : {};
       const framesDirectory = join(root, 'preview', randomUUID());
       const dropFrames = () => fs.rm(framesDirectory, { recursive: true, force: true });
-      const latest = stored.versions.filter(v => v.video_id === p.video_id).at(-1);
+      const latest = stored.versions.filter(v => v.video_id === videoId).at(-1);
       const product = await readTimelineJson(join(root, 'product.json'), null) as { facts?: Array<{ id: string; text: string }> } | null;
-      const products = (id: string) => p.video_id ? { ...stored.delivered_products, [p.video_id]: { version: id, facts: product?.facts ?? [] } } : stored.delivered_products;
-      const frameRecord = (id: string, frames: Array<{ time_seconds: number; path: string }>) => ({ ...stored.delivered_frames, [p.video_id!]: { version: id, scenes: Object.fromEntries(sceneSamples.flatMap(scene => {
+      const products = (id: string) => videoId ? { ...stored.delivered_products, [videoId]: { version: id, facts: product?.facts ?? [] } } : stored.delivered_products;
+      const frameRecord = (id: string, frames: Array<{ time_seconds: number; path: string }>) => ({ ...stored.delivered_frames, [videoId!]: { version: id, scenes: Object.fromEntries(sceneSamples.flatMap(scene => {
         const frame = frames.filter(frame => frame.time_seconds >= scene.start && frame.time_seconds < scene.end).sort((a, b) => Math.abs(a.time_seconds - (scene.end - .05)) - Math.abs(b.time_seconds - (scene.end - .05)))[0];
         return frame ? [[scene.id, relative(root, frame.path).replaceAll('\\', '/')]] : [];
       })) } });
@@ -390,14 +422,14 @@ export async function shipTimeline(p: ShipTimelineInput) {
           const blocked = await finalBlock();
           if (blocked) { await dropFrames(); return blocked; }
         } catch (error) { await dropFrames(); throw error; }
-        if (p.video_id) await writeTimelineJson(join(root, 'versions.json'), { ...stored, ...heldRecord, ...renderSignatures, delivered_products: products(latest.id), delivered_frames: frameRecord(latest.id, evidence.frames) });
+        if (videoId) await writeTimelineJson(join(root, 'versions.json'), { ...stored, ...heldRecord, ...renderSignatures, delivered_products: products(latest.id), delivered_frames: frameRecord(latest.id, evidence.frames) });
         // versions.json keeps the review on the version; the reply shows it once.
         const { visual_review: _storedReview, ...shown } = latest;
         return { ok: true, version: shown, issues, ...compared, ...evidence };
       }
       const id = `v${stored.versions.length + 1}`, directory = join(root, 'versions');
       await fs.mkdir(directory, { recursive: true }); timelineContained(root, await fs.realpath(directory));
-      const output = join(directory, `${p.video_id ?? basename(input, '.mp4')}-${id}-${randomUUID().slice(0, 8)}.mp4`);
+      const output = join(directory, `${videoId ?? basename(input, '.mp4')}-${id}-${randomUUID().slice(0, 8)}.mp4`);
       await fs.copyFile(input, output, constants.COPYFILE_EXCL);
       try {
         if (await timelineDigest(output, p.signal) !== sha || await timelineDigest(input, p.signal) !== sha) {
@@ -407,13 +439,13 @@ export async function shipTimeline(p: ShipTimelineInput) {
         if (stillReviewed && !await stillReviewed()) { await fs.rm(output, { force: true }); return REVIEW_EXPIRED; }
         await keptSound(output);
         if (stillReviewed && !await stillReviewed()) { await fs.rm(output, { force: true }); return REVIEW_EXPIRED; }
-        const version: Version = { id, ...(p.video_id ? { video_id: p.video_id, product_facts: product?.facts ?? [] } : {}), path: relative(root, output).replaceAll('\\', '/'), sha256: sha, duration_sec: checked.spec?.durationSec ?? null, shipped_at: new Date().toISOString(), warnings: issues.filter(i => i.severity === 'warning').map(i => i.code), visual_review: { status: 'not_checked' }, integrated_lufs: checked.integrated_lufs, ...(issues.some(i => i.severity === 'error') ? { override: { codes: issues.filter(i => i.severity === 'error').map(i => i.code), reason: reason! } } : {}) };
+        const version: Version = { id, ...(videoId ? { video_id: videoId, product_facts: product?.facts ?? [] } : {}), path: relative(root, output).replaceAll('\\', '/'), sha256: sha, duration_sec: checked.spec?.durationSec ?? null, shipped_at: new Date().toISOString(), warnings: issues.filter(i => i.severity === 'warning').map(i => i.code), visual_review: { status: 'not_checked' }, integrated_lufs: checked.integrated_lufs, ...(issues.some(i => i.severity === 'error') ? { override: { codes: issues.filter(i => i.severity === 'error').map(i => i.code), reason: reason! } } : {}) };
         const words = { ...stored.delivered_narration };
         for (const line of voiced) words[line.sha] = [...(words[line.sha] ?? []).filter(text => spokenWords(text) !== spokenWords(line.text)), line.text].slice(-8);
         const evidence = await deliveredFrames(root, output, checked.spec?.durationSec ?? 0, sceneEnds, p.signal, heard, framesDirectory);
         const blocked = await finalBlock();
         if (blocked) { await fs.rm(output, { force: true }); await dropFrames(); return blocked; }
-        await writeTimelineJson(join(root, 'versions.json'), { ...stored, versions: [...stored.versions, version], delivered_narration: words, ...(p.video_id ? { ...heldRecord, ...renderSignatures, delivered_products: products(version.id), delivered_frames: frameRecord(version.id, evidence.frames) } : {}) });
+        await writeTimelineJson(join(root, 'versions.json'), { ...stored, versions: [...stored.versions, version], delivered_narration: words, ...(videoId ? { ...heldRecord, ...renderSignatures, delivered_products: products(version.id), delivered_frames: frameRecord(version.id, evidence.frames) } : {}) });
         const { visual_review: _storedReview, ...shown } = version;
         return { ok: true, version: shown, issues, ...compared, ...evidence };
       } catch (error) { await fs.rm(output, { force: true }); await dropFrames(); throw error; }
@@ -437,15 +469,15 @@ export async function shipTimeline(p: ShipTimelineInput) {
           };
           if (!await stillReviewed()) return REVIEW_EXPIRED;
           stored = await readVersions(root);
-          const latest = stored.versions.filter(v => v.video_id === p.video_id).at(-1);
+          const latest = stored.versions.filter(v => v.video_id === videoId).at(-1);
           if (latest?.id !== checkedLatest?.id || latest?.sha256 !== checkedLatest?.sha256 || await timelineDigest(input).catch(() => null) !== sha) return REVIEW_EXPIRED;
           return deliver(CANVAS_REVIEW_REASON, stillReviewed);
         };
         return { kind: 'review' as const, finding: held.finding, blocked, confirm };
       }
-      if (!p.reviewHeldStills && p.video_id && !stoppedSha && issues.some(i => i.code === 'DELIVERY_HELD_STILLS' && i.severity === 'error' && !accepted.has(i.code))) {
+      if (!p.reviewHeldStills && videoId && !stoppedSha && issues.some(i => i.code === 'DELIVERY_HELD_STILLS' && i.severity === 'error' && !accepted.has(i.code))) {
         // Unrecorded, the next file would be stopped again; failing to record never hides the finding.
-        await writeTimelineJson(join(root, 'versions.json'), { ...stored, held_stills_stopped: { ...heldStopped, [p.video_id]: sha } }).catch(() => undefined);
+        await writeTimelineJson(join(root, 'versions.json'), { ...stored, held_stills_stopped: { ...heldStopped, [videoId]: sha } }).catch(() => undefined);
       }
       return { kind: 'done' as const, result: blocked };
     }

@@ -15,6 +15,7 @@ import {
   decisionEvidence,
   DEFAULT_FILLERS,
   normalizeFocusPlan,
+  PHRASE_MIN_PAUSE_SEC,
 } from '@orkas/video-studio-core';
 import type { Span, DecisionEvidence } from '@orkas/video-studio-core';
 import { carryNarrationRecord, narrationRecordPath, type NarrationRecord } from '../render/mix-evidence.js';
@@ -60,6 +61,16 @@ import {
   type AudioSegment,
   type OnExistingAudio,
 } from './args.js';
+import {
+  CAPTION_TRANSCRIPT_SLACK_SEC,
+  captionCueEm,
+  captionsFromTranscript,
+  captionsSrt,
+  headingSubtitle,
+  subtitleTime,
+  unreadableSubtitleTimesMessage,
+  wideScript,
+} from './captions.js';
 
 /** Trim results (requested window or produced file) shorter than this are unusable. */
 const MIN_TRIM_OUTPUT_SEC = 0.1;
@@ -586,7 +597,6 @@ export async function reframe(p: ReframeParams, opts?: EditRunOptions) {
 
 export async function burnsubs(input: string, srtPath: string, output: string, opts?: EditRunOptions & { cover?: { top: number; bottom: number }; preserveFrameTiming?: boolean }): Promise<OutputResult> {
   requireInputFile(input);
-  ensureParentDir(output);
   // Pick a caption font that covers the subtitle text's script; the platform
   // default family can render Simplified-only characters as tofu boxes.
   // Other encodings stay with FFmpeg's subtitle decoder when a lossless UTF-8 copy is unavailable.
@@ -596,6 +606,11 @@ export async function burnsubs(input: string, srtPath: string, output: string, o
   } catch {
     /* unreadable subtitles fail in ffmpeg with its own message */
   }
+  // FFmpeg drops a line whose time it cannot read without a word: an .ass written with times
+  // in seconds burned no caption at all and still reported success.
+  const unreadable = unreadableSubtitleTimesMessage(subtitleText, srtPath);
+  if (unreadable) throw new Error(unreadable);
+  ensureParentDir(output);
   const fontName = captionFontForText(subtitleText, process.platform);
   const durationSec = wantsProgress(opts) ? await safeDuration(input) : null;
   // Captions are drawn on the picture as shown: ffmpeg applies the stream's rotation first.
@@ -617,6 +632,101 @@ export async function burnsubs(input: string, srtPath: string, output: string, o
   }
   await carryNarrationRecord(input, output);
   return { output: resolve(output) };
+}
+
+export interface CaptionsParams {
+  /** The finished video to caption. */
+  input: string;
+  /** Its word-level transcript JSON, from `ovs transcribe`. */
+  transcript?: string;
+  /** The .srt file to write. */
+  output: string;
+  /** Words or numbers shown highlighted wherever they are heard. */
+  emphasis?: string[];
+  /** Misheard text and what was said, applied to the transcript before it is captioned. */
+  fixes?: Record<string, string>;
+  /** The words that bring each heading in and the heading, shown at the top from then on. */
+  headings?: Record<string, string>;
+}
+
+export interface CaptionsResult extends OutputResult {
+  /** How many captions and headings were written. */
+  captions: number;
+  headings?: number;
+  /** The asked-for words the transcript never has. */
+  unmatched_emphasis?: string[];
+  unmatched_fixes?: string[];
+  unmatched_headings?: string[];
+  note?: string;
+}
+
+const isStringRecord = (value: unknown): value is Record<string, string> =>
+  !!value && typeof value === 'object' && !Array.isArray(value) && Object.values(value).every((v) => typeof v === 'string');
+
+/** An .srt of the words said in a finished cut, from its word-level transcript: one short phrase
+ *  at a time in step with the speech, each line fitting the frame at burnsubs' size, with
+ *  highlighted terms, corrected words and headings at the top. Each run that wrote its own
+ *  caption file rewrote what was said, showed whole sentences or ran lines off the frame. */
+export async function captions(p: CaptionsParams, opts?: EditRunOptions): Promise<CaptionsResult> {
+  requireInputFile(p.input);
+  if (!p.transcript) throw new Error('captions requires --transcript (transcript): the `ovs transcribe` (transcribe) JSON of this video, with word times. Transcribe the finished video and run it again.');
+  requireInputFile(p.transcript, 'transcript');
+  if (!/\.srt$/i.test(String(p.output ?? ''))) throw new Error('captions writes an .srt file: give --out (output) a path ending in .srt, such as subs/captions.srt.');
+  if (p.fixes !== undefined && !isStringRecord(p.fixes)) {
+    throw new Error(`--fixes takes a JSON object from what the transcript heard to what was said, for example '{"康":"坑"}'.`);
+  }
+  if (p.headings !== undefined && !isStringRecord(p.headings)) {
+    throw new Error(`--headings takes a JSON object from the words said to the heading shown from then on, for example '{"第一个坑":"坑一：规则太复杂"}'.`);
+  }
+  if (p.emphasis !== undefined && !(Array.isArray(p.emphasis) && p.emphasis.every((term) => typeof term === 'string'))) {
+    throw new Error('--emphasis takes the words or numbers to highlight, separated by commas.');
+  }
+  // A Chinese list is often written with full-width commas or 、.
+  const emphasis = (p.emphasis ?? []).flatMap((term) => term.split(/[，、]/)).map((term) => term.trim()).filter(Boolean);
+  let json: unknown;
+  try {
+    json = JSON.parse(readFileSync(p.transcript, 'utf8'));
+  } catch (e) {
+    throw new Error(`could not read/parse transcript "${p.transcript}": ${(e as Error).message}`);
+  }
+  const words = normalizeTranscriptWords(json);
+  if (!words.length) throw new Error('The transcript has no word timings. Transcribe this video again with `ovs transcribe` (transcribe), then pass that transcript.');
+  const raw = await readMediaProbe(p.input, opts?.signal);
+  const durationSec = summarizeProbe(raw).duration;
+  if (!(durationSec > 0)) throw new Error('could not probe the video duration for its captions.');
+  const lastWordSec = Math.max(...words.map((w) => w.endSec));
+  if (lastWordSec > durationSec + CAPTION_TRANSCRIPT_SLACK_SEC) {
+    throw new Error(`The transcript runs to ${round2(lastWordSec)}s but this video is ${round2(durationSec)}s long, so it is the transcript of another file, such as the uncut source. Transcribe this video with \`ovs transcribe\` (transcribe), then pass that transcript.`);
+  }
+  const shown = displaySize(raw);
+  if (!(shown.width > 0 && shown.height > 0)) throw new Error('could not read the picture size of the video to caption.');
+  // Pauses as the phrase view measures them, so a caption breaks where the speaker pauses.
+  const quiet = await silence({ input: p.input, min_sec: PHRASE_MIN_PAUSE_SEC }, opts);
+  const made = captionsFromTranscript(words, quiet.spans.map((s) => ({ startSec: s.start, endSec: s.end })), {
+    maxEm: captionCueEm(shown, wideScript(words)),
+    durationSec,
+    ...(p.fixes ? { fixes: p.fixes } : {}),
+    ...(emphasis.length ? { emphasis } : {}),
+    ...(p.headings ? { headings: p.headings } : {}),
+  });
+  if (!made.cues.length) throw new Error('The transcript has no words to caption.');
+  const headings = made.headings.map((cue) => ({ ...cue, text: headingSubtitle(cue.text, shown) }));
+  ensureParentDir(p.output);
+  writeFileSync(p.output, captionsSrt([...made.cues, ...headings].sort((a, b) => a.startSec - b.startSec)), 'utf8');
+  const note = [
+    ...(made.unmatchedEmphasis.length ? [`Not in the transcript, so not highlighted: ${made.unmatchedEmphasis.join(', ')}; use the words as the captions write them.`] : []),
+    ...(made.unmatchedFixes.length ? [`Not in the transcript, so not corrected: ${made.unmatchedFixes.join(', ')}.`] : []),
+    ...(made.unmatchedHeadings.length ? [`Not in the transcript, so not shown: ${made.unmatchedHeadings.join(', ')}.`] : []),
+  ].join(' ');
+  return {
+    output: resolve(p.output),
+    captions: made.cues.length,
+    ...(headings.length ? { headings: headings.length } : {}),
+    ...(made.unmatchedEmphasis.length ? { unmatched_emphasis: made.unmatchedEmphasis } : {}),
+    ...(made.unmatchedFixes.length ? { unmatched_fixes: made.unmatchedFixes } : {}),
+    ...(made.unmatchedHeadings.length ? { unmatched_headings: made.unmatchedHeadings } : {}),
+    ...(note ? { note } : {}),
+  };
 }
 
 export async function overlay(base: string, ov: string, x: number, y: number, output: string, opts?: EditRunOptions): Promise<OutputResult> {
@@ -708,13 +818,14 @@ export async function normalizeLoudness(input: string, output: string, opts?: Ed
   if (measured !== undefined) secondPass = loudnormSecondPassOptions(measured);
   else {
     try {
-      const r = await runFfmpeg(resolveFfmpegTools().ffmpeg, buildLoudnessMeasureArgs(input), { op: 'normalize_loudness', phase: 'analyze', durationSec: null, signal: opts?.signal });
+      const r = await runFfmpeg(resolveFfmpegTools().ffmpeg, buildLoudnessMeasureArgs(input, probe.audio_duration), { op: 'normalize_loudness', phase: 'analyze', durationSec: null, signal: opts?.signal });
       if (r.code === 0) secondPass = loudnormMeasuredOptions(r.stderr);
     } catch (error) {
       if (opts?.signal?.aborted) throw error;
     }
   }
-  await ffmpeg(buildNormalizeLoudnessArgs(input, output, secondPass), progressSpec('normalize_loudness', 'edit', probe.duration, opts), output);
+  // The first audio stream's own length, so the normalized track ends where it did.
+  await ffmpeg(buildNormalizeLoudnessArgs(input, output, secondPass, probe.audio_duration), progressSpec('normalize_loudness', 'edit', probe.duration, opts), output);
   await carryNarrationRecord(input, output);
   return { output: resolve(output), loudness: await loudness(output, opts) };
 }
@@ -968,12 +1079,6 @@ function fitDubWindows(lines: DubLine[], timings: SilenceTiming[], source?: Sile
   }) };
 }
 
-function subtitleTime(seconds: number): string {
-  const ms = Math.round(seconds * 1000);
-  const fields = [Math.floor(ms / 3600000), Math.floor(ms / 60000) % 60, Math.floor(ms / 1000) % 60];
-  return fields.map(value => String(value).padStart(2, '0')).join(':') + ',' + String(ms % 1000).padStart(3, '0');
-}
-
 async function captionedDub(params: MixParams, probe: ProbeResult, opts?: EditRunOptions): Promise<MixResult | DubFitFailure> {
   const duration = probe.video_duration ?? probe.duration;
   if (!(probe.width > 0 && duration > 0) || params.on_existing_audio !== 'replace' || params.duck) {
@@ -1219,6 +1324,7 @@ export type EditOp =
   | 'concat'
   | 'reframe'
   | 'burnsubs'
+  | 'captions'
   | 'overlay'
   | 'extract-frame'
   | 'loudness'
@@ -1243,6 +1349,8 @@ export async function editVideo(op: EditOp, params: Record<string, unknown>, opt
       return reframe(params as unknown as ReframeParams, opts);
     case 'burnsubs':
       return burnsubs(String(params.input), String(params.srt), String(params.output), opts);
+    case 'captions':
+      return captions(params as unknown as CaptionsParams, opts);
     case 'overlay':
       return overlay(
         String(params.base),
