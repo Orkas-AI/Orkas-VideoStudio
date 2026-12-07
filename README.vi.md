@@ -297,7 +297,7 @@ Chạy `ovs <command> --help` để xem đầu vào có kiểu của từng lệ
 |---|---|
 | Thiết lập | `doctor`, `skills [--install]`, `skill <name>` |
 | Sản xuất | `timeline import · prepare · status · check · snapshot · render · ship`, `studio` |
-| Biên tập (ffmpeg) | `edit probe · trim · concat · reframe · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
+| Biên tập (ffmpeg) | `edit probe · trim · concat · reframe · captions · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
 | Phân tích | `transcribe`, `phrases`, `silence`, `scenes`, `quality`, `beats`, `activity` |
 | Thuyết minh | `narration timing · fit`, `speech-capabilities`, `speak` |
 | Tạo nội dung | `image`, `image-prepare`, `video`, `video-models`, `video-params` |

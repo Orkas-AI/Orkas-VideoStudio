@@ -297,7 +297,7 @@ ovs video-params --request '{"duration":5,"ratio":"9:16"}' # what that request w
 |---|---|
 | الإعداد | `doctor`، `skills [--install]`، `skill <name>` |
 | الإنتاج | `timeline import · prepare · status · check · snapshot · render · ship`، `studio` |
-| المونتاج (ffmpeg) | `edit probe · trim · concat · reframe · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
+| المونتاج (ffmpeg) | `edit probe · trim · concat · reframe · captions · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
 | التحليل | `transcribe`، `phrases`، `silence`، `scenes`، `quality`، `beats`، `activity` |
 | التعليق الصوتي | `narration timing · fit`، `speech-capabilities`، `speak` |
 | التوليد | `image`، `image-prepare`، `video`، `video-models`، `video-params` |

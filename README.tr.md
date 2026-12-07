@@ -297,7 +297,7 @@ Her komutun tipli girdileri için `ovs <command> --help` çalıştırın. MCP ar
 |---|---|
 | Kurulum | `doctor`, `skills [--install]`, `skill <name>` |
 | Prodüksiyon | `timeline import · prepare · status · check · snapshot · render · ship`, `studio` |
-| Kurgu (ffmpeg) | `edit probe · trim · concat · reframe · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
+| Kurgu (ffmpeg) | `edit probe · trim · concat · reframe · captions · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
 | Analiz | `transcribe`, `phrases`, `silence`, `scenes`, `quality`, `beats`, `activity` |
 | Anlatım | `narration timing · fit`, `speech-capabilities`, `speak` |
 | Üretim | `image`, `image-prepare`, `video`, `video-models`, `video-params` |

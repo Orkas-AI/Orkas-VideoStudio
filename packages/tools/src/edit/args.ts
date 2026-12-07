@@ -173,7 +173,8 @@ export function captionFontSize(portrait: boolean): number {
   return portrait ? VERTICAL_CAPTION_FONT_SIZE : DEFAULT_CAPTION_FONT_SIZE;
 }
 
-const WIDE_CHAR = /[ᄀ-ᅟ⺀-〾぀-ヿ㄀-ㇿ㐀-䶿一-鿿가-힣豈-﫿︰-﹏＀-｠￠-￦]/u;
+/** Han, kana, Hangul and full-width forms: one em wide in a caption. */
+export const WIDE_CHAR = /[ᄀ-ᅟ⺀-〾぀-ヿ㄀-ㇿ㐀-䶿一-鿿가-힣豈-﫿︰-﹏＀-｠￠-￦]/u;
 /** Punctuation a line may end after; closing marks never start one. */
 const BREAK_AFTER = /[\s，。、；：！？,.;:!?）)」』】》]/u;
 const NO_LINE_START = /[，。、；：！？,.;:!?）)」』】》]/u;
@@ -363,21 +364,31 @@ export function loudnormMeasuredOptions(stderr: string): string | null {
   return loudnormSecondPassOptions({ input_i: num('input_i'), input_tp: num('input_tp'), input_lra: num('input_lra'), input_thresh: num('input_thresh'), target_offset: num('target_offset') });
 }
 
+/** Dynamic loudnorm works in 100 ms blocks and flushes the last, partial one with a timestamp gap
+ *  that could cut audible samples: the track is resampled and grouped into whole blocks first.
+ *  Only when the source audio length is known, so the padding can be trimmed back off. */
+function loudnormBlocks(audioDurationSec?: number): string {
+  return finiteNum(audioDurationSec) && audioDurationSec > 0 ? `aresample=${MIX_OUTPUT_SR},asetnsamples=n=${MIX_OUTPUT_SR / 10}:p=1,` : '';
+}
+
 /** Measuring pass over the first audio stream only; loudnorm prints its JSON on stderr. */
-export function buildLoudnessMeasureArgs(input: string): string[] {
-  return ['-hide_banner', '-nostats', '-i', input, '-map', '0:a:0', '-af', `loudnorm=I=${LOUDNORM.I}:TP=${LOUDNORM.TP}:LRA=${LOUDNORM.LRA}:print_format=json`, '-f', 'null', '-'];
+export function buildLoudnessMeasureArgs(input: string, audioDurationSec?: number): string[] {
+  return ['-hide_banner', '-nostats', '-i', input, '-map', '0:a:0', '-af', `${loudnormBlocks(audioDurationSec)}loudnorm=I=${LOUDNORM.I}:TP=${LOUDNORM.TP}:LRA=${LOUDNORM.LRA}:print_format=json`, '-f', 'null', '-'];
 }
 
 /** Whole audio frames on a branch that feeds asplit or sidechaincompress: a compressor
  *  draining on a partial last frame dropped the music after the duck released. */
 export const WHOLE_AUDIO_FRAMES = 'asetnsamples=n=1024:p=1';
 
-export function buildNormalizeLoudnessArgs(input: string, output: string, measured?: string | null): string[] {
+/** `audioDurationSec`, the first audio stream's own length, keeps the normalized track exactly
+ *  that long, even where it differs from the picture. */
+export function buildNormalizeLoudnessArgs(input: string, output: string, measured?: string | null, audioDurationSec?: number): string[] {
+  const blocks = loudnormBlocks(audioDurationSec);
   return [
     '-y', '-i', input,
     '-map', '0:v?', '-map', '0:a:0',
     '-c:v', 'copy',
-    '-filter:a:0', normalizeLoudnessAudioFilter(measured),
+    '-filter:a:0', blocks ? `${blocks}${normalizeLoudnessAudioFilter(measured)},atrim=duration=${(audioDurationSec as number).toFixed(6)}` : normalizeLoudnessAudioFilter(measured),
     '-c:a', 'aac', '-ar', String(MIX_OUTPUT_SR),
     ...FASTSTART,
     output,

@@ -105,10 +105,20 @@ export async function importTimelineAssets(p: { production: string; inputs: stri
   });
 }
 
+/** The names a timeline folder under videos/ can take. 2026-12-06: a video copied to a
+ *  Turkish-named folder was refused twice by a message that named no rule. */
+export const TIMELINE_VIDEO_ID_FORMAT = 'Use only ASCII letters, digits, _ and -, starting with a letter or digit (e.g. product-demo_01).';
+export const TIMELINE_VIDEO_ID_DESCRIPTION = `Timeline folder name under videos/, default main. ${TIMELINE_VIDEO_ID_FORMAT}`;
+export const TIMELINE_SHIP_VIDEO_ID_DESCRIPTION = `Timeline folder name under videos/ the file was rendered from. ${TIMELINE_VIDEO_ID_FORMAT} Omitted, a file that is one timeline's last render, at that path with those bytes, is checked as that timeline; any other file is delivered as a standalone file.`;
+/** The video id, or a refusal that says which names it can take. */
+export function timelineVideoId(id: string): string {
+  if (!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(id)) throw new Error(`video_id must be the timeline folder name under videos/, not a path. ${TIMELINE_VIDEO_ID_FORMAT}`);
+  return id;
+}
+
 /** Prepare a self-contained HyperFrames project from the scene timeline. */
 export async function prepareTimeline(p: { production: string; video_id?: string; signal?: AbortSignal }) {
-  const videoId = p.video_id ?? 'main';
-  if (!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(videoId)) throw new Error('Invalid video id.');
+  const videoId = timelineVideoId(p.video_id ?? 'main');
   return withTimelineLock(p.production, async root => {
     const project = timelineContained(root, await fs.realpath(join(root, 'videos', videoId)));
     const parsed = parseVideoManifest(await readTimelineJson(join(project, 'manifest.json')));

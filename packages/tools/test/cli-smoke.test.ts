@@ -201,6 +201,38 @@ suite('cli smoke (built ovs + ovs-mcp)', () => {
     expect(frame.stderr).toContain('extract-frame takes --at, not --start.');
   });
 
+  // Captions with no tool for them were written by hand; once there was one, a run passed its
+  // highlights, corrections and headings to burnsubs, which ignored them.
+  it('writes captions from a transcript and refuses caption options on other edit ops', async () => {
+    const transcript = join(dir, 'src.transcript.json');
+    writeFileSync(transcript, JSON.stringify({ words: [
+      { text: '我们', start: 0.1, end: 0.6 }, { text: '今天', start: 0.6, end: 1.1 }, { text: '讲', start: 1.1, end: 1.4 }, { text: '三个坑，', start: 1.4, end: 1.95 },
+      { text: '第一', start: 2.85, end: 3.3 }, { text: '个', start: 3.3, end: 3.5 }, { text: '坑', start: 3.5, end: 3.8 }, { text: '是', start: 3.8, end: 4 },
+      { text: '会员卡', start: 4, end: 4.5 }, { text: '没人用。', start: 4.5, end: 4.95 },
+    ] }));
+    const srt = join(dir, 'subs', 'captions.srt');
+    const made = ovs(['edit', 'captions', src, '--transcript', transcript, '--emphasis', '三个坑，会员卡,二十个点',
+      '--fixes', '{"没人用":"没人来用","不存在":"x"}', '--headings', '{"第一个坑":"坑一：会员卡没人用","第九个坑":"坑九"}', '--out', srt]);
+    expect(made.status, made.stderr).toBe(0);
+    expect(JSON.parse(made.stdout)).toMatchObject({ output: srt, headings: 1, unmatched_emphasis: ['二十个点'], unmatched_fixes: ['不存在'], unmatched_headings: ['第九个坑'],
+      note: 'Not in the transcript, so not highlighted: 二十个点; use the words as the captions write them. Not in the transcript, so not corrected: 不存在. Not in the transcript, so not shown: 第九个坑.' });
+    const body = readFileSync(srt, 'utf8');
+    for (const shown of ['没人来用', '<b>三个坑</b>', '<b>会员卡</b>', '坑一：会员卡没人用']) expect(body).toContain(shown);
+    const noTranscript = ovs(['edit', 'captions', src, '--out', join(dir, 'none', 'c.srt')]);
+    expect(noTranscript.status).not.toBe(0);
+    expect(noTranscript.stderr).toContain('captions requires --transcript (transcript): the `ovs transcribe` (transcribe) JSON of this video');
+    const burned = join(dir, 'ignored', 'burned.mp4');
+    const all = ovs(['edit', 'burnsubs', src, '--srt', srt, '--emphasis', '会员卡', '--fixes', '{"没人用":"没人来用"}', '--headings', '{"第一个坑":"坑一"}', '--out', burned]);
+    expect(all.status).not.toBe(0);
+    expect(all.stderr).toContain('--emphasis, --fixes and --headings are options of `ovs edit captions`; burnsubs would ignore them. Pass them to the captions call, then burn the .srt it writes.');
+    const one = ovs(['edit', 'normalize-loudness', src, '--headings', '{"第一个坑":"坑一"}', '--out', burned]);
+    expect(one.status).not.toBe(0);
+    expect(one.stderr).toContain('--headings is an option of `ovs edit captions`; normalize-loudness would ignore it. Pass it to the captions call, then burn the .srt it writes.');
+    expect(existsSync(join(dir, 'ignored'))).toBe(false);
+    expect(existsSync(join(dir, 'none'))).toBe(false);
+    expect(await mcpToolNames()).toContain('edit_captions');
+  }, 60_000);
+
   // Runs passed a path list where JSON was asked for, or a path from the wrong folder,
   // then reported the edit tool as broken and stopped.
   it('says how to correct a JSON option or an input path the call got wrong', () => {

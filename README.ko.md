@@ -297,7 +297,7 @@ ovs video-params --request '{"duration":5,"ratio":"9:16"}' # what that request w
 |---|---|
 | 설정 | `doctor`, `skills [--install]`, `skill <name>` |
 | 제작 | `timeline import · prepare · status · check · snapshot · render · ship`, `studio` |
-| 편집(ffmpeg) | `edit probe · trim · concat · reframe · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
+| 편집(ffmpeg) | `edit probe · trim · concat · reframe · captions · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
 | 분석 | `transcribe`, `phrases`, `silence`, `scenes`, `quality`, `beats`, `activity` |
 | 내레이션 | `narration timing · fit`, `speech-capabilities`, `speak` |
 | 생성 | `image`, `image-prepare`, `video`, `video-models`, `video-params` |

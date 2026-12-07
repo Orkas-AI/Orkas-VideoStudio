@@ -1,7 +1,7 @@
 import * as fs from 'node:fs/promises';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { assessHeldShot, heardFrameSamples, heldStillScenes, heldStillsDeliveredMessage, heldStillsFinding, heldStillsMessage, HELD_STILLS_BLOCK, parseVisualHints, resolveFfmpegTools, runOk, type DeliverySpan, type HeldStillsFinding } from '@orkas/video-studio-core';
+import { assessHeldShot, heardFrameSamples, heldStillsDeliveredMessage, heldStillsFinding, heldStillsMessage, heldStillsStop, parseVisualHints, resolveFfmpegTools, runOk, type DeliverySpan, type HeldStillsFinding } from '@orkas/video-studio-core';
 import { beats } from '../analyze/current.js';
 import { scenes } from '../analyze/analyze.js';
 import { timelineContained } from './timeline.js';
@@ -19,19 +19,20 @@ export async function deliveredHints(file: string, duration: number, cutToBeat: 
   stoppedBefore: boolean;
   /** Receives the held-stills finding whenever the share held passes the stop. */
   onHeldStills?: (finding: HeldStillsFinding) => void;
+  /** Scenes drawn in the page count toward the page's stop; false for the canvas' own update. */
+  pageCounts?: boolean;
 }) {
   const issues: Array<{ code: string; severity: 'error' | 'warning'; message: string }> = [];
   const result = await runOk(resolveFfmpegTools().ffmpeg, ['-hide_banner', '-nostats', '-nostdin', '-i', file, '-map', '0:v:0', '-vf', "scale=240:-2,freezedetect=n=-55dB:d=1,select='gt(scene,0.35)',showinfo", '-an', '-f', 'null', '-'], { signal, timeoutMs: 300_000, maxBuffer: 4 * 1024 * 1024 }).catch(e => { if (signal?.aborted) throw e; return null; });
   if (result) {
     const { staticShare: share, shots, frozen } = parseVisualHints(result.stderr, duration);
-    const held = timeline ? heldStillScenes(frozen, timeline.sceneSpans) : [];
-    const heldShare = held.reduce((sum, scene) => sum + scene.seconds, 0) / duration;
+    const held = timeline ? heldStillsStop(frozen, timeline.sceneSpans, duration, timeline.pageCounts !== false) : null;
     // Stopped once for held stills, a video gets one round of changes: a later file of it is delivered with the finding as a warning.
-    if (heldShare > HELD_STILLS_BLOCK) {
-      timeline?.onHeldStills?.(heldStillsFinding(heldShare, held));
-      issues.push(timeline?.stoppedBefore
-        ? { code: 'DELIVERY_HELD_STILLS', severity: 'warning', message: heldStillsDeliveredMessage(heldShare, held) }
-        : { code: 'DELIVERY_HELD_STILLS', severity: 'error', message: heldStillsMessage(heldShare, held) });
+    if (held && timeline) {
+      timeline.onHeldStills?.(heldStillsFinding(held.share, held.scenes));
+      issues.push(timeline.stoppedBefore
+        ? { code: 'DELIVERY_HELD_STILLS', severity: 'warning', message: heldStillsDeliveredMessage(held.share, held.scenes) }
+        : { code: 'DELIVERY_HELD_STILLS', severity: 'error', message: heldStillsMessage(held.share, held.scenes) });
     } else if (share > .4) issues.push({ code: 'DELIVERY_MOSTLY_STATIC', severity: 'warning', message: `${Math.round(Math.min(1, share) * 100)}% of the video holds still for a second or more. Review whether that serves the brief.` });
     if (duration >= 3 && shots / duration > 1.5) issues.push({ code: 'DELIVERY_SHOTS_TOO_SHORT', severity: 'warning', message: `${shots} shots in ${duration.toFixed(1)}s may be difficult to follow.` });
   } else issues.push({ code: 'DELIVERY_VISUAL_HINTS_UNVERIFIABLE', severity: 'warning', message: 'Automatic static/shot hints were unavailable; review the final file.' });

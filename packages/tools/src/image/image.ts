@@ -139,7 +139,7 @@ function normalizedPrompt(p: ImageParams): string {
   const remoteReferences = p.reference_image_urls ?? [];
   const referenceCount = localReferences.length + remoteReferences.length;
   if (referenceCount > MAX_IMAGE_REFERENCES) {
-    throw new Error(`image: at most ${MAX_IMAGE_REFERENCES} reference images are supported`);
+    throw new Error(`image: at most ${MAX_IMAGE_REFERENCES} reference images across local paths and URLs combined`);
   }
   if ([...localReferences, ...remoteReferences].some((value) => typeof value !== 'string' || !value.trim())) {
     throw new Error('image: reference image paths and URLs must be non-empty strings');

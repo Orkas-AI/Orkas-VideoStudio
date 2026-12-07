@@ -50,6 +50,17 @@ describe('portable current production guidance', () => {
     expect(flat('video-studio/references/audio.md')).toContain('For a change to specific words, such as a price, start from the saved script and replace only those words.');
     expect(flat('video-studio/references/timeline.md')).toContain('{ "kind": "narration", "asset": "voice-all", "volume": 1 }');
   });
+  // Four of six talk-to-camera runs lost on captions each run wrote by script (words rewritten, a
+  // sentence at once, a line off the frame). Spoken words go through `ovs edit captions`.
+  it('captions spoken words with the captions op and other text with a written subtitle file', () => {
+    const edit = read('stage-edit');
+    expect(edit).toContain('Other ops: `captions`, `burnsubs`');
+    expect(edit).toContain('To caption what someone says in the video, transcribe the finished cut with `ovs transcribe render/cut.mp4 --out subs/cut.transcript.json` and run `ovs edit captions render/cut.mp4 --transcript subs/cut.transcript.json --out subs/captions.srt`, then `burnsubs` that file. It writes the words as heard, one short phrase at a time in step with the speech, each line fitting the frame. `--emphasis 三个坑,20%` highlights those words or numbers wherever they are said; `--fixes \'{"户眼":"护眼"}\'` corrects words the transcript misheard; the result names any it did not find. `--headings \'{"第一个坑":"坑一：规则太复杂"}\'` shows each heading at the top of the frame from when its words are said until the next heading.');
+    expect(edit).toContain('For other caption text, write the intended characters directly into a UTF-8 subtitle file');
+    const grounded = readFileSync(join(root, 'stage-edit/references/transcript-and-screen-grounded-editing.md'), 'utf8').replace(/\s+/g, ' ');
+    expect(grounded).toContain('**Auto-captions:** make the `.srt` with `ovs edit captions` from a transcript of the finished cut, not of the source: every cut moves the times after it. Pass misheard names, numbers and product words in `--fixes`');
+    expect(grounded).not.toContain('Break captions at punctuation or a pause.');
+  });
   // 2026-11-24: a length other than the one asked for is advice at delivery; the Agent decides.
   it('passes the requested length as advice and keeps a music cut on its beats', () => {
     const deliver = read('video-studio').split('## Check and deliver')[1]?.split('## Revise')[0] ?? '';
@@ -59,6 +70,14 @@ describe('portable current production guidance', () => {
     const music = readFileSync(join(root, 'video-craft/references/music-cut.md'), 'utf8').replace(/\s+/g, ' ');
     expect(music).toMatch(/Keep that beat timing when reviewing a duration warning/);
     expect(music).not.toContain('not the round number asked for');
+  });
+  // 2026-12-06: 6 of 32 production runs ended a turn with work they could do themselves (captions,
+  // a long talk's next part, narration that ran long, a cut not yet made) and replied with it.
+  it('ends a turn only on a delivery, a question it is told to ask or a blocker', () => {
+    const deliver = read('video-studio').split('## Check and deliver')[1]?.split('## Revise')[0]?.replace(/\s+/g, ' ') ?? '';
+    expect(deliver).toContain('End a turn only on a delivered video that meets the request, a question this skill tells you to ask, or a blocker: missing user input or authority, or a runtime blocker.');
+    expect(deliver).toContain('Neither is work still to do, such as captions, cutting more footage, fitting or voicing the narration, or writing the timeline: take it now. A reply that the video is not finished, or that you will do it next, stops without doing it.');
+    expect(deliver).not.toContain('If input, authority or runtime prevents completion');
   });
   it('keeps old skill names and their opt-in legacy APIs available', () => {
     for (const name of ['video-router', 'orchestration', 'gate-control', 'stage-plan', 'stage-assemble', 'stage-generate', 'stage-consistency', 'stage-compose', 'composition-design-review']) expect(existsSync(join(root, name, 'SKILL.md'))).toBe(true);

@@ -297,7 +297,7 @@ Execute `ovs <command> --help` para ver a entrada tipada de cada comando. As fer
 |---|---|
 | Configuração | `doctor`, `skills [--install]`, `skill <name>` |
 | Produção | `timeline import · prepare · status · check · snapshot · render · ship`, `studio` |
-| Edição (ffmpeg) | `edit probe · trim · concat · reframe · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
+| Edição (ffmpeg) | `edit probe · trim · concat · reframe · captions · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
 | Análise | `transcribe`, `phrases`, `silence`, `scenes`, `quality`, `beats`, `activity` |
 | Narração | `narration timing · fit`, `speech-capabilities`, `speak` |
 | Geração | `image`, `image-prepare`, `video`, `video-models`, `video-params` |

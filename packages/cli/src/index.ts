@@ -203,12 +203,21 @@ const composition = defineCommand({
 // --- edit ------------------------------------------------------------------
 
 const edit_ = defineCommand({
-  meta: { name: 'edit', description: 'Edit real footage with ffmpeg (probe/trim/concat/reframe/burnsubs/overlay/extract-frame/loudness/mix).' },
+  meta: { name: 'edit', description: 'Edit real footage with ffmpeg (probe/trim/concat/reframe/captions/burnsubs/overlay/extract-frame/loudness/mix).' },
   // Undeclared options pass through, so a range given to an op that works on the whole input
   // was ignored: reframe with --start and --duration reframed a whole podcast.
   setup({ rawArgs, args, cmd }) {
     const op = rawArgs.find((a) => !a.startsWith('-'));
-    if (!op || op === 'trim' || !(op in ((cmd.subCommands ?? {}) as Record<string, unknown>))) return;
+    if (!op || !(op in ((cmd.subCommands ?? {}) as Record<string, unknown>))) return;
+    // A run passed its highlights, corrections and headings to burnsubs, which ignored them, and
+    // shipped captions with none of them.
+    const captionOptions = op === 'captions' ? [] : ['emphasis', 'fixes', 'headings'].filter((k) => (args as Record<string, unknown>)[k] !== undefined).map((k) => `--${k}`);
+    if (captionOptions.length) {
+      const many = captionOptions.length > 1;
+      const named = many ? `${captionOptions.slice(0, -1).join(', ')} and ${captionOptions[captionOptions.length - 1]}` : captionOptions[0];
+      throw new Error(`${named} ${many ? 'are options' : 'is an option'} of \`ovs edit captions\`; ${op} would ignore ${many ? 'them' : 'it'}. Pass ${many ? 'them' : 'it'} to the captions call, then burn the .srt it writes.`);
+    }
+    if (op === 'trim') return;
     const given = ['start', 'duration', 'end'].filter((k) => (args as Record<string, unknown>)[k] !== undefined).map((k) => `--${k}`);
     if (!given.length) return;
     if (op === 'extract-frame') throw new Error(`extract-frame takes --at, not ${given.join(' or ')}.`);
@@ -294,6 +303,27 @@ const edit_ = defineCommand({
       },
       async run({ args }) {
         printJson(await edit.burnsubs(String(args.input), String(args.srt), String(args.out), { ...editProgress, cover: args.cover === undefined ? undefined : jsonArg(args.cover, '--cover') as { top: number; bottom: number } }));
+      },
+    }),
+    captions: defineCommand({
+      meta: { name: 'captions', description: 'Write an .srt of the words said in a finished cut, from its word-level transcript.' },
+      args: {
+        input: { type: 'positional', required: true, description: 'the finished video' },
+        transcript: { type: 'string', description: 'its word-level transcript JSON, from `ovs transcribe`' },
+        emphasis: { type: 'string', description: 'comma-separated words or numbers to highlight wherever said' },
+        fixes: { type: 'string', description: 'JSON object from what the transcript misheard to what was said' },
+        headings: { type: 'string', description: 'JSON object from the words that bring a heading in to the heading shown at the top' },
+        out: { type: 'string', required: true, description: '.srt file to write' },
+      },
+      async run({ args }) {
+        printJson(await edit.captions({
+          input: String(args.input),
+          transcript: args.transcript === undefined ? undefined : String(args.transcript),
+          output: String(args.out),
+          emphasis: args.emphasis === undefined ? undefined : String(args.emphasis).split(',').map((s) => s.trim()).filter(Boolean),
+          fixes: args.fixes === undefined ? undefined : jsonArg(args.fixes, '--fixes') as Record<string, string>,
+          headings: args.headings === undefined ? undefined : jsonArg(args.headings, '--headings') as Record<string, string>,
+        }, editProgress));
       },
     }),
     overlay: defineCommand({
@@ -726,9 +756,9 @@ const imageCmd = defineCommand({
     out: { type: 'string', required: true },
     model: { type: 'string' },
     size: { type: 'string' },
-    'reference-images': { type: 'string', description: 'comma-separated local reference image paths (Gemini, max 4 total)' },
-    'reference-image-urls': { type: 'string', description: 'comma-separated public reference image URLs (Gemini, max 4)' },
-    'reference-bindings': { type: 'string', description: 'JSON array of reference role/preservation bindings' },
+    'reference-images': { type: 'string', description: 'comma-separated local reference image paths (Gemini; max 4 across paths and URLs combined)' },
+    'reference-image-urls': { type: 'string', description: 'comma-separated public reference image URLs (Gemini; max 4 across paths and URLs combined)' },
+    'reference-bindings': { type: 'string', description: 'JSON array of reference role/preservation bindings; zero-based index, local paths before URLs' },
     negative: { type: 'string', description: 'comma-separated concepts or artifacts to avoid' },
   },
   async run({ args }) {
@@ -806,12 +836,12 @@ const videoCmd = defineCommand({
 const timeline = defineCommand({
   meta: { name: 'timeline', description: 'Prepare, inspect, render and deliver a scene-based manifest v3 production.' },
   subCommands: {
-    'prepare': defineCommand({ meta: { name: 'prepare', description: 'Timeline prepare.' }, args: { production: { type: 'string', required: true }, 'video-id': { type: 'string' } }, async run({ args }) { const result = await compositionTool.prepareTimeline({ production: String(args.production), video_id: args['video-id'] ? String(args['video-id']) : undefined }); if (result.ok) await autoOpenStudio(String(args.production)); printJson(result); if ('ok' in result && !result.ok) process.exitCode = 1; } }),
-    'status': defineCommand({ meta: { name: 'status', description: 'Timeline status.' }, args: { production: { type: 'string', required: true }, 'video-id': { type: 'string' } }, async run({ args }) { const result = await compositionTool.timelineStatus({ production: String(args.production), video_id: args['video-id'] ? String(args['video-id']) : undefined }); printJson(result); if ('ok' in result && !result.ok) process.exitCode = 1; } }),
-    'check': defineCommand({ meta: { name: 'check', description: 'Timeline check.' }, args: { production: { type: 'string', required: true }, 'video-id': { type: 'string' } }, async run({ args }) { const result = await compositionTool.checkTimeline({ production: String(args.production), video_id: args['video-id'] ? String(args['video-id']) : undefined }); printJson(result); if ('ok' in result && !result.ok) process.exitCode = 1; } }),
-    'snapshot': defineCommand({ meta: { name: 'snapshot', description: 'Timeline snapshot.' }, args: { production: { type: 'string', required: true }, 'video-id': { type: 'string' }, out: { type: 'string', required: true } }, async run({ args }) { const result = await compositionTool.snapshotTimeline({ production: String(args.production), video_id: args['video-id'] ? String(args['video-id']) : undefined, output: String(args.out) }); printJson(result); if ('ok' in result && !result.ok) process.exitCode = 1; } }),
-    'render': defineCommand({ meta: { name: 'render', description: 'Timeline render.' }, args: { production: { type: 'string', required: true }, 'video-id': { type: 'string' }, out: { type: 'string', required: true }, quality: { type: 'string' } }, async run({ args }) { const result = await compositionTool.renderTimeline({ production: String(args.production), video_id: args['video-id'] ? String(args['video-id']) : undefined, output: String(args.out), quality: args.quality === 'draft' ? 'draft' : 'high', onProgress: (text: string) => process.stderr.write(text) }); if (result.ok) await autoOpenStudio(String(args.production)); printJson(result); if ('ok' in result && !result.ok) process.exitCode = 1; } }),
-    'ship': defineCommand({ meta: { name: 'ship', description: 'Timeline ship.' }, args: { production: { type: 'string', required: true }, 'video-id': { type: 'string' }, input: { type: 'string', required: true }, expect: { type: 'string', description: 'JSON expectations: durationSec is the requested duration in seconds, if known, and a difference is advisory, including with --video-id; aspect and audio for a file made without a timeline (captions is deprecated and ignored)' }, 'accept-findings': { type: 'string', description: 'JSON list of finding codes explicitly accepted by the user' }, 'accept-reason': { type: 'string' }, 'cut-to-beat': { type: 'boolean' }, reference: { type: 'string', description: 'Video this one was made from; delivery sets the two side by side and names the quarters that move much less' } }, async run({ args }) { const result = await compositionTool.shipTimeline({ production: String(args.production), video_id: args['video-id'] ? String(args['video-id']) : undefined, input: String(args.input), accept_findings: args['accept-findings'] ? JSON.parse(String(args['accept-findings'])) : undefined, accept_reason: args['accept-reason'] ? String(args['accept-reason']) : undefined, cut_to_beat: args['cut-to-beat'] === true, reference: args.reference ? String(args.reference) : undefined, expect: args.expect ? JSON.parse(String(args.expect)) : undefined }); if (result.ok) await autoOpenStudio(String(args.production)); printJson(result); if ('ok' in result && !result.ok) process.exitCode = 1; } }),
+    'prepare': defineCommand({ meta: { name: 'prepare', description: 'Timeline prepare.' }, args: { production: { type: 'string', required: true }, 'video-id': { type: 'string', description: compositionTool.TIMELINE_VIDEO_ID_DESCRIPTION } }, async run({ args }) { const result = await compositionTool.prepareTimeline({ production: String(args.production), video_id: args['video-id'] ? String(args['video-id']) : undefined }); if (result.ok) await autoOpenStudio(String(args.production)); printJson(result); if ('ok' in result && !result.ok) process.exitCode = 1; } }),
+    'status': defineCommand({ meta: { name: 'status', description: 'Timeline status.' }, args: { production: { type: 'string', required: true }, 'video-id': { type: 'string', description: compositionTool.TIMELINE_VIDEO_ID_DESCRIPTION } }, async run({ args }) { const result = await compositionTool.timelineStatus({ production: String(args.production), video_id: args['video-id'] ? String(args['video-id']) : undefined }); printJson(result); if ('ok' in result && !result.ok) process.exitCode = 1; } }),
+    'check': defineCommand({ meta: { name: 'check', description: 'Timeline check.' }, args: { production: { type: 'string', required: true }, 'video-id': { type: 'string', description: compositionTool.TIMELINE_VIDEO_ID_DESCRIPTION } }, async run({ args }) { const result = await compositionTool.checkTimeline({ production: String(args.production), video_id: args['video-id'] ? String(args['video-id']) : undefined }); printJson(result); if ('ok' in result && !result.ok) process.exitCode = 1; } }),
+    'snapshot': defineCommand({ meta: { name: 'snapshot', description: 'Timeline snapshot.' }, args: { production: { type: 'string', required: true }, 'video-id': { type: 'string', description: compositionTool.TIMELINE_VIDEO_ID_DESCRIPTION }, out: { type: 'string', required: true } }, async run({ args }) { const result = await compositionTool.snapshotTimeline({ production: String(args.production), video_id: args['video-id'] ? String(args['video-id']) : undefined, output: String(args.out) }); printJson(result); if ('ok' in result && !result.ok) process.exitCode = 1; } }),
+    'render': defineCommand({ meta: { name: 'render', description: 'Timeline render.' }, args: { production: { type: 'string', required: true }, 'video-id': { type: 'string', description: compositionTool.TIMELINE_VIDEO_ID_DESCRIPTION }, out: { type: 'string', required: true }, quality: { type: 'string' } }, async run({ args }) { const result = await compositionTool.renderTimeline({ production: String(args.production), video_id: args['video-id'] ? String(args['video-id']) : undefined, output: String(args.out), quality: args.quality === 'draft' ? 'draft' : 'high', onProgress: (text: string) => process.stderr.write(text) }); if (result.ok) await autoOpenStudio(String(args.production)); printJson(result); if ('ok' in result && !result.ok) process.exitCode = 1; } }),
+    'ship': defineCommand({ meta: { name: 'ship', description: 'Timeline ship.' }, args: { production: { type: 'string', required: true }, 'video-id': { type: 'string', description: compositionTool.TIMELINE_SHIP_VIDEO_ID_DESCRIPTION }, input: { type: 'string', required: true }, expect: { type: 'string', description: 'JSON expectations: durationSec is the requested duration in seconds, if known, and a difference is advisory, including with --video-id; aspect and audio for a file made without a timeline (captions is deprecated and ignored)' }, 'accept-findings': { type: 'string', description: 'JSON list of finding codes explicitly accepted by the user' }, 'accept-reason': { type: 'string' }, 'cut-to-beat': { type: 'boolean' }, reference: { type: 'string', description: 'Video this one was made from; delivery sets the two side by side and names the quarters that move much less' } }, async run({ args }) { const result = await compositionTool.shipTimeline({ production: String(args.production), video_id: args['video-id'] ? String(args['video-id']) : undefined, input: String(args.input), accept_findings: args['accept-findings'] ? JSON.parse(String(args['accept-findings'])) : undefined, accept_reason: args['accept-reason'] ? String(args['accept-reason']) : undefined, cut_to_beat: args['cut-to-beat'] === true, reference: args.reference ? String(args.reference) : undefined, expect: args.expect ? JSON.parse(String(args.expect)) : undefined }); if (result.ok) await autoOpenStudio(String(args.production)); printJson(result); if ('ok' in result && !result.ok) process.exitCode = 1; } }),
     'import': defineCommand({ meta: { name: 'import', description: 'Timeline import.' }, args: { production: { type: 'string', required: true }, 'video-id': { type: 'string' }, inputs: { type: 'string', required: true, description: 'JSON array of local file paths' } }, async run({ args }) { const result = await compositionTool.importTimelineAssets({ production: String(args.production), inputs: JSON.parse(String(args.inputs)) }); if (result.ok) await autoOpenStudio(String(args.production)); printJson(result); if ('ok' in result && !result.ok) process.exitCode = 1; } }),
   },
 });

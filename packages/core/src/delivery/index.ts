@@ -512,6 +512,12 @@ export function parseVisualHints(stderr: string, durationSec: number): {
  *  cards, one at 82% still; counting pictures alone stops promotions and adverts and no explainer,
  *  whose diagrams are drawn in the page and held while the voice explains. */
 export const HELD_STILLS_BLOCK = 0.5;
+/** It also stops when those pictures and the scenes drawn in the page together stand still for
+ *  more than this share. 2026-12-07: two explainers and a training video went out as cards of
+ *  points or one diagram standing still 94–98% of the time, while a diagram whose parts come in as
+ *  the voice names them measures 68–88% still. Not on the video canvas, where the user lays out
+ *  the scenes and is asked about held pictures alone. */
+export const HELD_PAGE_BLOCK = 0.9;
 /** Scenes named in the message, most still first; the rest are counted. */
 const HELD_STILLS_NAMED = 4;
 
@@ -534,12 +540,19 @@ function uncovered(from: number, to: number, spans: readonly DeliverySpan[]): nu
  *  too: an explainer's diagram holds while the voice explains it. Pure. */
 export function heldStillScenes(
   frozen: readonly DeliverySpan[],
-  scenes: ReadonlyArray<{ id: string; startSec: number; endSec: number; footage: readonly DeliverySpan[]; pictures: boolean }>,
+  scenes: ReadonlyArray<HeldStillsScene>,
 ): Array<{ id: string; seconds: number }> {
+  return stillSeconds(frozen, scenes.filter((scene) => scene.pictures)).map(({ id, seconds }) => ({ id, seconds }));
+}
+
+type HeldStillsScene = { id: string; startSec: number; endSec: number; footage: readonly DeliverySpan[]; pictures: boolean };
+
+/** Seconds each scene stands still outside the time its footage plays, most first. */
+function stillSeconds(frozen: readonly DeliverySpan[], scenes: ReadonlyArray<HeldStillsScene>) {
   return scenes
-    .filter((scene) => scene.pictures)
     .map((scene) => ({
       id: scene.id,
+      pictures: scene.pictures,
       seconds: frozen.reduce((sum, span) => {
         const from = Math.max(span.startSec, scene.startSec);
         const to = Math.min(span.endSec, scene.endSec);
@@ -548,6 +561,25 @@ export function heldStillScenes(
     }))
     .filter((scene) => scene.seconds > 0.001)
     .sort((a, b) => b.seconds - a.seconds);
+}
+
+/** The held scenes that stop a delivery and the share of it they stand still: the scenes that
+ *  place a still picture past HELD_STILLS_BLOCK, else, when `pageCounts`, those and the scenes
+ *  drawn in the page together past HELD_PAGE_BLOCK. Null when neither. The canvas passes
+ *  `pageCounts: false`. Pure. */
+export function heldStillsStop(
+  frozen: readonly DeliverySpan[],
+  scenes: ReadonlyArray<HeldStillsScene>,
+  durationSec: number,
+  pageCounts = true,
+): { share: number; scenes: Array<{ id: string; seconds: number }> } | null {
+  if (!(durationSec > 0)) return null;
+  const all = stillSeconds(frozen, scenes);
+  const pictures = all.filter((scene) => scene.pictures);
+  const shareOf = (some: ReadonlyArray<{ seconds: number }>) => some.reduce((sum, scene) => sum + scene.seconds, 0) / durationSec;
+  const held = shareOf(pictures) > HELD_STILLS_BLOCK ? pictures
+    : pageCounts && shareOf(all) > HELD_PAGE_BLOCK ? all : null;
+  return held ? { share: shareOf(held), scenes: held.map(({ id, seconds }) => ({ id, seconds })) } : null;
 }
 
 /** A held-stills stop as the canvas shows it when a user's own update meets it: the share of the
@@ -566,7 +598,7 @@ function heldStillsWhere(scenes: ReadonlyArray<{ id: string; seconds: number }>)
 
 /** What a video built from held stills should do next. */
 export function heldStillsMessage(share: number, scenes: ReadonlyArray<{ id: string; seconds: number }>): string {
-  return `${Math.round(share * 100)}% of this video is a still frame held for a second or more, so it plays as a slideshow. It stands still in ${heldStillsWhere(scenes)}. Make those scenes move, then render and deliver again: where the shot need not be the user's own, such as a place or people using this kind of thing, put in footage the user supplies or a generated clip; where it is the user's own product or photo, move across it with a slow push in, pan or scroll; on a screen of a site or app, show the step the line names done on it with ./assets/vendor/screen-demo.js (timeline.md).`;
+  return `${Math.round(share * 100)}% of this video is a still frame held for a second or more, so it plays as a slideshow. It stands still in ${heldStillsWhere(scenes)}. Make those scenes move, then render and deliver again: where the shot need not be the user's own, such as a place or people using this kind of thing, put in footage the user supplies or a generated clip; where it is the user's own product or photo, move across it with a slow push in, pan or scroll; on a screen of a site or app, show the step the line names done on it with ./assets/vendor/screen-demo.js (timeline.md); in a scene drawn in the page, such as a diagram or a card of points, bring in each part as the voice names it and draw the thing the line is about instead of holding its words (explainer.md).`;
 }
 
 /** Said when a video stopped once for held stills comes back still held: it is delivered, so
