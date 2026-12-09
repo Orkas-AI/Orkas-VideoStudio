@@ -291,16 +291,18 @@ function alignAtPhase(output, source) {
             }
         }
         let runStart = -1;
-        const flush = (endSample) => {
-            if (runStart >= 0 && endSample - runStart >= windowSamples * 5) {
-                segments.push({ outStart: runStart / FP_RATE, outEnd: endSample / FP_RATE, offset: bestOffset / FP_RATE });
+        let runEnd = -1;
+        const flush = () => {
+            // Quiet windows may connect voiced windows, but cannot extend a match past the audio heard.
+            if (runStart >= 0 && runEnd - runStart >= windowSamples * 5) {
+                segments.push({ outStart: runStart / FP_RATE, outEnd: runEnd / FP_RATE, offset: bestOffset / FP_RATE });
             }
             runStart = -1;
         };
         for (let at = outFrom; at + windowSamples <= outTo; at += windowSamples) {
             const sourceAt = at + bestOffset;
             if (sourceAt < 0 || sourceAt + windowSamples > source.samples.length) {
-                flush(at);
+                flush();
                 continue;
             }
             const sourceWindow = Math.floor(sourceAt / windowSamples);
@@ -310,12 +312,13 @@ function alignAtPhase(output, source) {
                 heard[sourceWindow] = 1;
                 if (runStart < 0)
                     runStart = at;
+                runEnd = at + windowSamples;
             }
             else if (!quiet) {
-                flush(at);
+                flush();
             }
         }
-        flush(outTo);
+        flush();
     }
     return { segments: mergeSegments(segments), heard, sourceSpeech };
 }
