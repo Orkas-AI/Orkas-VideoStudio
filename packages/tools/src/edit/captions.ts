@@ -333,14 +333,21 @@ export function unreadableSubtitleTimes(text: string, file: string): { bad: numb
   if (/\.srt$/i.test(file)) {
     const timing = /^\s*\d+:\d+:\d+[,.]\d+\s*-->\s*\d+:\d+:\d+[,.]\d+/;
     const blocks = text.replace(/^﻿/, '').split(/\r?\n\s*\r?\n/).filter((block) => block.trim());
-    // A cue's time is its first line, or its second after the number; an arrow further down is
-    // caption text FFmpeg shows ("Step 1 --> Step 2" was once counted as a bad time).
-    const lines = blocks
-      .map((block) => block.trim().split(/\r?\n/).slice(0, 2).find((line) => line.includes('-->')))
-      .filter((line): line is string => line !== undefined);
-    if (lines.length) return { bad: lines.filter((line) => !timing.test(line)).length, total: lines.length };
-    // No time at all: every caption in it is lost.
-    return { bad: blocks.length, total: blocks.length };
+    let bad = 0;
+    let total = 0;
+    let hasReadableCue = false;
+    for (const block of blocks) {
+      const [first, second = ''] = block.trim().split(/\r?\n/, 2);
+      const readable = timing.test(first) || timing.test(second);
+      const numbered = /^\d+$/.test(first.trim()) && second !== '';
+      const timeLike = /^\s*\d+(?:[.:,]\d+)*\s*-->/.test(first);
+      // FFmpeg keeps plain paragraphs in the preceding cue, including literal arrows.
+      if (!readable && hasReadableCue && !numbered && !timeLike) continue;
+      total++;
+      if (readable) hasReadableCue = true;
+      else bad++;
+    }
+    return { bad, total };
   }
   return { bad: 0, total: 0 };
 }

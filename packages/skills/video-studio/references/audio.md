@@ -1,6 +1,6 @@
 # Sound
 
-Use licensed music supplied by the user or otherwise available for this use. Record its source and license in `assets.json` and the delivery. No hosted music generation or separation is exposed by this build. Never fabricate a bed with code or test tones. If authorized narration can satisfy the brief without music, make that and disclose no music; otherwise explain the missing audio and obtain a specific alternative.
+For ordinary non-ad background music, reuse a suitable licensed track already available or look for free music licensed for the intended use in the available sources. Ads use suitable licensed music or authorized narration as described in the main guide. Record the chosen track’s source and license in `assets.json` and the delivery. No hosted music generation or separation is exposed by this build. Never fabricate a bed with code or test tones. If authorized narration can satisfy the brief without music, make that and disclose no music; otherwise explain the missing audio and obtain a specific alternative.
 
 ## Narration
 

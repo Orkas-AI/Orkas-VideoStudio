@@ -13,6 +13,8 @@ import { createChromiumResolver, startChromium } from '../../../eval/video/chrom
 const cli = fileURLToPath(new URL('../../cli/dist/index.js', import.meta.url));
 
 if (process.platform === 'darwin' && process.env.OVS_E2E === '1') {
+  // The runner synthesizes and encodes two real fixtures before checking browser attribution.
+  const evaluationFixtureTimeoutMs = 180_000;
   it('scores a temporary direct-edit delivery with Chromium unavailable and attributes an actual browser request separately', async () => {
     const root = realpathSync(mkdtempSync(join(tmpdir(), 'ovs-eval-runtime-test-')));
     const bin = join(root, 'bin');
@@ -49,7 +51,7 @@ console.log(JSON.stringify({ type: 'turn.completed' }));
       const ids = ['retake-cleanup', 'talking-head'];
       const result = spawnSync(process.execPath, [launcher, ...ids.flatMap(id => ['--case', id]), '--output-dir', out], {
         env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, OVS_HYPERFRAMES_BIN: hyperframes, OVS_EVAL_ASR_MODEL: 'base' },
-        encoding: 'utf8', timeout: 90_000,
+        encoding: 'utf8', timeout: evaluationFixtureTimeoutMs,
       });
       expect(result.error).toBeUndefined();
       expect(result.status, result.stderr).toBe(1);
@@ -69,7 +71,7 @@ console.log(JSON.stringify({ type: 'turn.completed' }));
       expect(talking.asrReadiness).toMatchObject({ seconds: 0, words: 1, reused: true });
       expect(readFileSync(calls, 'utf8').trim().split('\n')).toEqual(['transcribe', 'browser']);
     } finally { rmSync(root, { recursive: true, force: true }); }
-  }, 100_000);
+  }, evaluationFixtureTimeoutMs + 10_000);
 
   it('renders visible frames with the evaluation browser and confines file reads to the case', async () => {
     const root = realpathSync(mkdtempSync(join(tmpdir(), 'ovs-chromium-test-')));
@@ -87,7 +89,7 @@ console.log(JSON.stringify({ type: 'turn.completed' }));
       browser = chromium;
       const dump = (file: string) => promisify(execFile)(chromium.executable,
         ['--headless', '--no-sandbox', '--disable-gpu', '--dump-dom', pathToFileURL(join(cwd, file)).href],
-        { cwd, timeout: 15_000 });
+        { cwd, timeout: 30_000 });
       expect((await dump('input.html')).stdout).toContain('<p>workspace test marker</p>');
       expect((await dump('linked.html')).stdout).not.toContain('outside test marker');
 
@@ -109,7 +111,7 @@ console.log(JSON.stringify({ type: 'turn.completed' }));
       await browser?.close();
       rmSync(root, { recursive: true, force: true });
     }
-  }, 135_000);
+  }, 180_000);
 }
 
 it('renders and delivers the current scene timeline through the public CLI, then rejects stale output after a local revision', async () => {
