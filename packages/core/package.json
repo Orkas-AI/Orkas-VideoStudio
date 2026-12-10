@@ -1,6 +1,6 @@
 {
   "name": "@orkas/video-studio-core",
-  "version": "2026.11.27",
+  "version": "2026.12.10",
   "description": "Scene timeline and legacy EDL schemas, delivery checks, decision helpers, narration timing, runtime and config for OrkasVideoStudio.",
   "license": "MIT",
   "type": "module",

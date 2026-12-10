@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026.12.10
+
+### Highlights
+
+- Generate word-timed captions from a transcript, highlight key words, and add timed headings to a finished video.
+- Make a sample of a long video, then continue from the same editable project to finish the full production.
+- Follow the workflow guide for product demos to show the object, the action, and the visible result, and reuse people and locations across scenes.
+- Generate images with your own MiniMax API key and choose between H3 Image and H3 Image Highspeed.
+
+### Fixes
+
+- Keep literal arrows in SRT caption text and report missing cue timings before exporting the video.
+
 ## 2026.11.27
 
 ### Highlights
