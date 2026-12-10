@@ -105,7 +105,7 @@ Claude Motion と違い、同じタイムラインに自分の映像素材、ナ
 
 ## インストール
 
-**前提条件**：Node ≥ 22、`pnpm`、そして `PATH` 上にある `ffmpeg` と `ffprobe`。バージョン固定の [HyperFrames](https://github.com/heygen-com/hyperframes) `0.7.60` パッケージが依存関係としてインストールされ、チェックとレンダリングのためにヘッドレス Chrome でページを描画します。`npx` は互換性のためのフォールバックにすぎません。生成は任意で、自分のキーが必要です。
+**前提条件**：Node ≥ 22 と `PATH` 上にある `ffmpeg` と `ffprobe`。バージョン固定の [HyperFrames](https://github.com/heygen-com/hyperframes) `0.7.60` パッケージが依存関係としてインストールされ、チェックとレンダリングのためにヘッドレス Chrome でページを描画します。`npx` は互換性のためのフォールバックにすぎません。生成は任意で、自分のキーが必要です。
 
 ### ソースから
 
@@ -117,7 +117,20 @@ alias ovs="node $PWD/packages/cli/dist/index.js"
 ovs doctor          # checks Node, ffmpeg and ffprobe and explains how to install anything missing
 ```
 
-npm パッケージはまだ公開されていないため、当面はソースからインストールしてください。
+### npm
+
+npm での初回公開後は、以下のコマンドでインストールできます。それまでは上記のソースからの手順を使ってください。
+
+```bash
+npm install -g @orkas-ai/video-studio
+ovs doctor
+```
+
+npm 経由で MCP サーバーを起動するには、MCP クライアントに次のコマンドを設定します。
+
+```bash
+npx --yes @orkas-ai/video-studio-mcp
+```
 
 ---
 
@@ -357,7 +370,7 @@ OrkasVideoStudio は無料で、MIT ライセンスです。編集、デザイ�
 
 ### インストールするにはどうすればいいですか？
 
-ソースからインストールします。リポジトリをクローンし、`pnpm install && pnpm build` を実行してから、`ovs doctor` でセットアップを確認します。Node 22 以降、pnpm、ffmpeg と ffprobe が必要です。npm パッケージはまだ公開されていません。[インストール](#インストール)をご覧ください。
+ソースからインストールします。リポジトリをクローンし、`pnpm install && pnpm build` を実行してから、`ovs doctor` でセットアップを確認します。Node 22 以降、pnpm、ffmpeg と ffprobe が必要です。初回公開後は npm からもインストールできます。[インストール](#インストール)をご覧ください。
 
 ---
 
@@ -376,11 +389,11 @@ OrkasVideoStudio は、AI チーム・デスクトップアプリである **[Or
 
 | パッケージ | 内容 |
 |---|---|
-| `@orkas/video-studio-core` | シーンタイムラインと旧 EDL のスキーマ、納品チェック、意思決定ヘルパー、ナレーションのタイミング、ランタイムと設定 |
-| `@orkas/video-studio-tools` | タイムライン、レンダリング、編集、分析、音声合成、画像、動画のバックエンドと、ブラウザのキャンバス |
-| `@orkas/video-studio` | `ovs` CLI |
-| `@orkas/video-studio-mcp` | CLI と同じ機能を持つ MCP サーバー（`ovs-mcp`） |
-| `@orkas/video-studio-skills` | ホストに依存しない `SKILL.md` 知識パック |
+| `@orkas-ai/video-studio-core` | シーンタイムラインと旧 EDL のスキーマ、納品チェック、意思決定ヘルパー、ナレーションのタイミング、ランタイムと設定 |
+| `@orkas-ai/video-studio-tools` | タイムライン、レンダリング、編集、分析、音声合成、画像、動画のバックエンドと、ブラウザのキャンバス |
+| `@orkas-ai/video-studio` | `ovs` CLI |
+| `@orkas-ai/video-studio-mcp` | CLI と同じ機能を持つ MCP サーバー（`ovs-mcp`） |
+| `@orkas-ai/video-studio-skills` | ホストに依存しない `SKILL.md` 知識パック |
 
 技術計画とその経緯は [`PLAN.md`](./PLAN.md) にあります。このリポジトリで作業するコーディングエージェント向けのメモは [`AGENTS.md`](./AGENTS.md) にあります。
 

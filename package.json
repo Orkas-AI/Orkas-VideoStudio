@@ -13,6 +13,8 @@
     "eval:video": "node eval/video/run.mjs",
     "benchmark": "pnpm --filter @orkas/video-studio-core build && node scripts/benchmark-core.mjs",
     "build": "pnpm -r run build",
+    "pack:npm": "node scripts/pack-npm.mjs",
+    "test:npm": "node scripts/test-npm.mjs",
     "test": "vitest run",
     "test:video": "node scripts/test-video.mjs",
     "test:video:e2e": "node scripts/test-video.mjs --e2e",

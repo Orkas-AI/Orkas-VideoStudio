@@ -158,7 +158,7 @@ result matches the reference. For details, see the
 
 ## Install
 
-**Prerequisites:** Node ≥ 22, `pnpm`, and `ffmpeg` + `ffprobe` on your `PATH`. The pinned
+**Prerequisites:** Node ≥ 22 and `ffmpeg` + `ffprobe` on your `PATH`. The pinned
 [HyperFrames](https://github.com/heygen-com/hyperframes) `0.7.60` package is installed as a
 dependency and renders pages in headless Chrome for checks and rendering; `npx` is only a
 compatibility fallback. Generation is optional and needs your own keys.
@@ -173,7 +173,20 @@ alias ovs="node $PWD/packages/cli/dist/index.js"
 ovs doctor          # checks Node, ffmpeg and ffprobe and explains how to install anything missing
 ```
 
-The npm packages are not published yet, so install from source for now.
+### npm
+
+Install with npm once the first public npm release is available. Until then, use the source steps above.
+
+```bash
+npm install -g @orkas-ai/video-studio
+ovs doctor
+```
+
+To launch the MCP server through npm, configure your MCP client to run
+
+```bash
+npx --yes @orkas-ai/video-studio-mcp
+```
 
 ---
 
@@ -539,8 +552,7 @@ Google, ElevenLabs and OpenAI-compatible endpoints. All of them run on your own 
 ### How do I install it?
 
 Install it from source: clone the repository, run `pnpm install && pnpm build`, then check
-your setup with `ovs doctor`. You need Node 22 or newer, pnpm, and ffmpeg and ffprobe. The
-npm packages are not published yet. See [Install](#install).
+your setup with `ovs doctor`. You need Node 22 or newer, pnpm, and ffmpeg and ffprobe. After the first public release, you can also use npm. See [Install](#install).
 
 ---
 
@@ -568,11 +580,11 @@ Links: **[orkas.ai](https://orkas.ai?source=gh-orkas-vs)** · **[github.com/Orka
 
 | Package | What |
 |---|---|
-| `@orkas/video-studio-core` | scene timeline and legacy EDL schemas, delivery checks, decision helpers, narration timing, runtime and config |
-| `@orkas/video-studio-tools` | backends for timeline, render, edit, analyze, speech, image and video, plus the browser canvas |
-| `@orkas/video-studio` | the `ovs` CLI |
-| `@orkas/video-studio-mcp` | the MCP server (`ovs-mcp`), mirroring the CLI |
-| `@orkas/video-studio-skills` | the host-neutral `SKILL.md` knowledge pack |
+| `@orkas-ai/video-studio-core` | scene timeline and legacy EDL schemas, delivery checks, decision helpers, narration timing, runtime and config |
+| `@orkas-ai/video-studio-tools` | backends for timeline, render, edit, analyze, speech, image and video, plus the browser canvas |
+| `@orkas-ai/video-studio` | the `ovs` CLI |
+| `@orkas-ai/video-studio-mcp` | the MCP server (`ovs-mcp`), mirroring the CLI |
+| `@orkas-ai/video-studio-skills` | the host-neutral `SKILL.md` knowledge pack |
 
 The technical plan and its history live in [`PLAN.md`](./PLAN.md). Notes for coding agents
 working on this repository are in [`AGENTS.md`](./AGENTS.md).

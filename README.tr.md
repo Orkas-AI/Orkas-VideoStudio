@@ -105,7 +105,7 @@ Bu yöntem en iyi sonucu hareketli grafikli açıklayıcı videolarda, SaaS ve u
 
 ## Kurulum
 
-**Ön koşullar:** Node ≥ 22, `pnpm` ve `PATH` değişkeninizde `ffmpeg` + `ffprobe`. Sürümü sabitlenmiş [HyperFrames](https://github.com/heygen-com/hyperframes) `0.7.60` paketi bağımlılık olarak kurulur ve kontroller ile render için sayfaları başsız (headless) Chrome'da işler; `npx` yalnızca bir uyumluluk yedeğidir. Üretim isteğe bağlıdır ve kendi anahtarlarınızı gerektirir.
+**Ön koşullar:** Node ≥ 22 ve `PATH` değişkeninizde `ffmpeg` + `ffprobe`. Sürümü sabitlenmiş [HyperFrames](https://github.com/heygen-com/hyperframes) `0.7.60` paketi bağımlılık olarak kurulur ve kontroller ile render için sayfaları başsız (headless) Chrome'da işler; `npx` yalnızca bir uyumluluk yedeğidir. Üretim isteğe bağlıdır ve kendi anahtarlarınızı gerektirir.
 
 ### Kaynak koddan
 
@@ -117,7 +117,20 @@ alias ovs="node $PWD/packages/cli/dist/index.js"
 ovs doctor          # checks Node, ffmpeg and ffprobe and explains how to install anything missing
 ```
 
-npm paketleri henüz yayımlanmadı; bu yüzden şimdilik kaynak koddan kurun.
+### npm
+
+İlk herkese açık sürüm npm’de yayımlandığında aşağıdaki komutla kurun. O zamana kadar yukarıdaki kaynak koddan kurulum adımlarını izleyin.
+
+```bash
+npm install -g @orkas-ai/video-studio
+ovs doctor
+```
+
+MCP sunucusunu npm üzerinden başlatmak için MCP istemcinizi şu komutu çalıştıracak şekilde yapılandırın
+
+```bash
+npx --yes @orkas-ai/video-studio-mcp
+```
 
 ---
 
@@ -357,7 +370,7 @@ Video için: Seedance, Kling, Veo (Google veya Google Cloud üzerinden), Runway,
 
 ### OrkasVideoStudio nasıl kurulur?
 
-Kaynak koddan kurun: depoyu klonlayın, `pnpm install && pnpm build` komutunu çalıştırın, ardından kurulumunuzu `ovs doctor` ile kontrol edin. Node 22 veya daha yenisi, pnpm, ayrıca ffmpeg ve ffprobe gerekir. npm paketleri henüz yayımlanmadı. [Kurulum](#kurulum) bölümüne bakın.
+Kaynak koddan kurun: depoyu klonlayın, `pnpm install && pnpm build` komutunu çalıştırın, ardından kurulumunuzu `ovs doctor` ile kontrol edin. Node 22 veya daha yenisi, pnpm, ayrıca ffmpeg ve ffprobe gerekir. İlk herkese açık sürümden sonra npm üzerinden de kurabilirsiniz. [Kurulum](#kurulum) bölümüne bakın.
 
 ---
 
@@ -376,11 +389,11 @@ Bağlantılar: **[orkas.ai](https://orkas.ai?source=gh-orkas-vs)** · **[github.
 
 | Paket | İçerik |
 |---|---|
-| `@orkas/video-studio-core` | sahne zaman çizelgesi ve eski EDL şemaları, teslim kontrolleri, karar yardımcıları, anlatım zamanlaması, çalışma zamanı ve yapılandırma |
-| `@orkas/video-studio-tools` | zaman çizelgesi, render, kurgu, analiz, konuşma, görsel ve video için arka uçlar, ayrıca tarayıcı tuvali |
-| `@orkas/video-studio` | `ovs` CLI'ı |
-| `@orkas/video-studio-mcp` | CLI'ı birebir yansıtan MCP sunucusu (`ovs-mcp`) |
-| `@orkas/video-studio-skills` | ajan ortamından bağımsız `SKILL.md` bilgi paketi |
+| `@orkas-ai/video-studio-core` | sahne zaman çizelgesi ve eski EDL şemaları, teslim kontrolleri, karar yardımcıları, anlatım zamanlaması, çalışma zamanı ve yapılandırma |
+| `@orkas-ai/video-studio-tools` | zaman çizelgesi, render, kurgu, analiz, konuşma, görsel ve video için arka uçlar, ayrıca tarayıcı tuvali |
+| `@orkas-ai/video-studio` | `ovs` CLI'ı |
+| `@orkas-ai/video-studio-mcp` | CLI'ı birebir yansıtan MCP sunucusu (`ovs-mcp`) |
+| `@orkas-ai/video-studio-skills` | ajan ortamından bağımsız `SKILL.md` bilgi paketi |
 
 Teknik plan ve geçmişi [`PLAN.md`](./PLAN.md) dosyasındadır. Bu depo üzerinde çalışan kodlama ajanları için notlar [`AGENTS.md`](./AGENTS.md) dosyasındadır.
 

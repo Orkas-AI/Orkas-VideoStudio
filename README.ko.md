@@ -105,7 +105,7 @@ Claude Motion과 달리 같은 타임라인에 내 영상 소스, 내레이션, 
 
 ## 설치
 
-**사전 요구 사항:** Node ≥ 22와 `pnpm`이 필요하고, `PATH`에 `ffmpeg`, `ffprobe`가 있어야 합니다. 버전이 고정된 [HyperFrames](https://github.com/heygen-com/hyperframes) `0.7.60` 패키지가 의존성으로 설치되며, 검사와 렌더링을 위해 헤드리스 Chrome에서 페이지를 렌더링합니다. `npx`는 호환성을 위한 대체 경로일 뿐입니다. 생성은 선택 사항이며 자신의 키가 필요합니다.
+**사전 요구 사항:** Node ≥ 22가 필요하고, `PATH`에 `ffmpeg`, `ffprobe`가 있어야 합니다. 버전이 고정된 [HyperFrames](https://github.com/heygen-com/hyperframes) `0.7.60` 패키지가 의존성으로 설치되며, 검사와 렌더링을 위해 헤드리스 Chrome에서 페이지를 렌더링합니다. `npx`는 호환성을 위한 대체 경로일 뿐입니다. 생성은 선택 사항이며 자신의 키가 필요합니다.
 
 ### 소스에서 설치
 
@@ -117,7 +117,20 @@ alias ovs="node $PWD/packages/cli/dist/index.js"
 ovs doctor          # checks Node, ffmpeg and ffprobe and explains how to install anything missing
 ```
 
-npm 패키지는 아직 공개되지 않았으므로, 지금은 소스에서 설치하세요.
+### npm
+
+첫 공개 릴리스가 npm에 올라오면 아래 명령으로 설치할 수 있습니다. 그전까지는 위의 소스 설치 절차를 따르세요.
+
+```bash
+npm install -g @orkas-ai/video-studio
+ovs doctor
+```
+
+npm으로 MCP 서버를 실행하려면 MCP 클라이언트에 다음 명령을 설정하세요.
+
+```bash
+npx --yes @orkas-ai/video-studio-mcp
+```
 
 ---
 
@@ -357,7 +370,7 @@ OrkasVideoStudio는 무료이며 MIT 라이선스입니다. 편집, 디자인된
 
 ### 어떻게 설치하나요?
 
-소스에서 설치합니다. 저장소를 클론하고 `pnpm install && pnpm build`를 실행한 다음 `ovs doctor`로 설정을 확인하세요. Node 22 이상, pnpm, ffmpeg와 ffprobe가 필요합니다. npm 패키지는 아직 공개되지 않았습니다. [설치](#설치)를 참고하세요.
+소스에서 설치합니다. 저장소를 클론하고 `pnpm install && pnpm build`를 실행한 다음 `ovs doctor`로 설정을 확인하세요. Node 22 이상, pnpm, ffmpeg와 ffprobe가 필요합니다. 첫 공개 릴리스 이후에는 npm으로도 설치할 수 있습니다. [설치](#설치)를 참고하세요.
 
 ---
 
@@ -376,11 +389,11 @@ OrkasVideoStudio는 AI 팀 데스크톱 앱인 **[Orkas](https://orkas.ai?source
 
 | 패키지 | 내용 |
 |---|---|
-| `@orkas/video-studio-core` | 장면 타임라인 및 레거시 EDL 스키마, 전달 검사, 의사결정 도우미, 내레이션 타이밍, 런타임과 설정 |
-| `@orkas/video-studio-tools` | 타임라인, 렌더링, 편집, 분석, 음성, 이미지, 동영상 백엔드와 브라우저 캔버스 |
-| `@orkas/video-studio` | `ovs` CLI |
-| `@orkas/video-studio-mcp` | CLI를 미러링하는 MCP 서버(`ovs-mcp`) |
-| `@orkas/video-studio-skills` | 호스트 중립적인 `SKILL.md` 지식 팩 |
+| `@orkas-ai/video-studio-core` | 장면 타임라인 및 레거시 EDL 스키마, 전달 검사, 의사결정 도우미, 내레이션 타이밍, 런타임과 설정 |
+| `@orkas-ai/video-studio-tools` | 타임라인, 렌더링, 편집, 분석, 음성, 이미지, 동영상 백엔드와 브라우저 캔버스 |
+| `@orkas-ai/video-studio` | `ovs` CLI |
+| `@orkas-ai/video-studio-mcp` | CLI를 미러링하는 MCP 서버(`ovs-mcp`) |
+| `@orkas-ai/video-studio-skills` | 호스트 중립적인 `SKILL.md` 지식 팩 |
 
 기술 계획과 그 이력은 [`PLAN.md`](./PLAN.md)에 있습니다. 이 저장소에서 작업하는 코딩 에이전트를 위한 메모는 [`AGENTS.md`](./AGENTS.md)에 있습니다.
 

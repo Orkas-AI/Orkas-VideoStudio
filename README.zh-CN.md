@@ -105,7 +105,7 @@ Claude Motion 是 Anthropic 的动画功能，目前仅在 Claude Team 和 Enter
 
 ## 安装
 
-**前置条件**：Node ≥ 22、`pnpm`，以及 `PATH` 中可用的 `ffmpeg` + `ffprobe`。固定版本的 [HyperFrames](https://github.com/heygen-com/hyperframes) `0.7.60` 包会作为依赖安装，在无头 Chrome 中渲染页面，供检查和渲染使用；`npx` 只是兼容性兜底。生成功能是可选的，需要你自己的 Key。
+**前置条件**：Node ≥ 22，以及 `PATH` 中可用的 `ffmpeg` + `ffprobe`。固定版本的 [HyperFrames](https://github.com/heygen-com/hyperframes) `0.7.60` 包会作为依赖安装，在无头 Chrome 中渲染页面，供检查和渲染使用；`npx` 只是兼容性兜底。生成功能是可选的，需要你自己的 Key。
 
 ### 从源码安装
 
@@ -117,7 +117,20 @@ alias ovs="node $PWD/packages/cli/dist/index.js"
 ovs doctor          # checks Node, ffmpeg and ffprobe and explains how to install anything missing
 ```
 
-npm 包尚未发布，所以目前请从源码安装。
+### npm
+
+首个公开版本发布到 npm 后，可以用以下命令安装。在此之前，请按上面的步骤从源码安装。
+
+```bash
+npm install -g @orkas-ai/video-studio
+ovs doctor
+```
+
+要通过 npm 启动 MCP 服务，在 MCP 客户端中配置以下命令。
+
+```bash
+npx --yes @orkas-ai/video-studio-mcp
+```
 
 ---
 
@@ -357,7 +370,7 @@ OrkasVideoStudio 免费，采用 MIT 许可证。剪辑、设计动态图形、�
 
 ### 怎么安装？
 
-从源码安装：克隆仓库，运行 `pnpm install && pnpm build`，然后用 `ovs doctor` 检查你的环境。你需要 Node 22 或更高版本、pnpm，以及 ffmpeg 和 ffprobe。npm 包尚未发布。参见[安装](#安装)。
+从源码安装：克隆仓库，运行 `pnpm install && pnpm build`，然后用 `ovs doctor` 检查你的环境。你需要 Node 22 或更高版本、pnpm，以及 ffmpeg 和 ffprobe。首个公开版本发布后，也可以通过 npm 安装。参见[安装](#安装)。
 
 ---
 
@@ -376,11 +389,11 @@ OrkasVideoStudio 最初是内置于 **[Orkas](https://orkas.ai?source=gh-orkas-v
 
 | 包 | 内容 |
 |---|---|
-| `@orkas/video-studio-core` | 场景时间线与旧版 EDL schema、交付检查、决策辅助函数、旁白时间计算、运行时与配置 |
-| `@orkas/video-studio-tools` | 时间线、渲染、剪辑、分析、语音、图片和视频的后端，以及浏览器画布 |
-| `@orkas/video-studio` | `ovs` CLI |
-| `@orkas/video-studio-mcp` | MCP 服务器（`ovs-mcp`），与 CLI 一一对应 |
-| `@orkas/video-studio-skills` | 不绑定宿主的 `SKILL.md` 知识包 |
+| `@orkas-ai/video-studio-core` | 场景时间线与旧版 EDL schema、交付检查、决策辅助函数、旁白时间计算、运行时与配置 |
+| `@orkas-ai/video-studio-tools` | 时间线、渲染、剪辑、分析、语音、图片和视频的后端，以及浏览器画布 |
+| `@orkas-ai/video-studio` | `ovs` CLI |
+| `@orkas-ai/video-studio-mcp` | MCP 服务器（`ovs-mcp`），与 CLI 一一对应 |
+| `@orkas-ai/video-studio-skills` | 不绑定宿主的 `SKILL.md` 知识包 |
 
 技术方案及其历史见 [`PLAN.md`](./PLAN.md)。面向在本仓库中工作的编程智能体的说明见 [`AGENTS.md`](./AGENTS.md)。
 

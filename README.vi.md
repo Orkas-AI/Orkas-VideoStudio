@@ -105,7 +105,7 @@ Cách này hiệu quả nhất với video giải thích dạng motion graphic, 
 
 ## Cài đặt
 
-**Điều kiện tiên quyết:** Node ≥ 22, `pnpm`, và `ffmpeg` + `ffprobe` trong `PATH` của bạn. Gói [HyperFrames](https://github.com/heygen-com/hyperframes) `0.7.60` đã ghim phiên bản được cài như một phụ thuộc và kết xuất trang trong Chrome headless để kiểm tra và kết xuất; `npx` chỉ là phương án dự phòng để tương thích. Việc tạo nội dung là tùy chọn và cần khóa của riêng bạn.
+**Điều kiện tiên quyết:** Node ≥ 22 và `ffmpeg` + `ffprobe` trong `PATH` của bạn. Gói [HyperFrames](https://github.com/heygen-com/hyperframes) `0.7.60` đã ghim phiên bản được cài như một phụ thuộc và kết xuất trang trong Chrome headless để kiểm tra và kết xuất; `npx` chỉ là phương án dự phòng để tương thích. Việc tạo nội dung là tùy chọn và cần khóa của riêng bạn.
 
 ### Từ mã nguồn
 
@@ -117,7 +117,20 @@ alias ovs="node $PWD/packages/cli/dist/index.js"
 ovs doctor          # checks Node, ffmpeg and ffprobe and explains how to install anything missing
 ```
 
-Các gói npm chưa được phát hành, nên hiện tại hãy cài đặt từ mã nguồn.
+### npm
+
+Sau khi bản phát hành công khai đầu tiên có trên npm, hãy cài đặt bằng lệnh bên dưới. Trước đó, hãy làm theo các bước cài từ mã nguồn ở trên.
+
+```bash
+npm install -g @orkas-ai/video-studio
+ovs doctor
+```
+
+Để khởi chạy máy chủ MCP qua npm, cấu hình ứng dụng khách MCP chạy lệnh sau
+
+```bash
+npx --yes @orkas-ai/video-studio-mcp
+```
 
 ---
 
@@ -357,7 +370,7 @@ Với video: Seedance, Kling, Veo (qua Google hoặc Google Cloud), Runway, Wan,
 
 ### Cài đặt như thế nào?
 
-Cài đặt từ mã nguồn: clone kho mã, chạy `pnpm install && pnpm build`, rồi kiểm tra thiết lập bằng `ovs doctor`. Bạn cần Node 22 trở lên, pnpm, cùng ffmpeg và ffprobe. Các gói npm chưa được phát hành. Xem [Cài đặt](#cài-đặt).
+Cài đặt từ mã nguồn: clone kho mã, chạy `pnpm install && pnpm build`, rồi kiểm tra thiết lập bằng `ovs doctor`. Bạn cần Node 22 trở lên, pnpm, cùng ffmpeg và ffprobe. Sau bản phát hành công khai đầu tiên, bạn cũng có thể cài qua npm. Xem [Cài đặt](#cài-đặt).
 
 ---
 
@@ -376,11 +389,11 @@ Liên kết: **[orkas.ai](https://orkas.ai?source=gh-orkas-vs)** · **[github.co
 
 | Gói | Nội dung |
 |---|---|
-| `@orkas/video-studio-core` | schema dòng thời gian phân cảnh và EDL cũ, các bước kiểm tra bàn giao, hàm hỗ trợ ra quyết định, căn thời gian thuyết minh, runtime và cấu hình |
-| `@orkas/video-studio-tools` | backend cho dòng thời gian, kết xuất, biên tập, phân tích, giọng nói, hình ảnh và video, cùng bảng vẽ trên trình duyệt |
-| `@orkas/video-studio` | CLI `ovs` |
-| `@orkas/video-studio-mcp` | máy chủ MCP (`ovs-mcp`), phản chiếu CLI |
-| `@orkas/video-studio-skills` | gói kiến thức `SKILL.md` không phụ thuộc host |
+| `@orkas-ai/video-studio-core` | schema dòng thời gian phân cảnh và EDL cũ, các bước kiểm tra bàn giao, hàm hỗ trợ ra quyết định, căn thời gian thuyết minh, runtime và cấu hình |
+| `@orkas-ai/video-studio-tools` | backend cho dòng thời gian, kết xuất, biên tập, phân tích, giọng nói, hình ảnh và video, cùng bảng vẽ trên trình duyệt |
+| `@orkas-ai/video-studio` | CLI `ovs` |
+| `@orkas-ai/video-studio-mcp` | máy chủ MCP (`ovs-mcp`), phản chiếu CLI |
+| `@orkas-ai/video-studio-skills` | gói kiến thức `SKILL.md` không phụ thuộc host |
 
 Kế hoạch kỹ thuật và lịch sử của nó nằm trong [`PLAN.md`](./PLAN.md). Ghi chú cho các tác tử lập trình làm việc trên kho mã này nằm trong [`AGENTS.md`](./AGENTS.md).
 
