@@ -127,7 +127,7 @@ ovs doctor
 若要透過 npm 啟動 MCP 伺服器，請在 MCP 用戶端中設定以下指令。
 
 ```bash
-npx --yes @orkas-ai/video-studio-mcp
+npx --yes --package=@orkas-ai/video-studio ovs-mcp
 ```
 
 ---
@@ -387,11 +387,7 @@ OrkasVideoStudio 最初是內建於 **[Orkas](https://orkas.ai?source=gh-orkas-v
 
 | 套件 | 內容 |
 |---|---|
-| `@orkas-ai/video-studio-core` | 場景時間軸與舊版 EDL schema、交付檢查、決策輔助函式、旁白時間計算、執行環境與設定 |
-| `@orkas-ai/video-studio-tools` | 時間軸、渲染、剪輯、分析、語音、圖片與影片的後端，以及瀏覽器畫布 |
-| `@orkas-ai/video-studio` | `ovs` CLI |
-| `@orkas-ai/video-studio-mcp` | MCP 伺服器（`ovs-mcp`），與 CLI 一一對應 |
-| `@orkas-ai/video-studio-skills` | 不綁定特定宿主的 `SKILL.md` 知識包 |
+| `@orkas-ai/video-studio` | CLI（`ovs`）、MCP 伺服器（`ovs-mcp`）和智慧代理技能 |
 
 技術計畫及其歷史記錄在 [`PLAN.md`](./PLAN.md)。給在此儲存庫上工作的程式設計智能體的說明，請見 [`AGENTS.md`](./AGENTS.md)。
 

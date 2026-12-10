@@ -127,7 +127,7 @@ ovs doctor
 MCP sunucusunu npm üzerinden başlatmak için MCP istemcinizi şu komutu çalıştıracak şekilde yapılandırın
 
 ```bash
-npx --yes @orkas-ai/video-studio-mcp
+npx --yes --package=@orkas-ai/video-studio ovs-mcp
 ```
 
 ---
@@ -387,11 +387,7 @@ Bağlantılar: **[orkas.ai](https://orkas.ai?source=gh-orkas-vs)** · **[github.
 
 | Paket | İçerik |
 |---|---|
-| `@orkas-ai/video-studio-core` | sahne zaman çizelgesi ve eski EDL şemaları, teslim kontrolleri, karar yardımcıları, anlatım zamanlaması, çalışma zamanı ve yapılandırma |
-| `@orkas-ai/video-studio-tools` | zaman çizelgesi, render, kurgu, analiz, konuşma, görsel ve video için arka uçlar, ayrıca tarayıcı tuvali |
-| `@orkas-ai/video-studio` | `ovs` CLI'ı |
-| `@orkas-ai/video-studio-mcp` | CLI'ı birebir yansıtan MCP sunucusu (`ovs-mcp`) |
-| `@orkas-ai/video-studio-skills` | ajan ortamından bağımsız `SKILL.md` bilgi paketi |
+| `@orkas-ai/video-studio` | CLI (`ovs`), MCP sunucusu (`ovs-mcp`) ve ajan becerileri |
 
 Teknik plan ve geçmişi [`PLAN.md`](./PLAN.md) dosyasındadır. Bu depo üzerinde çalışan kodlama ajanları için notlar [`AGENTS.md`](./AGENTS.md) dosyasındadır.
 

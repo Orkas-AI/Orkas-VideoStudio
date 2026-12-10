@@ -127,7 +127,7 @@ ovs doctor
 npm 経由で MCP サーバーを起動するには、MCP クライアントに次のコマンドを設定します。
 
 ```bash
-npx --yes @orkas-ai/video-studio-mcp
+npx --yes --package=@orkas-ai/video-studio ovs-mcp
 ```
 
 ---
@@ -387,11 +387,7 @@ OrkasVideoStudio は、AI チーム・デスクトップアプリである **[Or
 
 | パッケージ | 内容 |
 |---|---|
-| `@orkas-ai/video-studio-core` | シーンタイムラインと旧 EDL のスキーマ、納品チェック、意思決定ヘルパー、ナレーションのタイミング、ランタイムと設定 |
-| `@orkas-ai/video-studio-tools` | タイムライン、レンダリング、編集、分析、音声合成、画像、動画のバックエンドと、ブラウザのキャンバス |
-| `@orkas-ai/video-studio` | `ovs` CLI |
-| `@orkas-ai/video-studio-mcp` | CLI と同じ機能を持つ MCP サーバー（`ovs-mcp`） |
-| `@orkas-ai/video-studio-skills` | ホストに依存しない `SKILL.md` 知識パック |
+| `@orkas-ai/video-studio` | CLI（`ovs`）、MCP サーバー（`ovs-mcp`）、エージェント向けスキル |
 
 技術計画とその経緯は [`PLAN.md`](./PLAN.md) にあります。このリポジトリで作業するコーディングエージェント向けのメモは [`AGENTS.md`](./AGENTS.md) にあります。
 

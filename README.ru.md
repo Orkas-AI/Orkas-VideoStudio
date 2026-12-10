@@ -127,7 +127,7 @@ ovs doctor
 Чтобы запустить сервер MCP через npm, укажите эту команду в настройках клиента MCP
 
 ```bash
-npx --yes @orkas-ai/video-studio-mcp
+npx --yes --package=@orkas-ai/video-studio ovs-mcp
 ```
 
 ---
@@ -387,11 +387,7 @@ OrkasVideoStudio появился как встроенный **видеоаге
 
 | Пакет | Что внутри |
 |---|---|
-| `@orkas-ai/video-studio-core` | схемы таймлайна сцен и устаревшего EDL, проверки перед сдачей, вспомогательные функции для принятия решений, тайминг озвучки, среда выполнения и конфигурация |
-| `@orkas-ai/video-studio-tools` | бэкенды для таймлайна, рендеринга, монтажа, анализа, речи, изображений и видео, а также холст в браузере |
-| `@orkas-ai/video-studio` | CLI `ovs` |
-| `@orkas-ai/video-studio-mcp` | MCP-сервер (`ovs-mcp`), повторяющий CLI |
-| `@orkas-ai/video-studio-skills` | не привязанный к хосту набор знаний `SKILL.md` |
+| `@orkas-ai/video-studio` | CLI (`ovs`), сервер MCP (`ovs-mcp`) и навыки для агентов |
 
 Технический план и его история — в [`PLAN.md`](./PLAN.md). Заметки для агентов, которые работают над кодом этого репозитория, — в [`AGENTS.md`](./AGENTS.md).
 
