@@ -14,17 +14,17 @@ if (!destination || process.argv.length !== 3 || !npm || basename(npm) !== 'npm-
 }
 
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
-const { version, engines } = readJson(join(root, 'package.json'));
+const { version, engines, description } = readJson(join(root, 'package.json'));
 const repository = 'git+https://github.com/Orkas-AI/Orkas-VideoStudio.git';
-const packages = ['core', 'skills', 'tools', 'cli', 'mcp'].map((directory) => {
-  const dir = `packages/${directory}`;
-  const manifest = readJson(join(root, dir, 'package.json'));
+// Visit core last so its exact zod pin also supplies the MCP's compatible range.
+const packages = ['cli', 'mcp', 'skills', 'tools', 'core'].map((directory) => {
+  const manifest = readJson(join(root, 'packages', directory, 'package.json'));
   if (manifest.private || manifest.version !== version || !manifest.name.startsWith('@orkas/video-studio')) {
-    throw new Error(`Invalid release identity for ${dir}`);
+    throw new Error(`Invalid release identity for packages/${directory}`);
   }
-  return { directory, dir, sourceName: manifest.name, releaseName: manifest.name.replace('@orkas/', '@orkas-ai/') };
+  return { directory, name: manifest.name, entry: manifest.bin };
 });
-const releaseNames = new Map(packages.map(({ sourceName, releaseName }) => [sourceName, releaseName]));
+const bundledWorkspace = packages.filter(({ entry }) => !entry).map(({ name }) => name);
 
 function pack(cwd, output) {
   const result = execFileSync(process.execPath, [npm, 'pack', '--json', '--ignore-scripts', '--pack-destination', output], {
@@ -49,16 +49,17 @@ function includePatchedHyperFrames(packageDir, manifest) {
   cpSync(dirname(dependencyRoot), patched, { recursive: true });
   copyFileSync(join(root, 'packages/core/LICENSE-hyperframes.txt'), join(patched, 'LICENSE'));
   writeFileSync(join(patched, 'ORKAS-PATCH.patch'), patch);
-  runtime.files.push('ORKAS-PATCH.patch');
-  writeFileSync(join(patched, 'package.json'), `${JSON.stringify(runtime, null, 2)}\n`);
+  const { dependencies, optionalDependencies, ...bundledRuntime } = runtime;
+  bundledRuntime.files.push('ORKAS-PATCH.patch');
+  writeFileSync(join(patched, 'package.json'), `${JSON.stringify(bundledRuntime, null, 2)}\n`);
   const shebangEnd = cli.indexOf('\n');
   if (!cli.startsWith('#!') || shebangEnd < 0) throw new Error('Missing HyperFrames CLI shebang');
   writeFileSync(bin, `${cli.slice(0, shebangEnd + 1)}// Modified by Orkas. See ORKAS-PATCH.patch and LICENSE.\n${cli.slice(shebangEnd + 1)}`);
 
-  // npm does not fetch missing dependencies of a bundled package. Declare them
-  // here so the consumer's npm selects the native packages for its own OS.
-  manifest.dependencies = { ...runtime.dependencies, ...manifest.dependencies };
-  manifest.optionalDependencies = { ...runtime.optionalDependencies, ...manifest.optionalDependencies };
+  // The public package owns external dependencies. Leaving these declarations
+  // in the embedded manifests can make npm treat absent native files as bundled.
+  manifest.dependencies = { ...dependencies, ...manifest.dependencies };
+  manifest.optionalDependencies = optionalDependencies;
   manifest.bundleDependencies = ['hyperframes'];
 }
 
@@ -66,40 +67,61 @@ const temp = mkdtempSync(join(tmpdir(), 'ovs-npm-pack-'));
 try {
   const output = join(temp, 'output');
   mkdirSync(output);
-  for (const { directory, dir, releaseName } of packages) {
-    const sourceDir = join(root, dir);
+  const packageDir = join(temp, 'distribution');
+  const manifest = {
+    name: '@orkas-ai/video-studio',
+    version,
+    description,
+    license: 'MIT',
+    type: 'module',
+    engines,
+    repository: { type: 'git', url: repository },
+    publishConfig: { access: 'public', registry: 'https://registry.npmjs.org' },
+    files: ['packages'],
+    bin: {},
+    dependencies: {},
+  };
+  for (const { directory, name, entry } of packages) {
+    const sourceDir = join(root, 'packages', directory);
     const { filename } = pack(sourceDir, temp);
     const stage = join(temp, directory);
     mkdirSync(stage);
     execFileSync('tar', ['-xf', join(temp, filename), '-C', stage], { timeout: 60_000 });
-    const packageDir = join(stage, 'package');
-    const manifestPath = join(packageDir, 'package.json');
-    const manifest = readJson(manifestPath);
-    if (directory !== 'skills' && !existsSync(join(packageDir, 'dist/index.js'))) {
-      throw new Error(`Missing build output for ${dir}. Run pnpm build before packing.`);
+    const extracted = join(stage, 'package');
+    const packagePath = join(extracted, 'package.json');
+    const workspace = readJson(packagePath);
+    if (directory !== 'skills' && !existsSync(join(extracted, 'dist/index.js'))) {
+      throw new Error(`Missing build output for packages/${directory}. Run pnpm build before packing.`);
     }
-    manifest.name = releaseName;
-    manifest.license = 'MIT';
-    manifest.engines = engines;
-    manifest.repository = { type: 'git', url: repository, directory: dir };
-    manifest.publishConfig = { access: 'public', registry: 'https://registry.npmjs.org' };
-    for (const [name, spec] of Object.entries(manifest.dependencies ?? {})) {
-      if (releaseNames.has(name) && spec === 'workspace:*') {
-        // The compiled imports still use the source workspace names.
-        manifest.dependencies[name] = `npm:${releaseNames.get(name)}@${version}`;
-      } else if (releaseNames.has(name) || spec.startsWith('workspace:')) {
-        throw new Error(`Unexpected workspace dependency ${name}: ${spec}`);
+    const { dependencies, ...embedded } = workspace;
+    for (const [dependency, spec] of Object.entries(dependencies ?? {})) {
+      if (bundledWorkspace.includes(dependency) && spec === 'workspace:*') continue;
+      if (bundledWorkspace.includes(dependency) || spec.startsWith('workspace:')) {
+        throw new Error(`Unexpected workspace dependency ${dependency}: ${spec}`);
       }
+      manifest.dependencies[dependency] = spec;
     }
-    copyFileSync(join(root, 'LICENSE'), join(packageDir, 'LICENSE'));
-    if (directory === 'tools') includePatchedHyperFrames(packageDir, manifest);
-    writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
-    const packed = pack(packageDir, output);
-    if (directory === 'tools' && !packed.bundled.includes('hyperframes')) {
-      throw new Error('Missing patched HyperFrames in tools archive');
+    if (entry) {
+      for (const [command, path] of Object.entries(entry)) {
+        manifest.bin[command] = `packages/${directory}/${path.replace(/^\.\//, '')}`;
+      }
+    } else {
+      manifest.dependencies[name] = version;
     }
-    console.log(`${packed.filename} (${packed.size} bytes)`);
+    embedded.private = true;
+    writeFileSync(packagePath, `${JSON.stringify(embedded, null, 2)}\n`);
+    const destination = join(packageDir, entry ? `packages/${directory}` : `node_modules/${name}`);
+    cpSync(extracted, destination, { recursive: true });
   }
+  copyFileSync(join(root, 'LICENSE'), join(packageDir, 'LICENSE'));
+  includePatchedHyperFrames(packageDir, manifest);
+  manifest.bundleDependencies.push(...bundledWorkspace);
+  writeFileSync(join(packageDir, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+  const packed = pack(packageDir, output);
+  if (!manifest.bundleDependencies.every(name => packed.bundled.includes(name))) {
+    throw new Error('Missing a bundled workspace package or patched HyperFrames');
+  }
+  console.log(`${packed.filename} (${packed.size} bytes)`);
   mkdirSync(destination, { recursive: true });
   cpSync(output, destination, { recursive: true });
 } finally {

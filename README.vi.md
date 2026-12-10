@@ -127,7 +127,7 @@ ovs doctor
 Để khởi chạy máy chủ MCP qua npm, cấu hình ứng dụng khách MCP chạy lệnh sau
 
 ```bash
-npx --yes @orkas-ai/video-studio-mcp
+npx --yes --package=@orkas-ai/video-studio ovs-mcp
 ```
 
 ---
@@ -387,11 +387,7 @@ Liên kết: **[orkas.ai](https://orkas.ai?source=gh-orkas-vs)** · **[github.co
 
 | Gói | Nội dung |
 |---|---|
-| `@orkas-ai/video-studio-core` | schema dòng thời gian phân cảnh và EDL cũ, các bước kiểm tra bàn giao, hàm hỗ trợ ra quyết định, căn thời gian thuyết minh, runtime và cấu hình |
-| `@orkas-ai/video-studio-tools` | backend cho dòng thời gian, kết xuất, biên tập, phân tích, giọng nói, hình ảnh và video, cùng bảng vẽ trên trình duyệt |
-| `@orkas-ai/video-studio` | CLI `ovs` |
-| `@orkas-ai/video-studio-mcp` | máy chủ MCP (`ovs-mcp`), phản chiếu CLI |
-| `@orkas-ai/video-studio-skills` | gói kiến thức `SKILL.md` không phụ thuộc host |
+| `@orkas-ai/video-studio` | CLI (`ovs`), máy chủ MCP (`ovs-mcp`) và các kỹ năng cho tác nhân |
 
 Kế hoạch kỹ thuật và lịch sử của nó nằm trong [`PLAN.md`](./PLAN.md). Ghi chú cho các tác tử lập trình làm việc trên kho mã này nằm trong [`AGENTS.md`](./AGENTS.md).
 

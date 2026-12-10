@@ -127,7 +127,7 @@ ovs doctor
 لتشغيل خادم MCP عبر npm، اضبط عميل MCP لتشغيل
 
 ```bash
-npx --yes @orkas-ai/video-studio-mcp
+npx --yes --package=@orkas-ai/video-studio ovs-mcp
 ```
 
 ---
@@ -387,11 +387,7 @@ ovs plan promise-check project/plan.json --probe-produced --video project/render
 
 | الحزمة | الوصف |
 |---|---|
-| `@orkas-ai/video-studio-core` | مخططات الخط الزمني للمشاهد ومخططات EDL القديمة، وفحوص التسليم، وأدوات مساعدة لاتخاذ القرار، وتوقيت التعليق الصوتي، وبيئة التشغيل والإعدادات |
-| `@orkas-ai/video-studio-tools` | واجهات خلفية للخط الزمني والتصيير والمونتاج والتحليل والكلام والصور والفيديو، إضافة إلى لوحة المتصفح |
-| `@orkas-ai/video-studio` | واجهة سطر الأوامر `ovs` |
-| `@orkas-ai/video-studio-mcp` | خادم MCP (`ovs-mcp`)، المطابق لواجهة سطر الأوامر |
-| `@orkas-ai/video-studio-skills` | حزمة المعرفة `SKILL.md` التي لا ترتبط ببيئة مضيفة معيّنة |
+| `@orkas-ai/video-studio` | واجهة سطر الأوامر (`ovs`) وخادم MCP ‏(`ovs-mcp`) ومهارات الوكيل |
 
 توجد الخطة التقنية وتاريخها في [`PLAN.md`](./PLAN.md). وتوجد ملاحظات لوكلاء البرمجة الذين يعملون على هذا المستودع في [`AGENTS.md`](./AGENTS.md).
 

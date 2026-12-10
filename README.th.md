@@ -127,7 +127,7 @@ ovs doctor
 หากต้องการเปิดเซิร์ฟเวอร์ MCP ผ่าน npm ให้ตั้งค่าไคลเอนต์ MCP ให้เรียกใช้คำสั่งนี้
 
 ```bash
-npx --yes @orkas-ai/video-studio-mcp
+npx --yes --package=@orkas-ai/video-studio ovs-mcp
 ```
 
 ---
@@ -387,11 +387,7 @@ OrkasVideoStudio เริ่มต้นจากการเป็น **เอ
 
 | แพ็กเกจ | รายละเอียด |
 |---|---|
-| `@orkas-ai/video-studio-core` | สคีมาไทม์ไลน์ฉากและ EDL แบบเดิม การตรวจสอบก่อนส่งมอบ ตัวช่วยตัดสินใจ การจับเวลาเสียงบรรยาย รันไทม์ และการตั้งค่า |
-| `@orkas-ai/video-studio-tools` | แบ็กเอนด์สำหรับไทม์ไลน์ การเรนเดอร์ การตัดต่อ การวิเคราะห์ เสียงพูด ภาพ และวิดีโอ รวมถึงแคนวาสในเบราว์เซอร์ |
-| `@orkas-ai/video-studio` | CLI `ovs` |
-| `@orkas-ai/video-studio-mcp` | เซิร์ฟเวอร์ MCP (`ovs-mcp`) ที่มีคำสั่งตรงกับ CLI |
-| `@orkas-ai/video-studio-skills` | ชุดความรู้ `SKILL.md` ที่ไม่ผูกกับโฮสต์ใด |
+| `@orkas-ai/video-studio` | CLI (`ovs`), เซิร์ฟเวอร์ MCP (`ovs-mcp`) และทักษะสำหรับเอเจนต์ |
 
 แผนทางเทคนิคและประวัติอยู่ใน [`PLAN.md`](./PLAN.md) บันทึกสำหรับเอเจนต์เขียนโค้ดที่ทำงานกับรีโพนี้อยู่ใน [`AGENTS.md`](./AGENTS.md)
 

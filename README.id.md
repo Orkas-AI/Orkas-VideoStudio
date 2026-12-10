@@ -127,7 +127,7 @@ ovs doctor
 Untuk menjalankan server MCP melalui npm, atur klien MCP agar menjalankan
 
 ```bash
-npx --yes @orkas-ai/video-studio-mcp
+npx --yes --package=@orkas-ai/video-studio ovs-mcp
 ```
 
 ---
@@ -387,11 +387,7 @@ Tautan: **[orkas.ai](https://orkas.ai?source=gh-orkas-vs)** · **[github.com/Ork
 
 | Paket | Isi |
 |---|---|
-| `@orkas-ai/video-studio-core` | skema timeline adegan dan EDL lama, pemeriksaan penyerahan, helper keputusan, pengaturan waktu narasi, runtime, dan konfigurasi |
-| `@orkas-ai/video-studio-tools` | backend untuk timeline, render, edit, analisis, suara ucapan, gambar, dan video, ditambah kanvas browser |
-| `@orkas-ai/video-studio` | CLI `ovs` |
-| `@orkas-ai/video-studio-mcp` | server MCP (`ovs-mcp`), yang mencerminkan CLI |
-| `@orkas-ai/video-studio-skills` | paket pengetahuan `SKILL.md` yang netral terhadap host |
+| `@orkas-ai/video-studio` | CLI (`ovs`), server MCP (`ovs-mcp`), dan keterampilan agen |
 
 Rencana teknis dan riwayatnya ada di [`PLAN.md`](./PLAN.md). Catatan untuk agen pemrograman yang mengerjakan repositori ini ada di [`AGENTS.md`](./AGENTS.md).
 

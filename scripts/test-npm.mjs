@@ -15,40 +15,36 @@ if (!artifacts || process.argv.length !== 3 || !npm || basename(npm) !== 'npm-cl
 }
 
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
-const names = ['video-studio', 'video-studio-core', 'video-studio-tools', 'video-studio-skills', 'video-studio-mcp'];
-const packages = new Map();
-for (const shortName of names) {
-  const name = `@orkas-ai/${shortName}`;
-  const filename = `orkas-ai-${shortName}-${version}.tgz`;
-  const archive = join(artifacts, filename);
-  const manifest = JSON.parse(execFileSync('tar', ['-xOf', archive, 'package/package.json'], { encoding: 'utf8', timeout: 20_000 }));
-  assert.equal(manifest.name, name);
-  assert.equal(manifest.version, version);
-  assert.equal(manifest.publishConfig.access, 'public');
-  for (const [dependency, spec] of Object.entries(manifest.dependencies ?? {})) {
-    assert.ok(!spec.startsWith('workspace:'), `${name} exposes ${dependency} as a workspace dependency`);
-    if (dependency.startsWith('@orkas/')) assert.equal(spec, `npm:${dependency.replace('@orkas/', '@orkas-ai/')}@${version}`);
-  }
-  const body = readFileSync(archive);
-  const integrity = `sha512-${createHash('sha512').update(body).digest('base64')}`;
-  packages.set(name, { manifest, body, integrity, filename });
+const name = '@orkas-ai/video-studio';
+const filename = `orkas-ai-video-studio-${version}.tgz`;
+const archive = join(artifacts, filename);
+const manifest = JSON.parse(execFileSync('tar', ['-xOf', archive, 'package/package.json'], { encoding: 'utf8', timeout: 20_000 }));
+assert.equal(manifest.name, name);
+assert.equal(manifest.version, version);
+assert.equal(manifest.publishConfig.access, 'public');
+assert.deepEqual(Object.keys(manifest.bin).sort(), ['ovs', 'ovs-mcp']);
+assert.deepEqual([...manifest.bundleDependencies].sort(), [
+  '@orkas/video-studio-core', '@orkas/video-studio-skills', '@orkas/video-studio-tools', 'hyperframes',
+]);
+for (const [dependency, spec] of Object.entries(manifest.dependencies)) {
+  assert.ok(!spec.startsWith('workspace:') && !dependency.startsWith('@orkas-ai/'));
+  if (dependency.startsWith('@orkas/')) assert.equal(spec, version);
 }
+const body = readFileSync(archive);
+const integrity = `sha512-${createHash('sha512').update(body).digest('base64')}`;
 
 const metadataRequests = new Set();
 const server = createServer((request, response) => {
   const path = decodeURIComponent(new URL(request.url, 'http://127.0.0.1').pathname);
-  const metadata = packages.get(path.slice(1));
-  if (request.method === 'GET' && metadata) {
-    const { manifest, integrity, filename } = metadata;
-    metadataRequests.add(manifest.name);
+  if (request.method === 'GET' && path.startsWith('/@')) metadataRequests.add(path.slice(1));
+  if (request.method === 'GET' && path === `/${name}`) {
     const dist = { integrity, tarball: `${origin}/tarballs/${filename}` };
     const packument = { name: manifest.name, 'dist-tags': { next: version }, versions: { [version]: { ...manifest, dist } } };
     response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(packument));
     return;
   }
-  const archive = [...packages.values()].find(({ filename }) => path === `/tarballs/${filename}`);
-  if (request.method === 'GET' && archive) {
-    response.writeHead(200, { 'content-type': 'application/octet-stream' }).end(archive.body);
+  if (request.method === 'GET' && path === `/tarballs/${filename}`) {
+    response.writeHead(200, { 'content-type': 'application/octet-stream' }).end(body);
     return;
   }
   response.writeHead(404).end();
@@ -61,7 +57,7 @@ await new Promise((resolve, reject) => {
 });
 const origin = `http://127.0.0.1:${server.address().port}`;
 const config = join(temp, 'test.npmrc');
-writeFileSync(config, `@orkas-ai:registry=${origin}\n`);
+writeFileSync(config, `@orkas-ai:registry=${origin}\n@orkas:registry=${origin}\n`);
 const env = { ...process.env, HYPERFRAMES_NO_TELEMETRY: '1', HYPERFRAMES_NO_UPDATE_CHECK: '1' };
 const command = (args, cwd = temp) => execFileSync(process.execPath, args, { cwd, encoding: 'utf8', env, timeout: 20_000 });
 
@@ -96,15 +92,16 @@ function installedPackage(prefix, name, bin) {
 }
 
 try {
-  const cliName = '@orkas-ai/video-studio';
-  const cliPrefix = join(temp, 'cli');
-  await install(cliName, cliPrefix);
-  const cli = installedPackage(cliPrefix, cliName, 'ovs');
-  assert.match(command([join(cli, 'dist/index.js'), 'skill', 'video-studio']), /name: video-studio/);
-  assert.deepEqual([...metadataRequests].sort(), names.slice(0, 4).map((name) => `@orkas-ai/${name}`).sort());
+  const prefix = join(temp, 'prefix');
+  await install(name, prefix);
+  const installed = installedPackage(prefix, name, 'ovs');
+  installedPackage(prefix, name, 'ovs-mcp');
+  assert.match(command([join(installed, manifest.bin.ovs), 'skill', 'video-studio']), /name: video-studio/);
+  assert.deepEqual([...metadataRequests], [name]);
 
-  const toolsUrl = command(['--input-type=module', '-e', `console.log(import.meta.resolve('@orkas/video-studio-tools'))`], cli);
+  const toolsUrl = command(['--input-type=module', '-e', `console.log(import.meta.resolve('@orkas/video-studio-tools'))`], installed);
   const toolsRequire = createRequire(new URL(toolsUrl.trim()));
+  assert.ok(toolsRequire('sharp').versions.vips, 'the install loads the platform-native image backend');
   const runtimePath = toolsRequire.resolve('hyperframes/package.json');
   const runtime = JSON.parse(readFileSync(runtimePath, 'utf8'));
   const runtimeBin = join(dirname(runtimePath), runtime.bin.hyperframes);
@@ -120,15 +117,12 @@ try {
   const words = JSON.parse(readFileSync(receipt.transcriptPath, 'utf8'));
   assert.deepEqual(words.map(({ text, start, end }) => [text, start, end]), [['你', 0.1, 0.2], ['好', 0.2, 0.3]]);
 
-  const mcpName = '@orkas-ai/video-studio-mcp';
-  const mcpPrefix = join(temp, 'mcp');
-  await install(mcpName, mcpPrefix);
-  const mcp = installedPackage(mcpPrefix, mcpName, 'ovs-mcp');
-  const require = createRequire(join(mcp, 'package.json'));
+  const mcp = join(installed, manifest.bin['ovs-mcp']);
+  const require = createRequire(mcp);
   const { Client } = await import(pathToFileURL(require.resolve('@modelcontextprotocol/sdk/client/index.js')).href);
   const { StdioClientTransport } = await import(pathToFileURL(require.resolve('@modelcontextprotocol/sdk/client/stdio.js')).href);
   const client = new Client({ name: 'ovs-package-smoke', version: '1.0.0' });
-  const transport = new StdioClientTransport({ command: process.execPath, args: [join(mcp, 'dist/index.js')], cwd: temp, stderr: 'pipe' });
+  const transport = new StdioClientTransport({ command: process.execPath, args: [mcp], cwd: temp, stderr: 'pipe' });
   let mcpStderr = '';
   transport.stderr?.on('data', (chunk) => { mcpStderr += chunk; });
   try {
@@ -140,8 +134,7 @@ try {
     await client.close();
   }
   assert.equal(mcpStderr, '');
-  assert.equal(metadataRequests.size, names.length);
-  console.log('Global CLI and MCP installs, skill assets and the bundled HyperFrames patch verified.');
+  console.log('One npm installation provides the CLI, MCP server, skills, and patched HyperFrames.');
 } finally {
   await new Promise((resolve) => server.close(resolve));
   rmSync(temp, { recursive: true, force: true });

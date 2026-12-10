@@ -127,7 +127,7 @@ ovs doctor
 Um den MCP-Server über npm zu starten, richten Sie Ihren MCP-Client mit diesem Befehl ein
 
 ```bash
-npx --yes @orkas-ai/video-studio-mcp
+npx --yes --package=@orkas-ai/video-studio ovs-mcp
 ```
 
 ---
@@ -387,11 +387,7 @@ Links: **[orkas.ai](https://orkas.ai?source=gh-orkas-vs)** · **[github.com/Orka
 
 | Paket | Inhalt |
 |---|---|
-| `@orkas-ai/video-studio-core` | Schemas für Szenen-Timeline und ältere EDL, Auslieferungsprüfungen, Entscheidungshilfen, Timing der Sprecherstimme, Laufzeit und Konfiguration |
-| `@orkas-ai/video-studio-tools` | Backends für Timeline, Rendern, Schnitt, Analyse, Sprachausgabe, Bild und Video, dazu die Arbeitsfläche im Browser |
-| `@orkas-ai/video-studio` | die `ovs`-CLI |
-| `@orkas-ai/video-studio-mcp` | der MCP-Server (`ovs-mcp`), der die CLI spiegelt |
-| `@orkas-ai/video-studio-skills` | das hostunabhängige `SKILL.md`-Wissenspaket |
+| `@orkas-ai/video-studio` | CLI (`ovs`), MCP-Server (`ovs-mcp`) und Skills für Agents |
 
 Der technische Plan und seine Historie stehen in [`PLAN.md`](./PLAN.md). Hinweise für Coding-Agenten, die an diesem Repository arbeiten, finden Sie in [`AGENTS.md`](./AGENTS.md).
 
