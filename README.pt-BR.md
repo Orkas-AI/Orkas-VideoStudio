@@ -251,7 +251,7 @@ Configure os provedores em `~/.config/orkas-video-studio/config.json` (ou `$OVS_
 | Recurso | Valores de `provider` | Ambiente |
 |---|---|---|
 | Fala (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| Imagem (`ovs image`) | `openai` (qualquer endpoint compatível com OpenAI, incluindo o Seedream), `gemini` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Imagem (`ovs image`) | `openai` (qualquer endpoint compatível com OpenAI, incluindo o Seedream), `gemini`, `minimax` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 | Vídeo (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 Você pode inspecionar uma configuração sem fazer nenhuma chamada paga:

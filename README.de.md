@@ -251,7 +251,7 @@ Konfigurieren Sie Anbieter in `~/.config/orkas-video-studio/config.json` (oder `
 | Fähigkeit | `provider`-Werte | Umgebungsvariablen |
 |---|---|---|
 | Sprachausgabe (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| Bild (`ovs image`) | `openai` (jeder OpenAI-kompatible Endpunkt, einschließlich Seedream), `gemini` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Bild (`ovs image`) | `openai` (jeder OpenAI-kompatible Endpunkt, einschließlich Seedream), `gemini`, `minimax` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 | Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 Sie können eine Konfiguration prüfen, ohne kostenpflichtige Aufrufe auszulösen:

@@ -251,7 +251,7 @@ ovs studio --production ./lamp-ad --agent claude    # canvas with its own Claude
 | 能力 | `provider` 取值 | 环境变量 |
 |---|---|---|
 | 语音（`ovs speak`） | `openai`、`openai-compatible`、`doubao`、`minimax`、`aliyun`（Qwen / CosyVoice）、`google`、`elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| 图片（`ovs image`） | `openai`（任何 OpenAI 兼容端点，包括 Seedream）、`gemini` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| 图片（`ovs image`） | `openai`（任何 OpenAI 兼容端点，包括 Seedream）、`gemini`、`minimax` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 | 视频（`ovs video`） | `doubao`（Seedance）、`minimax`、`vidu`、`kling`、`google`（Veo）、`google-cloud`（Veo）、`runway`、`aliyun`（Wan）、`atlas`、`muapi` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 你可以在不发起任何付费调用的情况下检查配置：

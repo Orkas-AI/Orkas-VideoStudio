@@ -2,7 +2,7 @@ import { request } from 'undici';
 import { writeGenerationRecord } from '../generation-record.js';
 import { closeSync, lstatSync, openSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { loadConfig, ensureParentDir, fetchWithTimeout, postJson } from '@orkas/video-studio-core';
+import { loadConfig, ensureParentDir, fetchWithTimeout, parseProviderJson, postJson, RequestTimeoutError } from '@orkas/video-studio-core';
 import type { OvsConfig, ImageProviderConfig } from '@orkas/video-studio-core';
 
 const IMAGE_TIMEOUT_MS = 120_000;
@@ -186,21 +186,30 @@ export function buildGeminiImageRequest(cfg: ImageProviderConfig, p: ImageParams
   };
 }
 
+// fetch gives up waiting for headers after five minutes, so H3 goes through undici directly.
+// The deadline covers the whole exchange; errors read as they do through postJson.
 async function postH3Generation(req: ProviderRequest): Promise<unknown> {
-  const { statusCode, body } = await request(req.url, {
-    method: 'POST',
-    headers: req.headers,
-    body: JSON.stringify(req.body),
-    idempotent: false,
-    headersTimeout: H3_TIMEOUT_MS,
-    bodyTimeout: H3_TIMEOUT_MS,
-    signal: AbortSignal.timeout(H3_TIMEOUT_MS),
-  });
-  if (statusCode < 200 || statusCode >= 300) {
-    await body.dump();
-    throw new Error(`image generation failed with HTTP ${statusCode}`);
+  const deadline = AbortSignal.timeout(H3_TIMEOUT_MS);
+  let status: number;
+  let text: string;
+  try {
+    const { statusCode, body } = await request(req.url, {
+      method: 'POST',
+      headers: req.headers,
+      body: JSON.stringify(req.body),
+      idempotent: false,
+      headersTimeout: 0,
+      bodyTimeout: 0,
+      signal: deadline,
+    });
+    status = statusCode;
+    text = await body.text();
+  } catch {
+    if (deadline.aborted) throw new RequestTimeoutError(H3_TIMEOUT_MS);
+    // A configured endpoint may appear in client diagnostics.
+    throw new Error('network request failed');
   }
-  return body.json();
+  return parseProviderJson(status, text);
 }
 
 async function fetchBytes(url: string): Promise<Buffer> {

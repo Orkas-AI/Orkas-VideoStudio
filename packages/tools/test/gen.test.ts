@@ -254,6 +254,36 @@ describe('MiniMax H3 image generation', () => {
       { image: { api_key: 'test', base_url: 'https://example.test/v1' } })).rejects.toThrow(/307/);
     agent.assertNoPendingInterceptors();
   });
+
+  const h3Failure = (output: string) => generateImage({ prompt: 'A red bridge', output: join(dir, output) },
+    { image: { provider: 'minimax', api_key: 'test' } }).then(() => undefined, (error: Error) => error);
+
+  it.each([
+    { status: 402, reply: JSON.stringify({ type: 'error', error: { type: 'insufficient_balance', message: 'Insufficient balance', http_code: '402' }, request_id: 'r1' }),
+      message: 'provider request failed with HTTP 402: Insufficient balance' },
+    { status: 200, reply: '<html>gateway page marker</html>', message: 'provider returned a non-JSON response' },
+  ])('reports an H3 reply with HTTP $status the way the other providers do', async ({ status, reply, message }) => {
+    agent = new MockAgent();
+    agent.disableNetConnect();
+    setGlobalDispatcher(agent);
+    agent.get('https://api.minimax.io').intercept({ method: 'POST', path: '/v1/images/generations' }).reply(status, reply);
+    const error = await h3Failure(`h3-${status}.png`);
+    expect(error?.message).toBe(message);
+    agent.assertNoPendingInterceptors();
+    expect(existsSync(join(dir, `h3-${status}.png`))).toBe(false);
+  });
+
+  it('keeps the endpoint out of an H3 network failure and names the deadline when it passes', async () => {
+    agent = new MockAgent();
+    agent.disableNetConnect();
+    setGlobalDispatcher(agent);
+    agent.get('https://api.minimax.io').intercept({ method: 'POST', path: '/v1/images/generations' })
+      .replyWithError(new Error('connect ECONNREFUSED api.minimax.io:443'));
+    expect((await h3Failure('h3-network.png'))?.message).toBe('network request failed');
+
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValue(AbortSignal.abort(new DOMException('deadline', 'TimeoutError')));
+    expect((await h3Failure('h3-deadline.png'))?.message).toBe('request timed out after 600000ms');
+  });
 });
 
 // --- mock-server round-trips ----------------------------------------------
