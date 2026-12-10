@@ -100,8 +100,13 @@ try {
   assert.deepEqual([...metadataRequests], [name]);
 
   const toolsUrl = command(['--input-type=module', '-e', `console.log(import.meta.resolve('@orkas/video-studio-tools'))`], installed);
+  // Release the native library before removing the temporary install on Windows.
+  const vips = command(['--input-type=module', '-e', `
+    import { createRequire } from 'node:module';
+    console.log(createRequire(new URL(process.argv[1]))('sharp').versions.vips);
+  `, toolsUrl.trim()]);
+  assert.match(vips, /\d+\.\d+\.\d+/, 'the install loads the platform-native image backend');
   const toolsRequire = createRequire(new URL(toolsUrl.trim()));
-  assert.ok(toolsRequire('sharp').versions.vips, 'the install loads the platform-native image backend');
   const runtimePath = toolsRequire.resolve('hyperframes/package.json');
   const runtime = JSON.parse(readFileSync(runtimePath, 'utf8'));
   const runtimeBin = join(dirname(runtimePath), runtime.bin.hyperframes);
