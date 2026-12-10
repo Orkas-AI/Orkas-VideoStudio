@@ -119,8 +119,6 @@ ovs doctor          # checks Node, ffmpeg and ffprobe and explains how to instal
 
 ### npm
 
-Sau khi bản phát hành công khai đầu tiên có trên npm, hãy cài đặt bằng lệnh bên dưới. Trước đó, hãy làm theo các bước cài từ mã nguồn ở trên.
-
 ```bash
 npm install -g @orkas-ai/video-studio
 ovs doctor
@@ -370,7 +368,7 @@ Với video: Seedance, Kling, Veo (qua Google hoặc Google Cloud), Runway, Wan,
 
 ### Cài đặt như thế nào?
 
-Cài đặt từ mã nguồn: clone kho mã, chạy `pnpm install && pnpm build`, rồi kiểm tra thiết lập bằng `ovs doctor`. Bạn cần Node 22 trở lên, pnpm, cùng ffmpeg và ffprobe. Sau bản phát hành công khai đầu tiên, bạn cũng có thể cài qua npm. Xem [Cài đặt](#cài-đặt).
+Cài đặt từ mã nguồn: clone kho mã, chạy `pnpm install && pnpm build`, rồi kiểm tra thiết lập bằng `ovs doctor`. Bạn cần Node 22 trở lên, pnpm, cùng ffmpeg và ffprobe. Xem [Cài đặt](#cài-đặt).
 
 ---
 

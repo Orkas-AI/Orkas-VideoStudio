@@ -119,8 +119,6 @@ ovs doctor          # checks Node, ffmpeg and ffprobe and explains how to instal
 
 ### npm
 
-เมื่อลงแพ็กเกจบน npm เป็นครั้งแรกแล้ว ให้ติดตั้งด้วยคำสั่งด้านล่าง ระหว่างนี้ให้ใช้ขั้นตอนติดตั้งจากซอร์สโค้ดด้านบน
-
 ```bash
 npm install -g @orkas-ai/video-studio
 ovs doctor
@@ -370,7 +368,7 @@ OrkasVideoStudio ใช้ได้ฟรีและใช้สัญญาอ
 
 ### ติดตั้งอย่างไร?
 
-ติดตั้งจากซอร์สโค้ด: โคลนรีโพ รัน `pnpm install && pnpm build` แล้วตรวจสอบการตั้งค่าด้วย `ovs doctor` คุณต้องมี Node 22 ขึ้นไป, pnpm, ffmpeg และ ffprobe หลังจากเผยแพร่ครั้งแรกแล้วจะติดตั้งผ่าน npm ได้ด้วย ดู[การติดตั้ง](#การติดตั้ง)
+ติดตั้งจากซอร์สโค้ด: โคลนรีโพ รัน `pnpm install && pnpm build` แล้วตรวจสอบการตั้งค่าด้วย `ovs doctor` คุณต้องมี Node 22 ขึ้นไป, pnpm, ffmpeg และ ffprobe ดู[การติดตั้ง](#การติดตั้ง)
 
 ---
 

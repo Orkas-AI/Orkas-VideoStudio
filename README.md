@@ -175,8 +175,6 @@ ovs doctor          # checks Node, ffmpeg and ffprobe and explains how to instal
 
 ### npm
 
-Install with npm once the first public npm release is available. Until then, use the source steps above.
-
 ```bash
 npm install -g @orkas-ai/video-studio
 ovs doctor
@@ -552,7 +550,7 @@ Google, ElevenLabs and OpenAI-compatible endpoints. All of them run on your own 
 ### How do I install it?
 
 Install it from source: clone the repository, run `pnpm install && pnpm build`, then check
-your setup with `ovs doctor`. You need Node 22 or newer, pnpm, and ffmpeg and ffprobe. After the first public release, you can also use npm. See [Install](#install).
+your setup with `ovs doctor`. You need Node 22 or newer, pnpm, and ffmpeg and ffprobe. See [Install](#install).
 
 ---
 

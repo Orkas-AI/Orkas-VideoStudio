@@ -119,8 +119,6 @@ ovs doctor          # checks Node, ffmpeg and ffprobe and explains how to instal
 
 ### npm
 
-ثبّت باستخدام npm بعد إتاحة أول إصدار عام عليه. إلى ذلك الحين، استخدم خطوات التثبيت من المصدر أعلاه.
-
 ```bash
 npm install -g @orkas-ai/video-studio
 ovs doctor
@@ -370,7 +368,7 @@ ovs plan promise-check project/plan.json --probe-produced --video project/render
 
 ### كيف أثبّته؟
 
-ثبّته من المصدر: انسخ المستودع (clone)، وشغّل `pnpm install && pnpm build`، ثم افحص إعدادك باستخدام `ovs doctor`. وتحتاج إلى Node 22 أو أحدث، وpnpm، وffmpeg وffprobe. يمكنك أيضًا استخدام npm بعد أول إصدار عام. راجع [التثبيت](#التثبيت).
+ثبّته من المصدر: انسخ المستودع (clone)، وشغّل `pnpm install && pnpm build`، ثم افحص إعدادك باستخدام `ovs doctor`. وتحتاج إلى Node 22 أو أحدث، وpnpm، وffmpeg وffprobe. راجع [التثبيت](#التثبيت).
 
 ---
 

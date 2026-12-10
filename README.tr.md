@@ -119,8 +119,6 @@ ovs doctor          # checks Node, ffmpeg and ffprobe and explains how to instal
 
 ### npm
 
-İlk herkese açık sürüm npm’de yayımlandığında aşağıdaki komutla kurun. O zamana kadar yukarıdaki kaynak koddan kurulum adımlarını izleyin.
-
 ```bash
 npm install -g @orkas-ai/video-studio
 ovs doctor
@@ -370,7 +368,7 @@ Video için: Seedance, Kling, Veo (Google veya Google Cloud üzerinden), Runway,
 
 ### OrkasVideoStudio nasıl kurulur?
 
-Kaynak koddan kurun: depoyu klonlayın, `pnpm install && pnpm build` komutunu çalıştırın, ardından kurulumunuzu `ovs doctor` ile kontrol edin. Node 22 veya daha yenisi, pnpm, ayrıca ffmpeg ve ffprobe gerekir. İlk herkese açık sürümden sonra npm üzerinden de kurabilirsiniz. [Kurulum](#kurulum) bölümüne bakın.
+Kaynak koddan kurun: depoyu klonlayın, `pnpm install && pnpm build` komutunu çalıştırın, ardından kurulumunuzu `ovs doctor` ile kontrol edin. Node 22 veya daha yenisi, pnpm, ayrıca ffmpeg ve ffprobe gerekir. [Kurulum](#kurulum) bölümüne bakın.
 
 ---
 

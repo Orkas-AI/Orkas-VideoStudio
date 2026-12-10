@@ -119,8 +119,6 @@ ovs doctor          # checks Node, ffmpeg and ffprobe and explains how to instal
 
 ### npm
 
-Instale com npm assim que a primeira versão pública estiver disponível. Até lá, siga os passos acima para instalar a partir do código-fonte.
-
 ```bash
 npm install -g @orkas-ai/video-studio
 ovs doctor
@@ -370,7 +368,7 @@ Para vídeo: Seedance, Kling, Veo (através da Google ou do Google Cloud), Runwa
 
 ### Como o instalo?
 
-Instale-o a partir do código-fonte: clone o repositório, execute `pnpm install && pnpm build` e, depois, verifique a sua configuração com `ovs doctor`. Precisa do Node 22 ou posterior, do pnpm, do ffmpeg e do ffprobe. Após a primeira publicação, também pode usar npm. Consulte [Instalação](#instalação).
+Instale-o a partir do código-fonte: clone o repositório, execute `pnpm install && pnpm build` e, depois, verifique a sua configuração com `ovs doctor`. Precisa do Node 22 ou posterior, do pnpm, do ffmpeg e do ffprobe. Consulte [Instalação](#instalação).
 
 ---
 
