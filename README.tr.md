@@ -262,8 +262,8 @@ Sağlayıcıları `~/.config/orkas-video-studio/config.json` (veya `$OVS_CONFIG_
 | Yetenek | `provider` değerleri | Ortam değişkenleri |
 |---|---|---|
 | Konuşma (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| Görsel (`ovs image`) | `openai` (Seedream dahil, OpenAI uyumlu herhangi bir uç nokta), `gemini`, `minimax` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Görsel (`ovs image`) | `openai` (Seedream dahil, OpenAI uyumlu herhangi bir uç nokta), `gemini`, `minimax`, `openrouter` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 Hiçbir ücretli çağrı yapmadan bir yapılandırmayı inceleyebilirsiniz:
 
@@ -283,6 +283,7 @@ Bazı sağlayıcılar birkaç ek ayar gerektirir:
 - **WebSocket üzerinden konuşma**, yalnızca siz yapılandırdığınızda `tts.proxy_url` üzerinden geçer.
 - **Video referansları** herkese açık görsel veya video URL'leri olarak iletilir. Desteklenen referans sayısı ve ilk/son kare desteği modele göre değişir.
 - **[MuAPI](https://muapi.ai)**, `video.provider: "muapi"` ile açıkça seçilmelidir. Seçildiğinde `MUAPI_API_KEY`, `OVS_VIDEO_API_KEY` değerinden önceliklidir; anahtar tek başına hiçbir zaman MuAPI'yi seçmez. `video.model` / `OVS_VIDEO_MODEL`, doğrulanmış Kling v2.1 uç noktaları olan `kling-v2.1-master-t2v`, `kling-v2.1-master-i2v`, `kling-v2.1-standard-i2v` ve `kling-v2.1-pro-i2v` değerlerini destekler. Diğer slug'lar, uyumsuz bir gövdeyle gönderilmek yerine reddedilir. Metinden videoya üretimde varsayılan `kling-v2.1-master-t2v`, ilk kare olarak bir `image_url` verildiğinde varsayılan `kling-v2.1-master-i2v` olur. Süre 5 veya 10 saniyedir; oran `16:9`, `9:16` veya `1:1` olur. Sağlayıcıdan bağımsız `resolution`, `generate_audio` ve `quality` girdileri imzalı planlarla uyumlu kalır: Kling çözünürlüğü ve sesi yok sayar; kalite doğrulanır ancak gönderilmez. Düzenleme ve ek referans seçenekleri, eşleşen bir MuAPI şeması desteklenene kadar reddedilir. Varsayılan temel URL `/api/v1` içerir; özel bir temel URL de bunu içermelidir. Gönderme ve yoklama (submit-and-poll) sözleşmesi ve modele özgü parametreler için [MuAPI API başvurusuna](https://muapi.ai/docs/api-reference) bakın.
+- **[OpenRouter](https://openrouter.ai)**, `image.provider: "openrouter"` ve/veya `video.provider: "openrouter"` ile açıkça seçilmelidir. Seçildiğinde `OPENROUTER_API_KEY`, `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY` değerlerinden önceliklidir; anahtar tek başına hiçbir zaman OpenRouter'ı seçmez. Görseller `POST {base}/images` adresine gider (varsayılan model `black-forest-labs/flux.2-klein-4b`, yerel data-URI ve uzak referans görselleri için `input_references` ile), video ise `POST {base}/videos` adresine gider (varsayılan model `x-ai/grok-imagine-video-1.5-lite`, süre 1–15 sn, `frame_images`, `input_references`, `generate_audio`, `seed`). Video oluşturma, bölgesel bir `polling_url` döndürür (yedek olarak `{base}/videos/{id}`); imzalı sonuç URL'leri kimlik doğrulaması olmadan indirilir, `unsigned_urls` ise Bearer kimlik doğrulamasıyla indirilir. Her istek, OpenRouter'ın kullanımı bu projeye bildirebilmesi için `HTTP-Referer` / `X-Title` atıf bilgilerini gönderir. Varsayılan temel URL `https://openrouter.ai/api/v1` değeridir.
 
 Sağlayıcı model katalogları her sağlayıcının API sözleşmesini tanımlar. Anlık erişilebilirliği veya fiyatlandırmayı garanti etmez.
 
@@ -364,7 +365,7 @@ Evet. Klipleri kırpar ve birleştirir, 9:16, 1:1 veya 16:9 oranına yeniden kad
 
 ### Hangi video, görsel ve konuşma modellerini kullanabilir?
 
-Video için: Seedance, Kling, Veo (Google veya Google Cloud üzerinden), Runway, Wan, MiniMax ve Vidu, ayrıca Atlas ve MuAPI. Görsel için: Gemini ve OpenAI ya da Seedream dahil OpenAI uyumlu herhangi bir uç nokta. Konuşma için: OpenAI, Doubao, MiniMax, Alibaba (Qwen ve CosyVoice), Google, ElevenLabs ve OpenAI uyumlu uç noktalar. Hepsi kendi anahtarlarınızla çalışır. [Kendi üretim sağlayıcılarınızı kullanın](#kendi-üretim-sağlayıcılarınızı-kullanın) bölümüne bakın.
+Video için: Seedance, Kling, Veo (Google veya Google Cloud üzerinden), Runway, Wan, MiniMax ve Vidu, ayrıca Atlas, MuAPI ve OpenRouter. Görsel için: Gemini ve OpenAI ya da Seedream dahil OpenAI uyumlu herhangi bir uç nokta ve OpenRouter. Konuşma için: OpenAI, Doubao, MiniMax, Alibaba (Qwen ve CosyVoice), Google, ElevenLabs ve OpenAI uyumlu uç noktalar. Hepsi kendi anahtarlarınızla çalışır. [Kendi üretim sağlayıcılarınızı kullanın](#kendi-üretim-sağlayıcılarınızı-kullanın) bölümüne bakın.
 
 ### OrkasVideoStudio nasıl kurulur?
 

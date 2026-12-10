@@ -262,8 +262,8 @@ ovs studio --production ./lamp-ad --agent claude    # canvas with its own Claude
 | 기능 | `provider` 값 | 환경 변수 |
 |---|---|---|
 | 음성 합성(`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun`(Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| 이미지(`ovs image`) | `openai`(Seedream을 포함한 모든 OpenAI 호환 엔드포인트), `gemini`, `minimax` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| 동영상(`ovs video`) | `doubao`(Seedance), `minimax`, `vidu`, `kling`, `google`(Veo), `google-cloud`(Veo), `runway`, `aliyun`(Wan), `atlas`, `muapi` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| 이미지(`ovs image`) | `openai`(Seedream을 포함한 모든 OpenAI 호환 엔드포인트), `gemini`, `minimax`, `openrouter` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| 동영상(`ovs video`) | `doubao`(Seedance), `minimax`, `vidu`, `kling`, `google`(Veo), `google-cloud`(Veo), `runway`, `aliyun`(Wan), `atlas`, `muapi`, `openrouter` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 유료 호출 없이 설정을 확인할 수 있습니다.
 
@@ -283,6 +283,7 @@ ovs video-params --request '{"duration":5,"ratio":"9:16"}' # what that request w
 - **WebSocket 음성 합성**은 직접 설정한 경우에만 `tts.proxy_url`을 거칩니다.
 - **동영상 참조 자료**는 공개된 이미지 또는 동영상 URL로 전달됩니다. 지원 개수와 첫 프레임/마지막 프레임 지원 여부는 모델마다 다릅니다.
 - [**MuAPI**](https://muapi.ai)는 `video.provider: "muapi"`로 명시적으로 선택해야 합니다. 선택하면 `MUAPI_API_KEY`가 `OVS_VIDEO_API_KEY`보다 우선하지만, 키만으로 MuAPI가 선택되지는 않습니다. `video.model` / `OVS_VIDEO_MODEL`은 검증된 Kling v2.1 엔드포인트인 `kling-v2.1-master-t2v`, `kling-v2.1-master-i2v`, `kling-v2.1-standard-i2v`, `kling-v2.1-pro-i2v`를 지원합니다. 그 밖의 슬러그는 맞지 않는 요청 본문으로 보내지 않고 거부합니다. 텍스트-동영상 생성의 기본값은 `kling-v2.1-master-t2v`이고, 첫 프레임 `image_url`이 있으면 기본값은 `kling-v2.1-master-i2v`입니다. 길이는 5초 또는 10초이고, 화면비는 `16:9`, `9:16`, `1:1` 중 하나입니다. 제공업체 중립적인 `resolution`, `generate_audio`, `quality` 입력은 서명된 계획과 호환됩니다. Kling은 해상도와 오디오를 무시하고, quality는 검증만 하고 전송하지 않습니다. 편집 및 추가 참조 자료 컨트롤은 일치하는 MuAPI 스키마가 지원될 때까지 거부됩니다. 기본 base URL에는 `/api/v1`이 포함되어 있으며, 사용자 지정 base URL에도 이를 포함해야 합니다. 제출 후 폴링하는 방식의 사양과 모델별 매개변수는 [MuAPI API 레퍼런스](https://muapi.ai/docs/api-reference)를 참고하세요.
+- **[OpenRouter](https://openrouter.ai)**는 `image.provider: "openrouter"` 및/또는 `video.provider: "openrouter"`로 명시적으로 선택해야 합니다. 선택하면 `OPENROUTER_API_KEY`가 `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`보다 우선하지만, 키만으로 OpenRouter가 선택되지는 않습니다. 이미지는 `POST {base}/images`로 전송되고(기본 모델은 `black-forest-labs/flux.2-klein-4b`이며 로컬 data URI 및 원격 참조 이미지에는 `input_references` 사용), 동영상은 `POST {base}/videos`로 전송됩니다(기본 모델은 `x-ai/grok-imagine-video-1.5-lite`이며 길이는 1–15초이고 `frame_images`, `input_references`, `generate_audio`, `seed` 지원). 동영상 생성은 리전별 `polling_url`을 반환하며(없으면 `{base}/videos/{id}`로 대체), 서명된 결과 URL은 인증 없이 다운로드할 수 있고 `unsigned_urls`는 Bearer 인증으로 다운로드합니다. OpenRouter가 사용량을 이 프로젝트에 보고할 수 있도록 모든 요청에 `HTTP-Referer` / `X-Title` 귀속 정보를 전송합니다. 기본 base URL은 `https://openrouter.ai/api/v1`입니다.
 
 제공업체 모델 카탈로그는 각 제공업체의 API 사양을 설명합니다. 실시간 이용 가능 여부나 가격을 보장하지는 않습니다.
 
@@ -364,7 +365,7 @@ OrkasVideoStudio는 무료이며 MIT 라이선스입니다. 편집, 디자인된
 
 ### 어떤 동영상, 이미지, 음성 모델을 쓸 수 있나요?
 
-동영상에는 Seedance, Kling, Veo(Google 또는 Google Cloud 경유), Runway, Wan, MiniMax, Vidu와 함께 Atlas, MuAPI를 쓸 수 있습니다. 이미지에는 Gemini, 그리고 OpenAI, 또는 Seedream을 포함한 모든 OpenAI 호환 엔드포인트를 쓸 수 있습니다. 음성에는 OpenAI, Doubao, MiniMax, Alibaba(Qwen 및 CosyVoice), Google, ElevenLabs, OpenAI 호환 엔드포인트를 쓸 수 있습니다. 모두 자신의 키로 실행됩니다. [생성 제공업체 직접 연결(BYO)](#생성-제공업체-직접-연결byo)을 참고하세요.
+동영상에는 Seedance, Kling, Veo(Google 또는 Google Cloud 경유), Runway, Wan, MiniMax, Vidu, OpenRouter와 함께 Atlas, MuAPI를 쓸 수 있습니다. 이미지에는 Gemini와 OpenRouter, 그리고 OpenAI 또는 Seedream을 포함한 모든 OpenAI 호환 엔드포인트를 쓸 수 있습니다. 음성에는 OpenAI, Doubao, MiniMax, Alibaba(Qwen 및 CosyVoice), Google, ElevenLabs, OpenAI 호환 엔드포인트를 쓸 수 있습니다. 모두 자신의 키로 실행됩니다. [생성 제공업체 직접 연결(BYO)](#생성-제공업체-직접-연결byo)을 참고하세요.
 
 ### 어떻게 설치하나요?
 

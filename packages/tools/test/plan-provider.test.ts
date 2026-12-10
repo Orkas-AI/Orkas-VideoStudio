@@ -51,6 +51,17 @@ describe('checkPlanVideoProvider', () => {
     expect(checkPlanVideoProvider(generatePlan({ operation: 'edit' }), NONE)).toEqual([]);
   });
 
+  it('enforces OpenRouter generate-only operation and 1-15s durations', () => {
+    const OR: OvsConfig = { video: { provider: 'openrouter', api_key: 'ork' } };
+    // A plan within the neutral contract and OpenRouter limits passes.
+    expect(checkPlanVideoProvider(generatePlan({ ratio: '16:9', generation_duration_sec: 4 }), OR)).toEqual([]);
+    // Edit is rejected (generate-only).
+    expect(paths(checkPlanVideoProvider(generatePlan({ operation: 'edit' }), OR))).toEqual(['segments[0].spec.operation']);
+    // 16s exceeds the OpenRouter 1-15s range (but is within the neutral 4-15 contract check separately).
+    const durIssues = checkPlanVideoProvider(generatePlan({ generation_duration_sec: 16 }), OR);
+    expect(durIssues.map((i) => i.path)).toContain('segments[0].spec.generation_duration_sec');
+  });
+
   it('ignores image generation and plans without video generation', () => {
     expect(checkPlanVideoProvider(generatePlan({ media_kind: 'image', ratio: '4:3' }), MUAPI)).toEqual([]);
     const compose = { segments: [{ id: 'c', order: 1, layer: 'primary', source: 'compose', spec: { kind: 'title-card' } }] };

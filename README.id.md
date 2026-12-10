@@ -262,8 +262,8 @@ Konfigurasikan penyedia di `~/.config/orkas-video-studio/config.json` (atau `$OV
 | Kemampuan | Nilai `provider` | Variabel lingkungan |
 |---|---|---|
 | Suara ucapan (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| Gambar (`ovs image`) | `openai` (endpoint apa pun yang kompatibel dengan OpenAI, termasuk Seedream), `gemini`, `minimax` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Gambar (`ovs image`) | `openai` (endpoint apa pun yang kompatibel dengan OpenAI, termasuk Seedream), `gemini`, `minimax`, `openrouter` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 Anda dapat memeriksa konfigurasi tanpa melakukan panggilan berbayar apa pun:
 
@@ -283,6 +283,7 @@ Beberapa penyedia memerlukan beberapa pengaturan tambahan:
 - **Suara ucapan via WebSocket** melewati `tts.proxy_url` hanya jika Anda mengonfigurasinya.
 - **Referensi video** diberikan sebagai URL gambar atau video publik. Jumlah yang didukung dan dukungan frame pertama/terakhir berbeda-beda menurut model.
 - **[MuAPI](https://muapi.ai)** harus dipilih secara eksplisit dengan `video.provider: "muapi"`. Saat dipilih, `MUAPI_API_KEY` didahulukan daripada `OVS_VIDEO_API_KEY`; keberadaan kunci itu saja tidak pernah membuat MuAPI terpilih. `video.model` / `OVS_VIDEO_MODEL` mendukung endpoint Kling v2.1 yang sudah divalidasi, yaitu `kling-v2.1-master-t2v`, `kling-v2.1-master-i2v`, `kling-v2.1-standard-i2v`, dan `kling-v2.1-pro-i2v`. Slug lain ditolak alih-alih dikirim dengan body yang tidak sesuai. Text-to-video secara default memakai `kling-v2.1-master-t2v`, dan permintaan dengan `image_url` frame pertama secara default memakai `kling-v2.1-master-i2v`. Durasinya 5 atau 10 detik dan rasionya `16:9`, `9:16`, atau `1:1`. Input `resolution`, `generate_audio`, dan `quality` yang netral terhadap penyedia tetap kompatibel dengan rencana yang ditandatangani: Kling mengabaikan resolusi dan audio, sedangkan kualitas divalidasi tetapi tidak dikirim. Kontrol edit dan referensi tambahan ditolak sampai skema MuAPI yang sesuai didukung. URL dasar default menyertakan `/api/v1`, dan URL kustom juga harus menyertakannya. Lihat [referensi API MuAPI](https://muapi.ai/docs/api-reference) untuk kontrak submit-and-poll dan parameter khusus model.
+- **[OpenRouter](https://openrouter.ai)** harus dipilih secara eksplisit dengan `image.provider: "openrouter"` dan/atau `video.provider: "openrouter"`. Saat dipilih, `OPENROUTER_API_KEY` didahulukan daripada `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`; keberadaan kunci itu saja tidak pernah membuat OpenRouter terpilih. Gambar dikirim ke `POST {base}/images` (model default `black-forest-labs/flux.2-klein-4b`, dengan `input_references` untuk gambar referensi data-URI lokal dan gambar referensi jarak jauh) dan video ke `POST {base}/videos` (model default `x-ai/grok-imagine-video-1.5-lite`, durasi 1–15 detik, `frame_images`, `input_references`, `generate_audio`, `seed`). Pembuatan video mengembalikan `polling_url` regional (dengan fallback ke `{base}/videos/{id}`); URL hasil bertanda tangan diunduh tanpa autentikasi, sedangkan `unsigned_urls` diunduh dengan autentikasi Bearer. Setiap permintaan mengirim atribusi `HTTP-Referer` / `X-Title` agar OpenRouter dapat melaporkan penggunaan kembali ke proyek ini. URL dasar default adalah `https://openrouter.ai/api/v1`.
 
 Katalog model penyedia menjelaskan kontrak API setiap penyedia. Katalog ini tidak menjamin ketersediaan atau harga yang berlaku saat ini.
 
@@ -364,7 +365,7 @@ Bisa. OrkasVideoStudio memangkas dan menggabungkan klip, mengubah bingkainya ke 
 
 ### Model video, gambar, dan suara ucapan apa saja yang bisa dipakai?
 
-Untuk video: Seedance, Kling, Veo (melalui Google atau Google Cloud), Runway, Wan, MiniMax, dan Vidu, ditambah Atlas dan MuAPI. Untuk gambar: Gemini, serta OpenAI atau endpoint apa pun yang kompatibel dengan OpenAI, termasuk Seedream. Untuk suara ucapan: OpenAI, Doubao, MiniMax, Alibaba (Qwen dan CosyVoice), Google, ElevenLabs, dan endpoint yang kompatibel dengan OpenAI. Semuanya berjalan dengan kunci Anda sendiri. Lihat [Penyedia pembuatan konten milik Anda sendiri (BYO)](#penyedia-pembuatan-konten-milik-anda-sendiri-byo).
+Untuk video: Seedance, Kling, Veo (melalui Google atau Google Cloud), Runway, Wan, MiniMax, dan Vidu, ditambah Atlas, MuAPI, dan OpenRouter. Untuk gambar: Gemini, serta OpenAI atau endpoint apa pun yang kompatibel dengan OpenAI, termasuk Seedream, dan OpenRouter. Untuk suara ucapan: OpenAI, Doubao, MiniMax, Alibaba (Qwen dan CosyVoice), Google, ElevenLabs, dan endpoint yang kompatibel dengan OpenAI. Semuanya berjalan dengan kunci Anda sendiri. Lihat [Penyedia pembuatan konten milik Anda sendiri (BYO)](#penyedia-pembuatan-konten-milik-anda-sendiri-byo).
 
 ### Bagaimana cara menginstalnya?
 

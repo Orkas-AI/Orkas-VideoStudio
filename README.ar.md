@@ -262,8 +262,8 @@ ovs studio --production ./lamp-ad --agent claude    # canvas with its own Claude
 | القدرة | قيم `provider` | متغيرات البيئة |
 |---|---|---|
 | الكلام (`ovs speak`) | `openai`، `openai-compatible`، `doubao`، `minimax`، `aliyun` (Qwen / CosyVoice)، `google`، `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| الصور (`ovs image`) | `openai` (أي نقطة نهاية متوافقة مع OpenAI، بما فيها Seedream)، `gemini`، `minimax` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| الفيديو (`ovs video`) | `doubao` (Seedance)، `minimax`، `vidu`، `kling`، `google` (Veo)، `google-cloud` (Veo)، `runway`، `aliyun` (Wan)، `atlas`، `muapi` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| الصور (`ovs image`) | `openai` (أي نقطة نهاية متوافقة مع OpenAI، بما فيها Seedream)، `gemini`، `minimax`، `openrouter` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| الفيديو (`ovs video`) | `doubao` (Seedance)، `minimax`، `vidu`، `kling`، `google` (Veo)، `google-cloud` (Veo)، `runway`، `aliyun` (Wan)، `atlas`، `muapi`، `openrouter` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 يمكنك فحص الإعدادات دون إجراء أي استدعاءات مدفوعة:
 
@@ -283,6 +283,7 @@ ovs video-params --request '{"duration":5,"ratio":"9:16"}' # what that request w
 - لا يمرّ **الكلام عبر WebSocket** من خلال `tts.proxy_url` إلا عندما تضبطه.
 - تُمرَّر **مراجع الفيديو** كعناوين URL عامة لصور أو مقاطع فيديو. ويختلف العدد المدعوم ودعم الإطار الأول/الأخير باختلاف النموذج.
 - يجب اختيار **[MuAPI](https://muapi.ai)** صراحةً عبر `video.provider: "muapi"`. وعند اختياره، تكون الأولوية لـ `MUAPI_API_KEY` على `OVS_VIDEO_API_KEY`؛ ولا يؤدي وجود المفتاح وحده إلى اختيار MuAPI أبدًا. ويدعم `video.model` / `OVS_VIDEO_MODEL` نقاط نهاية Kling v2.1 التي جرى التحقق منها: `kling-v2.1-master-t2v` و`kling-v2.1-master-i2v` و`kling-v2.1-standard-i2v` و`kling-v2.1-pro-i2v`. وتُرفض المعرّفات (slugs) الأخرى بدلًا من إرسالها بجسم طلب غير مطابق. ويكون النموذج الافتراضي لتحويل النص إلى فيديو `kling-v2.1-master-t2v`، وعند تمرير `image_url` للإطار الأول يكون الافتراضي `kling-v2.1-master-i2v`. وتكون المدة 5 أو 10 ثوانٍ، والنسبة `16:9` أو `9:16` أو `1:1`. وتبقى المدخلات المحايدة تجاه المزوّد `resolution` و`generate_audio` و`quality` متوافقة مع الخطط الموقّعة: إذ يتجاهل Kling الدقة والصوت، ويُتحقق من الجودة دون إرسالها. وتُرفض عناصر التحكم في التعديل والمراجع الإضافية إلى أن يُدعم مخطط MuAPI مطابق. ويتضمن عنوان URL الأساسي الافتراضي `/api/v1`، ويجب أن يتضمنه أي عنوان مخصص أيضًا. راجع [مرجع MuAPI API](https://muapi.ai/docs/api-reference) لمعرفة عقد الإرسال والاستطلاع والمعاملات الخاصة بكل نموذج.
+- **[OpenRouter](https://openrouter.ai)** يجب اختياره صراحةً باستخدام `image.provider: "openrouter"` و/أو `video.provider: "openrouter"`. وعند اختياره، تكون الأولوية لـ `OPENROUTER_API_KEY` على `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`؛ ولا يؤدي وجود المفتاح وحده إلى اختيار OpenRouter أبدًا. وتنتقل الصور إلى `POST {base}/images` (النموذج الافتراضي `black-forest-labs/flux.2-klein-4b`، مع `input_references` لصور المراجع المحلية بصيغة data-URI وصور المراجع البعيدة)، وينتقل الفيديو إلى `POST {base}/videos` (النموذج الافتراضي `x-ai/grok-imagine-video-1.5-lite`، ومدة 1–15 ثانية، و`frame_images` و`input_references` و`generate_audio` و`seed`). ويعيد إنشاء الفيديو `polling_url` إقليميًا (مع الرجوع إلى `{base}/videos/{id}` عند غيابه)؛ وتُنزّل عناوين URL الموقّعة للنتائج دون مصادقة، بينما تُنزّل الروابط في `unsigned_urls` باستخدام مصادقة Bearer. ويرسل كل طلب بيانات الإسناد `HTTP-Referer` / `X-Title` ليتمكن OpenRouter من إبلاغ هذا المشروع ببيانات الاستخدام. وعنوان URL الأساسي الافتراضي هو `https://openrouter.ai/api/v1`.
 
 تصف كتالوجات نماذج المزوّدين عقد API الخاص بكل مزوّد. ولا تضمن التوفر الفعلي أو الأسعار.
 
@@ -364,7 +365,7 @@ ovs plan promise-check project/plan.json --probe-produced --video project/render
 
 ### ما نماذج الفيديو والصور والكلام التي يمكنه استخدامها؟
 
-للفيديو: Seedance وKling وVeo (عبر Google أو Google Cloud) وRunway وWan وMiniMax وVidu، إضافة إلى Atlas وMuAPI. وللصور: Gemini، وOpenAI أو أي نقطة نهاية متوافقة مع OpenAI، بما فيها Seedream. وللكلام: OpenAI وDoubao وMiniMax وAlibaba (Qwen وCosyVoice) وGoogle وElevenLabs ونقاط النهاية المتوافقة مع OpenAI. وتعمل جميعها بمفاتيحك الخاصة. راجع [استخدم مزوّدي التوليد الخاصين بك](#استخدم-مزوّدي-التوليد-الخاصين-بك).
+للفيديو: Seedance وKling وVeo (عبر Google أو Google Cloud) وRunway وWan وMiniMax وVidu، إضافة إلى Atlas وMuAPI وOpenRouter. وللصور: Gemini، وOpenAI أو أي نقطة نهاية متوافقة مع OpenAI، بما فيها Seedream، وOpenRouter. وللكلام: OpenAI وDoubao وMiniMax وAlibaba (Qwen وCosyVoice) وGoogle وElevenLabs ونقاط النهاية المتوافقة مع OpenAI. وتعمل جميعها بمفاتيحك الخاصة. راجع [استخدم مزوّدي التوليد الخاصين بك](#استخدم-مزوّدي-التوليد-الخاصين-بك).
 
 ### كيف أثبّته؟
 

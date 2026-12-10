@@ -61,6 +61,13 @@ export interface ProviderRequest {
 }
 
 const DEFAULT_GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta';
+const OPENROUTER_DEFAULT_BASE = 'https://openrouter.ai/api/v1';
+const OPENROUTER_DEFAULT_MODEL = 'black-forest-labs/flux.2-klein-4b';
+/** Attribution so OpenRouter can report usage back to this project. */
+const OPENROUTER_HEADERS = {
+  'HTTP-Referer': 'https://github.com/Orkas-AI/Orkas-VideoStudio',
+  'X-Title': 'OrkasVideoStudio',
+} as const;
 const IMAGE_REFERENCE_ROLE_SET = new Set<string>(IMAGE_REFERENCE_ROLES);
 const MAX_IMAGE_REFERENCES = 4;
 
@@ -184,6 +191,41 @@ export function buildGeminiImageRequest(cfg: ImageProviderConfig, p: ImageParams
       generationConfig: { responseModalities: ['IMAGE'] },
     },
   };
+}
+
+/** OpenRouter image generation (`POST {base}/images`, OpenAI-compatible response).
+ *  Unlike the plain OpenAI-compatible route this accepts `input_references`
+ *  (local data-URIs and remote URLs), so reference images are forwarded. */
+export function buildOpenRouterImageRequest(cfg: ImageProviderConfig, p: ImageParams): ProviderRequest {
+  if (!cfg.api_key) throw new Error('image: no api_key configured');
+  const base = (cfg.base_url ?? OPENROUTER_DEFAULT_BASE).replace(/\/+$/, '');
+  return {
+    url: `${base}/images`,
+    headers: {
+      authorization: `Bearer ${cfg.api_key}`,
+      'content-type': 'application/json',
+      ...OPENROUTER_HEADERS,
+    },
+    body: {
+      model: p.model ?? cfg.model ?? OPENROUTER_DEFAULT_MODEL,
+      prompt: normalizedPrompt(p),
+      size: p.size ?? '1024x1024',
+      n: 1,
+      response_format: 'b64_json',
+    },
+  };
+}
+
+/** Read local reference images as data URIs; remote references pass through. */
+async function openRouterInputReferences(p: ImageParams): Promise<string[]> {
+  const refs: string[] = [];
+  for (const path of p.reference_images ?? []) {
+    const buf = readFileSync(path);
+    const { mime_type } = validateGeneratedImage(buf);
+    refs.push(`data:${mime_type};base64,${buf.toString('base64')}`);
+  }
+  for (const url of p.reference_image_urls ?? []) refs.push(url);
+  return refs;
 }
 
 // fetch gives up waiting for headers after five minutes, so H3 goes through undici directly.
@@ -359,6 +401,12 @@ async function generateClaimedImage(params: ImageParams, cfg: ImageProviderConfi
     }
     const resp = await postJson(req.url, req.body, req.headers, IMAGE_TIMEOUT_MS);
     buf = decodeGemini(resp);
+  } else if (provider === 'openrouter') {
+    const req = buildOpenRouterImageRequest(cfg, params);
+    const inputReferences = await openRouterInputReferences(params);
+    if (inputReferences.length) req.body.input_references = inputReferences;
+    const resp = await postJson(req.url, req.body, req.headers, IMAGE_TIMEOUT_MS);
+    buf = await decodeOpenAI(resp);
   } else {
     if (params.reference_images?.length || params.reference_image_urls?.length) {
       throw new Error('image: this OpenAI-compatible generation route does not support reference images; use Gemini or omit references');
@@ -385,7 +433,7 @@ async function generateClaimedImage(params: ImageParams, cfg: ImageProviderConfi
     );
   }
   await writeGenerationRecord(params.output, { kind: 'image', prompt: params.prompt,
-    model: `${provider}/${params.model ?? cfg.model ?? (provider === 'gemini' ? 'gemini-2.0-flash-preview-image-generation' : 'gpt-image-1')}`,
+    model: `${provider}/${params.model ?? cfg.model ?? (provider === 'gemini' ? 'gemini-2.0-flash-preview-image-generation' : provider === 'openrouter' ? OPENROUTER_DEFAULT_MODEL : 'gpt-image-1')}`,
     request: { size: params.size ?? '1024x1024', negative_prompt: params.negative_prompt, reference_bindings: params.reference_bindings, ...(params.reference_image_urls?.length ? { reference_image_urls: params.reference_image_urls } : {}) },
     reference_files: params.reference_images?.map(file => ({ path: resolve(file), role: 'reference' })) });
   return { output: resolve(params.output), bytes: buf.byteLength, ...metadata };

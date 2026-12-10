@@ -262,8 +262,8 @@ Configura los proveedores en `~/.config/orkas-video-studio/config.json` (o `$OVS
 | Capacidad | Valores de `provider` | Entorno |
 |---|---|---|
 | Voz (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| Imagen (`ovs image`) | `openai` (cualquier endpoint compatible con OpenAI, incluido Seedream), `gemini`, `minimax` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Imagen (`ovs image`) | `openai` (cualquier endpoint compatible con OpenAI, incluido Seedream), `gemini`, `minimax`, `openrouter` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 Puedes revisar una configuración sin hacer ninguna llamada de pago:
 
@@ -283,6 +283,7 @@ Algunos proveedores necesitan unos ajustes más:
 - **La voz por WebSocket** pasa por `tts.proxy_url` solo si lo configuras.
 - **Las referencias de video** se pasan como URLs públicas de imagen o video. La cantidad admitida y el soporte para primer y último fotograma varían según el modelo.
 - **[MuAPI](https://muapi.ai)** se debe seleccionar explícitamente con `video.provider: "muapi"`. Cuando está seleccionado, `MUAPI_API_KEY` tiene prioridad sobre `OVS_VIDEO_API_KEY`; la clave nunca selecciona MuAPI por sí sola. `video.model` / `OVS_VIDEO_MODEL` soporta los endpoints validados de Kling v2.1 `kling-v2.1-master-t2v`, `kling-v2.1-master-i2v`, `kling-v2.1-standard-i2v` y `kling-v2.1-pro-i2v`. Otros slugs se rechazan en vez de enviarse con un cuerpo que no corresponde. Para texto a video, el valor predeterminado es `kling-v2.1-master-t2v`, y con un `image_url` de primer fotograma, el predeterminado es `kling-v2.1-master-i2v`. La duración es de 5 o 10 segundos y la relación de aspecto es `16:9`, `9:16` o `1:1`. Las entradas `resolution`, `generate_audio` y `quality`, que no dependen del proveedor, siguen siendo compatibles con los planes firmados: Kling ignora la resolución y el audio, y la calidad se valida pero no se envía. Los controles de edición y de referencias adicionales se rechazan hasta que se soporte un esquema de MuAPI equivalente. La URL base predeterminada incluye `/api/v1`, y una personalizada también debe incluirlo. Consulta la [referencia de la API de MuAPI](https://muapi.ai/docs/api-reference) para conocer el contrato de envío y consulta periódica (polling), y los parámetros específicos de cada modelo.
+- **[OpenRouter](https://openrouter.ai)** se debe seleccionar explícitamente con `image.provider: "openrouter"` y/o `video.provider: "openrouter"`. Cuando está seleccionado, `OPENROUTER_API_KEY` tiene prioridad sobre `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`; la clave nunca selecciona OpenRouter por sí sola. Las imágenes se envían a `POST {base}/images` (modelo predeterminado `black-forest-labs/flux.2-klein-4b`, con `input_references` para imágenes de referencia locales en data-URI y remotas) y el video a `POST {base}/videos` (modelo predeterminado `x-ai/grok-imagine-video-1.5-lite`, duración de 1–15 s, `frame_images`, `input_references`, `generate_audio`, `seed`). La creación de video devuelve una `polling_url` regional (con `{base}/videos/{id}` como alternativa); las URL de resultado firmadas se descargan sin autenticación y `unsigned_urls` se descargan con autenticación Bearer. Cada solicitud envía los encabezados de atribución `HTTP-Referer` / `X-Title` para que OpenRouter pueda informar el uso a este proyecto. La URL base predeterminada es `https://openrouter.ai/api/v1`.
 
 Los catálogos de modelos de los proveedores describen el contrato de API de cada uno. No garantizan la disponibilidad en tiempo real ni los precios.
 
@@ -364,7 +365,7 @@ Sí. Recorta y une clips, los reencuadra a 9:16, 1:1 o 16:9, elimina silencios y
 
 ### ¿Qué modelos de video, imagen y voz puede usar?
 
-Para video: Seedance, Kling, Veo (mediante Google o Google Cloud), Runway, Wan, MiniMax y Vidu, además de Atlas y MuAPI. Para imágenes: Gemini, y OpenAI o cualquier endpoint compatible con OpenAI, incluido Seedream. Para voz: OpenAI, Doubao, MiniMax, Alibaba (Qwen y CosyVoice), Google, ElevenLabs y endpoints compatibles con OpenAI. Todos funcionan con tus propias claves. Consulta [Trae tus propios proveedores de generación](#trae-tus-propios-proveedores-de-generación).
+Para video: Seedance, Kling, Veo (mediante Google o Google Cloud), Runway, Wan, MiniMax y Vidu, además de Atlas, MuAPI y OpenRouter. Para imágenes: Gemini, y OpenAI o cualquier endpoint compatible con OpenAI, incluido Seedream, y OpenRouter. Para voz: OpenAI, Doubao, MiniMax, Alibaba (Qwen y CosyVoice), Google, ElevenLabs y endpoints compatibles con OpenAI. Todos funcionan con tus propias claves. Consulta [Trae tus propios proveedores de generación](#trae-tus-propios-proveedores-de-generación).
 
 ### ¿Cómo lo instalo?
 

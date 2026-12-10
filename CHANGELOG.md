@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Highlights
+
+- Generate images and asynchronous videos through your own OpenRouter API key with `image.provider: "openrouter"` and `video.provider: "openrouter"`. OpenRouter is opt-in: `OPENROUTER_API_KEY` (falling back to `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`) applies only when the provider is explicitly selected, and every request sends `HTTP-Referer` / `X-Title` attribution. Image generation defaults to `black-forest-labs/flux.2-klein-4b` and supports reference images; video generation defaults to `x-ai/grok-imagine-video-1.5-lite` (1–15s) and polls the regional `polling_url`, downloading signed result URLs without auth and unsigned URLs with Bearer auth.
+
 ## 2026.12.10
 
 ### Highlights

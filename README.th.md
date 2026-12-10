@@ -262,8 +262,8 @@ ovs studio --production ./lamp-ad --agent claude    # canvas with its own Claude
 | ความสามารถ | ค่า `provider` | ตัวแปรสภาพแวดล้อม |
 |---|---|---|
 | เสียงพูด (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| ภาพ (`ovs image`) | `openai` (เอนด์พอยต์ใดก็ได้ที่เข้ากันได้กับ OpenAI รวมถึง Seedream), `gemini`, `minimax` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| วิดีโอ (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| ภาพ (`ovs image`) | `openai` (เอนด์พอยต์ใดก็ได้ที่เข้ากันได้กับ OpenAI รวมถึง Seedream), `gemini`, `minimax`, `openrouter` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| วิดีโอ (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 คุณตรวจสอบการตั้งค่าได้โดยไม่ต้องเรียกใช้บริการที่มีค่าใช้จ่ายใด ๆ:
 
@@ -283,6 +283,7 @@ ovs video-params --request '{"duration":5,"ratio":"9:16"}' # what that request w
 - **เสียงพูดผ่าน WebSocket** จะส่งผ่าน `tts.proxy_url` เฉพาะเมื่อคุณตั้งค่าไว้เท่านั้น
 - **ภาพหรือวิดีโออ้างอิง** ส่งเป็น URL สาธารณะของภาพหรือวิดีโอ จำนวนที่รองรับและการรองรับเฟรมแรก/เฟรมสุดท้ายแตกต่างกันไปตามโมเดล
 - **[MuAPI](https://muapi.ai)** ต้องเลือกอย่างชัดเจนด้วย `video.provider: "muapi"` เมื่อเลือกแล้ว `MUAPI_API_KEY` จะมีลำดับความสำคัญเหนือ `OVS_VIDEO_API_KEY` แต่คีย์เพียงอย่างเดียวจะไม่ทำให้เลือก MuAPI เด็ดขาด `video.model` / `OVS_VIDEO_MODEL` รองรับเอนด์พอยต์ Kling v2.1 ที่ผ่านการตรวจสอบแล้ว ได้แก่ `kling-v2.1-master-t2v`, `kling-v2.1-master-i2v`, `kling-v2.1-standard-i2v` และ `kling-v2.1-pro-i2v` ส่วน slug อื่นจะถูกปฏิเสธแทนที่จะส่งไปพร้อมเนื้อหาคำขอที่ไม่ตรงกัน ค่าเริ่มต้นของการสร้างวิดีโอจากข้อความคือ `kling-v2.1-master-t2v` และเมื่อมี `image_url` เป็นเฟรมแรก ค่าเริ่มต้นคือ `kling-v2.1-master-i2v` ความยาวเป็น 5 หรือ 10 วินาที และอัตราส่วนภาพเป็น `16:9`, `9:16` หรือ `1:1` อินพุต `resolution`, `generate_audio` และ `quality` ที่ไม่ผูกกับผู้ให้บริการรายใดยังเข้ากันได้กับแผนที่ลงนามแล้ว โดย Kling จะไม่ใช้ค่าความละเอียดและเสียง ส่วนคุณภาพจะถูกตรวจสอบแต่ไม่ถูกส่งไป ตัวควบคุมการแก้ไขและภาพอ้างอิงเพิ่มเติมจะถูกปฏิเสธจนกว่าจะรองรับสคีมา MuAPI ที่ตรงกัน base URL เริ่มต้นมี `/api/v1` อยู่แล้ว และ base URL ที่กำหนดเองก็ต้องมีเช่นกัน ดูสัญญาแบบส่งงานแล้วโพลผล (submit-and-poll) และพารามิเตอร์เฉพาะของแต่ละโมเดลได้ที่[เอกสารอ้างอิง API ของ MuAPI](https://muapi.ai/docs/api-reference)
+- **[OpenRouter](https://openrouter.ai)** ต้องเลือกอย่างชัดเจนด้วย `image.provider: "openrouter"` และ/หรือ `video.provider: "openrouter"` เมื่อเลือกแล้ว `OPENROUTER_API_KEY` จะมีลำดับความสำคัญเหนือ `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY` แต่คีย์เพียงอย่างเดียวจะไม่เลือก OpenRouter เอง คำขอภาพจะส่งไปที่ `POST {base}/images` (โมเดลเริ่มต้นคือ `black-forest-labs/flux.2-klein-4b` โดยใช้ `input_references` สำหรับภาพอ้างอิงแบบ data URI ในเครื่องและภาพอ้างอิงระยะไกล) และคำขอวิดีโอจะส่งไปที่ `POST {base}/videos` (โมเดลเริ่มต้นคือ `x-ai/grok-imagine-video-1.5-lite` ความยาว 1–15 วินาที รองรับ `frame_images`, `input_references`, `generate_audio`, `seed`) การสร้างวิดีโอจะคืนค่า `polling_url` ตามรีเจัน (หากไม่มีจะใช้ `{base}/videos/{id}` แทน) URL ผลลัพธ์ที่ลงนามแล้วดาวน์โหลดได้โดยไม่ต้องตรวจสอบสิทธิ์ ส่วน `unsigned_urls` ดาวน์โหลดด้วย Bearer auth ทุกคำขอจะส่งข้อมูลระบุแหล่งที่มา `HTTP-Referer` / `X-Title` เพื่อให้ OpenRouter รายงานการใช้งานกลับไปยังโปรเจกต์นี้ได้ base URL เริ่มต้นคือ `https://openrouter.ai/api/v1`
 
 แคตตาล็อกโมเดลของผู้ให้บริการอธิบายสัญญา API ของผู้ให้บริการแต่ละราย แต่ไม่ได้รับประกันว่าใช้งานได้จริงในขณะนั้นหรือราคาปัจจุบัน
 
@@ -364,7 +365,7 @@ OrkasVideoStudio ใช้ได้ฟรีและใช้สัญญาอ
 
 ### ใช้โมเดลวิดีโอ ภาพ และเสียงพูดตัวไหนได้บ้าง?
 
-สำหรับวิดีโอ: Seedance, Kling, Veo (ผ่าน Google หรือ Google Cloud), Runway, Wan, MiniMax และ Vidu รวมถึง Atlas และ MuAPI สำหรับภาพ: Gemini และ OpenAI หรือเอนด์พอยต์ใดก็ได้ที่เข้ากันได้กับ OpenAI รวมถึง Seedream สำหรับเสียงพูด: OpenAI, Doubao, MiniMax, Alibaba (Qwen และ CosyVoice), Google, ElevenLabs และเอนด์พอยต์ที่เข้ากันได้กับ OpenAI ทั้งหมดนี้ทำงานด้วยคีย์ของคุณเอง ดู[ใช้ผู้ให้บริการสร้างสื่อของคุณเอง](#ใช้ผู้ให้บริการสร้างสื่อของคุณเอง)
+สำหรับวิดีโอ: Seedance, Kling, Veo (ผ่าน Google หรือ Google Cloud), Runway, Wan, MiniMax, Vidu และ OpenRouter รวมถึง Atlas และ MuAPI สำหรับภาพ: Gemini, OpenRouter และ OpenAI หรือเอนด์พอยต์ใดก็ได้ที่เข้ากันได้กับ OpenAI รวมถึง Seedream สำหรับเสียงพูด: OpenAI, Doubao, MiniMax, Alibaba (Qwen และ CosyVoice), Google, ElevenLabs และเอนด์พอยต์ที่เข้ากันได้กับ OpenAI ทั้งหมดนี้ทำงานด้วยคีย์ของคุณเอง ดู[ใช้ผู้ให้บริการสร้างสื่อของคุณเอง](#ใช้ผู้ให้บริการสร้างสื่อของคุณเอง)
 
 ### ติดตั้งอย่างไร?
 
