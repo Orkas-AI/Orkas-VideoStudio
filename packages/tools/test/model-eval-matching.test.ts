@@ -3,9 +3,10 @@ import { copyFileSync, mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
+import { alignPcm } from '../../../eval/video/evidence.mjs';
 import { sharp, synthMusic } from '../../../eval/video/fixture-media.mjs';
 import { seed } from '../../../eval/video/fixtures.mjs';
-import { mediaTools } from '../../../eval/video/media.mjs';
+import { mediaTools, prng } from '../../../eval/video/media.mjs';
 import { mixedMusicSeconds } from '../../../eval/video/music-evidence.mjs';
 import { verifiedReferenceRead } from '../../../eval/video/reference-read.mjs';
 import { subjectPictureShares } from '../../../eval/video/subject-evidence.mjs';
@@ -66,6 +67,29 @@ it('finds quiet mixed music across windows and rejects silence, a same-tempo sub
   expect(mixedMusicSeconds(mix(music(72)), source)).toBe(0);
   expect(mixedMusicSeconds(voice, source)).toBe(0);
   expect(mixedMusicSeconds(mix(source, 2 * rate), source)).toBe(0);
+});
+
+it('ends acoustic evidence at the last matching sample window and retains a real replay', () => {
+  const rate = 8000;
+  const random = prng(42);
+  const phrase = Float32Array.from({ length: 0.6 * rate }, (_, index) =>
+    (random() - 0.5) * (0.4 + 0.35 * Math.sin(index / 200)));
+  const source = new Float32Array(4 * rate);
+  source.set(phrase);
+  const mix = new Float32Array(6 * rate);
+  mix.set(phrase, rate);
+  const aligned = () => alignPcm({ rate, samples: mix }, { rate, samples: source }).segments;
+
+  const first = aligned();
+  expect(first).toHaveLength(1);
+  expect(first[0].outStart).toBeCloseTo(1, 1);
+  expect(first[0].outEnd).toBeCloseTo(1.6, 1);
+
+  mix.set(phrase, 3 * rate);
+  const replayed = aligned();
+  expect(replayed).toHaveLength(2);
+  expect(replayed[1].outStart).toBeCloseTo(3, 1);
+  expect(replayed[1].outEnd).toBeCloseTo(3.6, 1);
 });
 
 it('recovers both cropped subjects and rejects upside-down, same-palette substitutes', async () => {

@@ -46,6 +46,16 @@ For anything you may adjust later, save your cut list as a small file in the pro
 
 Add outputs you reuse in a timeline to `assets.json` with `origin: "edited"`.
 
+## Long-video sample continuation
+
+Before shipping the representative sample, save `edit-recipe.md` in the
+production with the actual source and inserted assets, time ranges, applied
+cuts, caption files and style, mix settings, and executed commands or scripts.
+Record the edits already made. After approval, read the recipe, verify its files,
+and extend the edits to the rest of the video using a new output. If an older
+sample has no recipe, recover its edit choices from the delivered version,
+retained files and observed tool results. Leave unknown settings explicit.
+
 ## Rules
 
 - **Probe before planning.** A trim past the real length makes a broken clip. A trim returns the cut's real `duration_sec`, and a `warning` when it is shorter than asked; plan with that length or cut again.

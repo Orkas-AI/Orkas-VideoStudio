@@ -21,6 +21,39 @@ describe('portable current production guidance', () => {
     expect(main).toContain('Do not present a plan or preview for approval');
     expect(readFileSync(join(root, '../../AGENTS.md'), 'utf8')).toContain('video-studio');
   });
+  it('keeps a representative sample editable and checks the requested effects before approval', () => {
+    const main = read('video-studio');
+    const sample = main.split('## Finished video')[1].split('## Choose the production route')[0].replace(/\s+/g, ' ');
+    expect(sample).toMatch(/before shipping[^.]*editable production/i);
+    expect(sample).toMatch(/before asking for approval[^.]*exported sample[^.]*cutaways[^.]*caption[^.]*pace/i);
+    expect(sample).toMatch(/once the user agrees[^.]*same production[^.]*extend/i);
+    const route = main.split('## Choose the production route')[1].split('## Material')[0].replace(/\s+/g, ' ');
+    expect(route).toMatch(/long video[^.]*timed[^.]*pictures[^.]*editable timeline/i);
+    expect(route).toMatch(/simple[^.]*direct edit/i);
+    expect(route).toContain('[audio](references/audio.md)');
+    const edit = read('stage-edit').split('## Long-video sample continuation')[1]?.split('## Rules')[0] ?? '';
+    expect(edit).toMatch(/before shipping[^.]*`edit-recipe\.md`/i);
+    for (const item of ['source', 'inserted assets', 'time ranges', 'caption', 'mix settings', 'executed']) expect(edit).toContain(item);
+    expect(edit.replace(/\s+/g, ' ')).toMatch(/older sample[^.]*no recipe[^.]*recover/i);
+  });
+  it('guides procedural explainers and recurring subjects through the public production routes', () => {
+    const ref = (skill: string, name: string) => readFileSync(join(root, skill, 'references', name), 'utf8').replace(/\s+/g, ' ');
+    const explainer = ref('video-craft', 'explainer.md');
+    expect(explainer).toMatch(/each key step[^.]*object[^.]*action[^.]*result/i);
+    expect(explainer).toMatch(/one complete step[^.]*sample[^.]*full video/i);
+    expect(explainer).toMatch(/continuous take[^.]*narration track/i);
+    expect(explainer).toMatch(/visuals and captions[^.]*measured speech timing/i);
+    const material = read('video-studio').split('## Material')[1].split('## Make')[0].replace(/\s+/g, ' ');
+    expect(material).toMatch(/`cast\.md`[^.]*before pricing/i);
+    expect(material).toMatch(/look line verbatim[^.]*matching key images[^.]*`--image-urls`[^.]*`reference_image_urls`/i);
+    const story = ref('video-craft', 'short-film.md');
+    expect(story).toMatch(/existing `cast\.md`[^.]*read that sheet/i);
+    expect(story).toMatch(/reuse the recorded look line verbatim and its key image/i);
+    expect(story).toMatch(/appearance changes[^.]*user[^.]*storyboard/i);
+    expect(story).toContain('`--first-frame-url`');
+    expect(story).toContain('`first_frame_url`');
+    expect(ref('video-studio', 'audio.md')).toMatch(/ordinary non-ad[^.]*reuse[^.]*licensed[^.]*free/i);
+  });
   it('keeps metered access authority explicit and never treats keys as permission', () => {
     const budget = readFileSync(join(root, 'video-studio/references/generation.md'), 'utf8');
     for (const field of ['provider', 'model', 'purpose', 'request', 'retry', 'cost']) expect(budget).toContain(field);

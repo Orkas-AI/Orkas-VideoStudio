@@ -41,7 +41,10 @@ the spending authorization in [generation guidance](../../video-studio/reference
   voice for any lines voiced separately.
 - For each recurring place, its layout, light and time of day.
 
-A later turn or episode copies the exact words from this file.
+When continuing a production with an existing `cast.md` or reusing its cast in
+another episode, read that sheet before generating. For each visible character,
+reuse the recorded look line verbatim and its key image. Apply appearance
+changes explicitly requested by the user or established in the storyboard.
 
 - Make one key image per character, and per recurring place where it matters,
   with `ovs image` from its look line, and reuse it for every shot. Do not
@@ -60,9 +63,10 @@ A later turn or episode copies the exact words from this file.
   image 1, room and light from image 2").
 - Some models take reference images or a first frame, not both. When the
   opening must be exact, make the shot's opening still with `ovs image`
-  from the key images, check it, then animate it with `first_frame` (add
-  `last_frame` when the ending must be exact too). A wrong still costs far less
-  to redo than a wrong clip.
+  from the key images and check it. Animate it using `--first-frame-url` on the
+  CLI or `first_frame_url` in MCP. If the ending must also be exact, use
+  `--last-frame-url` or `last_frame_url` when the model supports it. A wrong
+  still costs far less to redo than a wrong clip.
 - Check each returned clip against the key images: face, hair, build, clothes,
   and which side of the frame each person is on. Name the drift in the retry,
   within the limits in [generation](../../video-studio/references/generation.md).

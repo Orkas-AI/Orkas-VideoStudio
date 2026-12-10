@@ -212,6 +212,25 @@ describe('captions from a transcript', () => {
     for (const cue of cues) expect(cue.text).not.toMatch(/[<>{}\\]/);
   });
 
+  it('counts a numbered cue with missing timing on either side of a readable cue', () => {
+    const malformed = 'missing timing\nFirst caption';
+    const readable = '00:00:01,000 --> 00:00:02,000\nSecond caption';
+    for (const [first, second] of [[malformed, readable], [readable, malformed]]) {
+      const srt = `1\n${first}\n\n2\n${second}\n`;
+      expect(unreadableSubtitleTimes(srt, 'captions.srt')).toEqual({ bad: 1, total: 2 });
+    }
+  });
+
+  it('recognizes unnumbered cues and preserves continuation paragraphs with literal arrows', () => {
+    const first = '00:00:00,000 --> 00:00:01,000\nFirst line';
+    const second = '00:00:01,000 --> 00:00:02,000\nSecond cue';
+    for (const paragraph of ['Step 1 --> Step 2', 'More text\nStep 1 --> Step 2', '2025 sales --> 2026 sales']) {
+      expect(unreadableSubtitleTimes(`${first}\n\n${paragraph}\n\n${second}`, 'captions.srt'))
+        .toEqual({ bad: 0, total: 2 });
+    }
+    expect(unreadableSubtitleTimes(`Cue label\n${first}`, 'captions.srt')).toEqual({ bad: 0, total: 1 });
+  });
+
   it('reads an arrow in a caption line as text, not as a time that cannot be read', () => {
     // FFmpeg shows "Step 1 --> Step 2" as caption text.
     const srt = '1\n00:00:00,000 --> 00:00:01,000\nStep 1 --> Step 2\n\n2\n00:00:01,000 --> 00:00:02,000\nDone\n';
@@ -346,7 +365,9 @@ describe.skipIf(!haveFfmpeg)('captions on a finished cut (real ffmpeg)', () => {
     writeFileSync(seconds, `${header}Dialogue: 0,0.10,2.00,Default,,0,0,0,,我们今天讲三个坑\nDialogue: 0,2.85,4.95,Default,,0,0,0,,第一个坑\nDialogue: 1,2.85,6.00,Default,,0,0,0,,坑一，会员卡\n`);
     const halfSrt = join(dir, 'half.srt');
     writeFileSync(halfSrt, '1\n00:00:00,100 --> 00:00:02,000\n我们今天讲三个坑\n\n2\n2.85 --> 4.95\n第一个坑\n');
-    for (const [file, counted] of [[seconds, '3 of the 3'], [halfSrt, '1 of the 2']] as const) {
+    const missingTiming = join(dir, 'missing-timing.srt');
+    writeFileSync(missingTiming, '1\nmissing timing\nFirst caption\n\n2\n00:00:02,850 --> 00:00:04,950\n第二句\n');
+    for (const [file, counted] of [[seconds, '3 of the 3'], [halfSrt, '1 of the 2'], [missingTiming, '1 of the 2']] as const) {
       const out = join(dir, 'burned', `${basename(file)}.mp4`);
       const refused = await burnsubs(input, file, out).then(() => null, (error: Error) => error.message);
       expect(refused).toBe(`${counted} subtitle lines in this file have a start or end time that cannot be read, so they would not show. `
