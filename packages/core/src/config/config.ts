@@ -18,7 +18,7 @@ export interface TtsProviderConfig {
   format?: string;
 }
 export interface ImageProviderConfig {
-  provider?: 'openai' | 'gemini' | 'doubao';
+  provider?: 'openai' | 'gemini' | 'doubao' | 'minimax';
   base_url?: string;
   api_key?: string;
   model?: string;

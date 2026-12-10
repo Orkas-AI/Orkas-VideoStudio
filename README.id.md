@@ -251,7 +251,7 @@ Konfigurasikan penyedia di `~/.config/orkas-video-studio/config.json` (atau `$OV
 | Kemampuan | Nilai `provider` | Variabel lingkungan |
 |---|---|---|
 | Suara ucapan (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| Gambar (`ovs image`) | `openai` (endpoint apa pun yang kompatibel dengan OpenAI, termasuk Seedream), `gemini` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Gambar (`ovs image`) | `openai` (endpoint apa pun yang kompatibel dengan OpenAI, termasuk Seedream), `gemini`, `minimax` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 | Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 Anda dapat memeriksa konfigurasi tanpa melakukan panggilan berbayar apa pun:

@@ -152,10 +152,12 @@ async function readJsonResponse(res: Response, signal: AbortSignal, policy: Json
   // opt into a small body cap; retain the existing image response contract.
   const text = policy.maxBytes === undefined ? await res.text()
     : (await readResponseBytes(res, policy.maxBytes, signal)).toString('utf8');
-  if (!res.ok) {
-    const detail = policy.includeProviderDetails === false ? undefined : providerErrorDetail(text);
-    throw new ProviderHttpError(res.status, detail);
-  }
+  return parseProviderJson(res.status, text);
+}
+
+/** Parse a provider's JSON reply, however it was read, with the errors `postJson` gives. */
+export function parseProviderJson(status: number, text: string): unknown {
+  if (status < 200 || status > 299) throw new ProviderHttpError(status, providerErrorDetail(text));
   try {
     return JSON.parse(text);
   } catch {
