@@ -105,7 +105,7 @@ Am besten funktioniert das bei Erklärvideos mit Motion Graphics, SaaS- und App-
 
 ## Installation
 
-**Voraussetzungen:** Node ≥ 22, `pnpm` sowie `ffmpeg` + `ffprobe` in Ihrem `PATH`. Das fest versionierte Paket [HyperFrames](https://github.com/heygen-com/hyperframes) `0.7.60` wird als Abhängigkeit installiert und rendert Seiten in Headless Chrome, sowohl für Prüfungen als auch für das Rendern; `npx` ist nur ein Kompatibilitäts-Fallback. Generierung ist optional und erfordert Ihre eigenen Schlüssel.
+**Voraussetzungen:** Node ≥ 22 sowie `ffmpeg` + `ffprobe` in Ihrem `PATH`. Das fest versionierte Paket [HyperFrames](https://github.com/heygen-com/hyperframes) `0.7.60` wird als Abhängigkeit installiert und rendert Seiten in Headless Chrome, sowohl für Prüfungen als auch für das Rendern; `npx` ist nur ein Kompatibilitäts-Fallback. Generierung ist optional und erfordert Ihre eigenen Schlüssel.
 
 ### Aus dem Quellcode
 
@@ -117,7 +117,18 @@ alias ovs="node $PWD/packages/cli/dist/index.js"
 ovs doctor          # checks Node, ffmpeg and ffprobe and explains how to install anything missing
 ```
 
-Die npm-Pakete sind noch nicht veröffentlicht; installieren Sie daher vorerst aus dem Quellcode.
+### npm
+
+```bash
+npm install -g @orkas-ai/video-studio
+ovs doctor
+```
+
+Um den MCP-Server über npm zu starten, richten Sie Ihren MCP-Client mit diesem Befehl ein
+
+```bash
+npx --yes @orkas-ai/video-studio-mcp
+```
 
 ---
 
@@ -357,7 +368,7 @@ Für Video: Seedance, Kling, Veo (über Google oder Google Cloud), Runway, Wan, 
 
 ### Wie installiere ich OrkasVideoStudio?
 
-Installieren Sie es aus dem Quellcode: Klonen Sie das Repository, führen Sie `pnpm install && pnpm build` aus und prüfen Sie dann Ihre Einrichtung mit `ovs doctor`. Sie brauchen Node 22 oder neuer, pnpm sowie ffmpeg und ffprobe. Die npm-Pakete sind noch nicht veröffentlicht. Siehe [Installation](#installation).
+Installieren Sie es aus dem Quellcode: Klonen Sie das Repository, führen Sie `pnpm install && pnpm build` aus und prüfen Sie dann Ihre Einrichtung mit `ovs doctor`. Sie brauchen Node 22 oder neuer, pnpm sowie ffmpeg und ffprobe. Siehe [Installation](#installation).
 
 ---
 
@@ -376,11 +387,11 @@ Links: **[orkas.ai](https://orkas.ai?source=gh-orkas-vs)** · **[github.com/Orka
 
 | Paket | Inhalt |
 |---|---|
-| `@orkas/video-studio-core` | Schemas für Szenen-Timeline und ältere EDL, Auslieferungsprüfungen, Entscheidungshilfen, Timing der Sprecherstimme, Laufzeit und Konfiguration |
-| `@orkas/video-studio-tools` | Backends für Timeline, Rendern, Schnitt, Analyse, Sprachausgabe, Bild und Video, dazu die Arbeitsfläche im Browser |
-| `@orkas/video-studio` | die `ovs`-CLI |
-| `@orkas/video-studio-mcp` | der MCP-Server (`ovs-mcp`), der die CLI spiegelt |
-| `@orkas/video-studio-skills` | das hostunabhängige `SKILL.md`-Wissenspaket |
+| `@orkas-ai/video-studio-core` | Schemas für Szenen-Timeline und ältere EDL, Auslieferungsprüfungen, Entscheidungshilfen, Timing der Sprecherstimme, Laufzeit und Konfiguration |
+| `@orkas-ai/video-studio-tools` | Backends für Timeline, Rendern, Schnitt, Analyse, Sprachausgabe, Bild und Video, dazu die Arbeitsfläche im Browser |
+| `@orkas-ai/video-studio` | die `ovs`-CLI |
+| `@orkas-ai/video-studio-mcp` | der MCP-Server (`ovs-mcp`), der die CLI spiegelt |
+| `@orkas-ai/video-studio-skills` | das hostunabhängige `SKILL.md`-Wissenspaket |
 
 Der technische Plan und seine Historie stehen in [`PLAN.md`](./PLAN.md). Hinweise für Coding-Agenten, die an diesem Repository arbeiten, finden Sie in [`AGENTS.md`](./AGENTS.md).
 

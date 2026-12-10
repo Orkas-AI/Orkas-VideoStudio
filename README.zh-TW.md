@@ -105,7 +105,7 @@ Claude Motion 是 Anthropic 的動畫功能，目前僅在 Claude Team 與 Enter
 
 ## 安裝
 
-**前置需求**：Node ≥ 22、`pnpm`，以及 `PATH` 中可用的 `ffmpeg` + `ffprobe`。固定版本的 [HyperFrames](https://github.com/heygen-com/hyperframes) `0.7.60` 套件會作為相依套件安裝，並在無頭 Chrome 中渲染頁面，供檢查與渲染使用；`npx` 只是相容性備援。生成功能為選用，需要你自己的 Key。
+**前置需求**：Node ≥ 22，以及 `PATH` 中可用的 `ffmpeg` + `ffprobe`。固定版本的 [HyperFrames](https://github.com/heygen-com/hyperframes) `0.7.60` 套件會作為相依套件安裝，並在無頭 Chrome 中渲染頁面，供檢查與渲染使用；`npx` 只是相容性備援。生成功能為選用，需要你自己的 Key。
 
 ### 從原始碼安裝
 
@@ -117,7 +117,18 @@ alias ovs="node $PWD/packages/cli/dist/index.js"
 ovs doctor          # checks Node, ffmpeg and ffprobe and explains how to install anything missing
 ```
 
-npm 套件尚未發布，因此目前請先從原始碼安裝。
+### npm
+
+```bash
+npm install -g @orkas-ai/video-studio
+ovs doctor
+```
+
+若要透過 npm 啟動 MCP 伺服器，請在 MCP 用戶端中設定以下指令。
+
+```bash
+npx --yes @orkas-ai/video-studio-mcp
+```
 
 ---
 
@@ -357,7 +368,7 @@ OrkasVideoStudio 免費，並採用 MIT 授權。剪輯、設計動態圖形、�
 
 ### 要怎麼安裝？
 
-從原始碼安裝：複製儲存庫，執行 `pnpm install && pnpm build`，再用 `ovs doctor` 檢查你的環境。你需要 Node 22 或更新版本、pnpm，以及 ffmpeg 與 ffprobe。npm 套件尚未發布。請參閱[安裝](#安裝)。
+從原始碼安裝：複製儲存庫，執行 `pnpm install && pnpm build`，再用 `ovs doctor` 檢查你的環境。你需要 Node 22 或更新版本、pnpm，以及 ffmpeg 與 ffprobe。請參閱[安裝](#安裝)。
 
 ---
 
@@ -376,11 +387,11 @@ OrkasVideoStudio 最初是內建於 **[Orkas](https://orkas.ai?source=gh-orkas-v
 
 | 套件 | 內容 |
 |---|---|
-| `@orkas/video-studio-core` | 場景時間軸與舊版 EDL schema、交付檢查、決策輔助函式、旁白時間計算、執行環境與設定 |
-| `@orkas/video-studio-tools` | 時間軸、渲染、剪輯、分析、語音、圖片與影片的後端，以及瀏覽器畫布 |
-| `@orkas/video-studio` | `ovs` CLI |
-| `@orkas/video-studio-mcp` | MCP 伺服器（`ovs-mcp`），與 CLI 一一對應 |
-| `@orkas/video-studio-skills` | 不綁定特定宿主的 `SKILL.md` 知識包 |
+| `@orkas-ai/video-studio-core` | 場景時間軸與舊版 EDL schema、交付檢查、決策輔助函式、旁白時間計算、執行環境與設定 |
+| `@orkas-ai/video-studio-tools` | 時間軸、渲染、剪輯、分析、語音、圖片與影片的後端，以及瀏覽器畫布 |
+| `@orkas-ai/video-studio` | `ovs` CLI |
+| `@orkas-ai/video-studio-mcp` | MCP 伺服器（`ovs-mcp`），與 CLI 一一對應 |
+| `@orkas-ai/video-studio-skills` | 不綁定特定宿主的 `SKILL.md` 知識包 |
 
 技術計畫及其歷史記錄在 [`PLAN.md`](./PLAN.md)。給在此儲存庫上工作的程式設計智能體的說明，請見 [`AGENTS.md`](./AGENTS.md)。
 

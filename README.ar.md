@@ -105,7 +105,7 @@ https://github.com/user-attachments/assets/3d60ad25-7f4d-4599-b842-e6e45cce9fdf
 
 ## التثبيت
 
-**المتطلبات المسبقة:** Node ≥ 22، و`pnpm`، و`ffmpeg` + `ffprobe` ضمن `PATH` لديك. تُثبَّت حزمة [HyperFrames](https://github.com/heygen-com/hyperframes) بإصدارها المحدد `0.7.60` كتبعية، وهي تصيّر الصفحات في Chrome بلا واجهة (headless) لأغراض الفحص والتصيير؛ أما `npx` فليس إلا حلًا احتياطيًا للتوافق. والتوليد اختياري ويتطلب مفاتيحك الخاصة.
+**المتطلبات المسبقة:** Node ≥ 22، و`ffmpeg` + `ffprobe` ضمن `PATH` لديك. تُثبَّت حزمة [HyperFrames](https://github.com/heygen-com/hyperframes) بإصدارها المحدد `0.7.60` كتبعية، وهي تصيّر الصفحات في Chrome بلا واجهة (headless) لأغراض الفحص والتصيير؛ أما `npx` فليس إلا حلًا احتياطيًا للتوافق. والتوليد اختياري ويتطلب مفاتيحك الخاصة.
 
 ### من المصدر
 
@@ -117,7 +117,18 @@ alias ovs="node $PWD/packages/cli/dist/index.js"
 ovs doctor          # checks Node, ffmpeg and ffprobe and explains how to install anything missing
 ```
 
-لم تُنشر حزم npm بعد، لذا ثبّته من المصدر في الوقت الحالي.
+### npm
+
+```bash
+npm install -g @orkas-ai/video-studio
+ovs doctor
+```
+
+لتشغيل خادم MCP عبر npm، اضبط عميل MCP لتشغيل
+
+```bash
+npx --yes @orkas-ai/video-studio-mcp
+```
 
 ---
 
@@ -357,7 +368,7 @@ ovs plan promise-check project/plan.json --probe-produced --video project/render
 
 ### كيف أثبّته؟
 
-ثبّته من المصدر: انسخ المستودع (clone)، وشغّل `pnpm install && pnpm build`، ثم افحص إعدادك باستخدام `ovs doctor`. وتحتاج إلى Node 22 أو أحدث، وpnpm، وffmpeg وffprobe. ولم تُنشر حزم npm بعد. راجع [التثبيت](#التثبيت).
+ثبّته من المصدر: انسخ المستودع (clone)، وشغّل `pnpm install && pnpm build`، ثم افحص إعدادك باستخدام `ovs doctor`. وتحتاج إلى Node 22 أو أحدث، وpnpm، وffmpeg وffprobe. راجع [التثبيت](#التثبيت).
 
 ---
 
@@ -376,11 +387,11 @@ ovs plan promise-check project/plan.json --probe-produced --video project/render
 
 | الحزمة | الوصف |
 |---|---|
-| `@orkas/video-studio-core` | مخططات الخط الزمني للمشاهد ومخططات EDL القديمة، وفحوص التسليم، وأدوات مساعدة لاتخاذ القرار، وتوقيت التعليق الصوتي، وبيئة التشغيل والإعدادات |
-| `@orkas/video-studio-tools` | واجهات خلفية للخط الزمني والتصيير والمونتاج والتحليل والكلام والصور والفيديو، إضافة إلى لوحة المتصفح |
-| `@orkas/video-studio` | واجهة سطر الأوامر `ovs` |
-| `@orkas/video-studio-mcp` | خادم MCP (`ovs-mcp`)، المطابق لواجهة سطر الأوامر |
-| `@orkas/video-studio-skills` | حزمة المعرفة `SKILL.md` التي لا ترتبط ببيئة مضيفة معيّنة |
+| `@orkas-ai/video-studio-core` | مخططات الخط الزمني للمشاهد ومخططات EDL القديمة، وفحوص التسليم، وأدوات مساعدة لاتخاذ القرار، وتوقيت التعليق الصوتي، وبيئة التشغيل والإعدادات |
+| `@orkas-ai/video-studio-tools` | واجهات خلفية للخط الزمني والتصيير والمونتاج والتحليل والكلام والصور والفيديو، إضافة إلى لوحة المتصفح |
+| `@orkas-ai/video-studio` | واجهة سطر الأوامر `ovs` |
+| `@orkas-ai/video-studio-mcp` | خادم MCP (`ovs-mcp`)، المطابق لواجهة سطر الأوامر |
+| `@orkas-ai/video-studio-skills` | حزمة المعرفة `SKILL.md` التي لا ترتبط ببيئة مضيفة معيّنة |
 
 توجد الخطة التقنية وتاريخها في [`PLAN.md`](./PLAN.md). وتوجد ملاحظات لوكلاء البرمجة الذين يعملون على هذا المستودع في [`AGENTS.md`](./AGENTS.md).
 

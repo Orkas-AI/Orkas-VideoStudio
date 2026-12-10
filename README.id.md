@@ -105,7 +105,7 @@ Cara ini paling cocok untuk video penjelasan motion graphic, demo SaaS dan aplik
 
 ## Instalasi
 
-**Prasyarat:** Node ≥ 22, `pnpm`, serta `ffmpeg` + `ffprobe` di `PATH` Anda. Paket [HyperFrames](https://github.com/heygen-com/hyperframes) `0.7.60` dengan versi yang dipatok diinstal sebagai dependensi dan merender halaman di Chrome headless untuk pemeriksaan dan perenderan; `npx` hanya merupakan fallback kompatibilitas. Pembuatan konten bersifat opsional dan memerlukan kunci Anda sendiri.
+**Prasyarat:** Node ≥ 22 serta `ffmpeg` + `ffprobe` di `PATH` Anda. Paket [HyperFrames](https://github.com/heygen-com/hyperframes) `0.7.60` dengan versi yang dipatok diinstal sebagai dependensi dan merender halaman di Chrome headless untuk pemeriksaan dan perenderan; `npx` hanya merupakan fallback kompatibilitas. Pembuatan konten bersifat opsional dan memerlukan kunci Anda sendiri.
 
 ### Dari kode sumber
 
@@ -117,7 +117,18 @@ alias ovs="node $PWD/packages/cli/dist/index.js"
 ovs doctor          # checks Node, ffmpeg and ffprobe and explains how to install anything missing
 ```
 
-Paket npm belum dipublikasikan, jadi untuk saat ini instal dari kode sumber.
+### npm
+
+```bash
+npm install -g @orkas-ai/video-studio
+ovs doctor
+```
+
+Untuk menjalankan server MCP melalui npm, atur klien MCP agar menjalankan
+
+```bash
+npx --yes @orkas-ai/video-studio-mcp
+```
 
 ---
 
@@ -357,7 +368,7 @@ Untuk video: Seedance, Kling, Veo (melalui Google atau Google Cloud), Runway, Wa
 
 ### Bagaimana cara menginstalnya?
 
-Instal dari kode sumber: kloning repositorinya, jalankan `pnpm install && pnpm build`, lalu periksa penyiapan Anda dengan `ovs doctor`. Anda memerlukan Node 22 atau yang lebih baru, pnpm, serta ffmpeg dan ffprobe. Paket npm belum dipublikasikan. Lihat [Instalasi](#instalasi).
+Instal dari kode sumber: kloning repositorinya, jalankan `pnpm install && pnpm build`, lalu periksa penyiapan Anda dengan `ovs doctor`. Anda memerlukan Node 22 atau yang lebih baru, pnpm, serta ffmpeg dan ffprobe. Lihat [Instalasi](#instalasi).
 
 ---
 
@@ -376,11 +387,11 @@ Tautan: **[orkas.ai](https://orkas.ai?source=gh-orkas-vs)** · **[github.com/Ork
 
 | Paket | Isi |
 |---|---|
-| `@orkas/video-studio-core` | skema timeline adegan dan EDL lama, pemeriksaan penyerahan, helper keputusan, pengaturan waktu narasi, runtime, dan konfigurasi |
-| `@orkas/video-studio-tools` | backend untuk timeline, render, edit, analisis, suara ucapan, gambar, dan video, ditambah kanvas browser |
-| `@orkas/video-studio` | CLI `ovs` |
-| `@orkas/video-studio-mcp` | server MCP (`ovs-mcp`), yang mencerminkan CLI |
-| `@orkas/video-studio-skills` | paket pengetahuan `SKILL.md` yang netral terhadap host |
+| `@orkas-ai/video-studio-core` | skema timeline adegan dan EDL lama, pemeriksaan penyerahan, helper keputusan, pengaturan waktu narasi, runtime, dan konfigurasi |
+| `@orkas-ai/video-studio-tools` | backend untuk timeline, render, edit, analisis, suara ucapan, gambar, dan video, ditambah kanvas browser |
+| `@orkas-ai/video-studio` | CLI `ovs` |
+| `@orkas-ai/video-studio-mcp` | server MCP (`ovs-mcp`), yang mencerminkan CLI |
+| `@orkas-ai/video-studio-skills` | paket pengetahuan `SKILL.md` yang netral terhadap host |
 
 Rencana teknis dan riwayatnya ada di [`PLAN.md`](./PLAN.md). Catatan untuk agen pemrograman yang mengerjakan repositori ini ada di [`AGENTS.md`](./AGENTS.md).
 
