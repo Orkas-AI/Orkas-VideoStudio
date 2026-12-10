@@ -1,3 +1,4 @@
+import { getGlobalDispatcher, setGlobalDispatcher, MockAgent } from 'undici';
 import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
 import { createServer, type Server, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -209,6 +210,49 @@ describe('request builders', () => {
     const unconfigured = speechCapabilities({}, { language: 'en-US' });
     expect(unconfigured).toMatchObject({ configured: false, requested_language: 'en-US' });
     expect(unconfigured).not.toHaveProperty('pace');
+  });
+});
+
+describe('MiniMax H3 image generation', () => {
+  const originalDispatcher = getGlobalDispatcher();
+  let agent: MockAgent;
+
+  afterEach(async () => {
+    setGlobalDispatcher(originalDispatcher);
+    await agent.close();
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    { model: undefined, base_url: undefined, origin: 'https://api.minimax.io' },
+    { model: 'MiniMax-H3-Image-Highspeed', base_url: 'https://api.minimax.cn/v1', origin: 'https://api.minimax.cn' },
+  ])('sends one generation request with the selected region and model', async ({ model, base_url, origin }) => {
+    agent = new MockAgent();
+    agent.disableNetConnect();
+    setGlobalDispatcher(agent);
+    const selected = model ?? 'MiniMax-H3-Image';
+    agent.get(origin).intercept({
+      method: 'POST', path: '/v1/images/generations', headers: { authorization: 'Bearer test' },
+      body: JSON.stringify({ model: selected, prompt: 'A red bridge', size: '1024x1024', n: 1, response_format: 'b64_json' }),
+    }).reply(200, { data: [{ b64_json: VALID_PNG.toString('base64') }] });
+    const timeout = vi.spyOn(AbortSignal, 'timeout');
+    const output = join(dir, 'h3.png');
+    await generateImage({ prompt: 'A red bridge', output }, { image: { provider: 'minimax', api_key: 'test', base_url, model } });
+    expect(timeout).toHaveBeenCalledWith(600_000);
+    agent.assertNoPendingInterceptors();
+    expect(readFileSync(output)).toEqual(VALID_PNG);
+    expect(JSON.parse(readFileSync(`${output}.ovs-generation.json`, 'utf8')).model).toBe(`minimax/${selected}`);
+  });
+
+  it('does not follow a redirect or resubmit a custom H3 generation', async () => {
+    agent = new MockAgent();
+    agent.disableNetConnect();
+    setGlobalDispatcher(agent);
+    agent.get('https://example.test').intercept({ method: 'POST', path: '/v1/images/generations' })
+      .reply(307, '', { headers: { location: '/second-generation' } });
+    await expect(generateImage({ prompt: 'A red bridge', output: join(dir, 'failed-h3.png'), model: 'MiniMax-H3-Image' },
+      { image: { api_key: 'test', base_url: 'https://example.test/v1' } })).rejects.toThrow(/307/);
+    agent.assertNoPendingInterceptors();
   });
 });
 

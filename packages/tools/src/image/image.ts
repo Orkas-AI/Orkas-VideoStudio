@@ -1,3 +1,4 @@
+import { request } from 'undici';
 import { writeGenerationRecord } from '../generation-record.js';
 import { closeSync, lstatSync, openSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -5,6 +6,9 @@ import { loadConfig, ensureParentDir, fetchWithTimeout, postJson } from '@orkas/
 import type { OvsConfig, ImageProviderConfig } from '@orkas/video-studio-core';
 
 const IMAGE_TIMEOUT_MS = 120_000;
+const H3_TIMEOUT_MS = 600_000;
+const H3_DEFAULT_MODEL = 'MiniMax-H3-Image';
+const H3_MODELS = new Set([H3_DEFAULT_MODEL, 'MiniMax-H3-Image-Highspeed']);
 
 export interface ImageParams {
   prompt: string;
@@ -182,6 +186,23 @@ export function buildGeminiImageRequest(cfg: ImageProviderConfig, p: ImageParams
   };
 }
 
+async function postH3Generation(req: ProviderRequest): Promise<unknown> {
+  const { statusCode, body } = await request(req.url, {
+    method: 'POST',
+    headers: req.headers,
+    body: JSON.stringify(req.body),
+    idempotent: false,
+    headersTimeout: H3_TIMEOUT_MS,
+    bodyTimeout: H3_TIMEOUT_MS,
+    signal: AbortSignal.timeout(H3_TIMEOUT_MS),
+  });
+  if (statusCode < 200 || statusCode >= 300) {
+    await body.dump();
+    throw new Error(`image generation failed with HTTP ${statusCode}`);
+  }
+  return body.json();
+}
+
 async function fetchBytes(url: string): Promise<Buffer> {
   const res = await fetchWithTimeout(url, { method: 'GET', timeoutMs: IMAGE_TIMEOUT_MS });
   if (!res.ok) throw new Error(`image download failed with HTTP ${res.status}`);
@@ -285,6 +306,9 @@ export async function generateImage(params: ImageParams, config: OvsConfig = loa
     throw new Error('No image provider configured. Set image.provider/base_url/api_key in config, or OVS_IMAGE_* env vars.');
   }
   const provider = cfg.provider ?? 'openai';
+  const settings = provider === 'minimax'
+    ? { ...cfg, base_url: cfg.base_url ?? 'https://api.minimax.io/v1', model: cfg.model ?? H3_DEFAULT_MODEL }
+    : cfg;
   // Claim the output before dispatch so two calls cannot pay for the same file. A file already
   // at the output is replaced as before; one that appears while generating is never overwritten.
   try { ensureParentDir(params.output); }
@@ -298,7 +322,7 @@ export async function generateImage(params: ImageParams, config: OvsConfig = loa
     throw new Error('The image output could not be claimed; fix --out before generating. No image request was sent.', { cause: error });
   }
   try {
-    return await generateClaimedImage(params, cfg, provider, outputExists(params.output));
+    return await generateClaimedImage(params, settings, provider, outputExists(params.output));
   } finally { closeSync(lock); unlinkSync(lockPath); }
 }
 
@@ -331,7 +355,8 @@ async function generateClaimedImage(params: ImageParams, cfg: ImageProviderConfi
       throw new Error('image: this OpenAI-compatible generation route does not support reference images; use Gemini or omit references');
     }
     const req = buildOpenAIImageRequest(cfg, params);
-    const resp = await postJson(req.url, req.body, req.headers, IMAGE_TIMEOUT_MS);
+    const usesH3 = provider === 'minimax' || H3_MODELS.has(String(req.body.model));
+    const resp = usesH3 ? await postH3Generation(req) : await postJson(req.url, req.body, req.headers, IMAGE_TIMEOUT_MS);
     buf = await decodeOpenAI(resp);
   }
   const metadata = validateGeneratedImage(buf);
