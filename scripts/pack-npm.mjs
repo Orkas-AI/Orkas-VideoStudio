@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { cpSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -37,16 +38,19 @@ function includePatchedHyperFrames(packageDir, manifest) {
   const runtime = readJson(dependencyRoot);
   if (runtime.version !== manifest.dependencies.hyperframes) throw new Error('Installed HyperFrames version differs from the pinned version');
   const patched = join(packageDir, 'node_modules/hyperframes');
-  const patch = join(root, 'patches', `hyperframes@${runtime.version}.patch`);
+  const patch = readFileSync(join(root, 'patches', `hyperframes@${runtime.version}.patch`), 'utf8').replace(/\r\n/g, '\n');
+  const bin = join(patched, runtime.bin.hyperframes);
+  const cli = readFileSync(join(dirname(dependencyRoot), runtime.bin.hyperframes), 'utf8').replace(/\r\n/g, '\n');
+  // Verify the patched Git blob independently of the checkout's line endings and file mode.
+  const expected = /^index [a-f0-9]{40}\.\.([a-f0-9]{40}) 100755$/m.exec(patch)?.[1];
+  const actual = createHash('sha1').update(`blob ${Buffer.byteLength(cli)}\0`).update(cli).digest('hex');
+  if (actual !== expected) throw new Error(`HyperFrames CLI does not match the patched blob (expected ${expected}, got ${actual})`);
   mkdirSync(dirname(patched), { recursive: true });
   cpSync(dirname(dependencyRoot), patched, { recursive: true });
-  execFileSync('git', ['apply', '--no-index', '--reverse', '--check', patch], { cwd: patched, timeout: 30_000 });
   copyFileSync(join(root, 'packages/core/LICENSE-hyperframes.txt'), join(patched, 'LICENSE'));
-  copyFileSync(patch, join(patched, 'ORKAS-PATCH.patch'));
+  writeFileSync(join(patched, 'ORKAS-PATCH.patch'), patch);
   runtime.files.push('ORKAS-PATCH.patch');
   writeFileSync(join(patched, 'package.json'), `${JSON.stringify(runtime, null, 2)}\n`);
-  const bin = join(patched, runtime.bin.hyperframes);
-  const cli = readFileSync(bin, 'utf8');
   const shebangEnd = cli.indexOf('\n');
   if (!cli.startsWith('#!') || shebangEnd < 0) throw new Error('Missing HyperFrames CLI shebang');
   writeFileSync(bin, `${cli.slice(0, shebangEnd + 1)}// Modified by Orkas. See ORKAS-PATCH.patch and LICENSE.\n${cli.slice(shebangEnd + 1)}`);
