@@ -262,8 +262,10 @@ Cấu hình nhà cung cấp trong `~/.config/orkas-video-studio/config.json` (ho
 | Khả năng | Giá trị `provider` | Biến môi trường |
 |---|---|---|
 | Giọng nói (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| Hình ảnh (`ovs image`) | `openai` (mọi endpoint tương thích OpenAI, bao gồm Seedream), `gemini`, `minimax` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Hình ảnh (`ovs image`) | `openai` (mọi endpoint tương thích OpenAI, bao gồm Seedream), `gemini`, `minimax`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+
+Để dùng API công khai của Orkas, chọn `orkas` trong `image.provider` hoặc `video.provider` và đặt `ORKAS_API_KEY`. Với video, lấy báo giá bằng `ovs video --quote`. Sau khi chi phí được duyệt, tạo video với cùng mô hình, cùng thiết lập và `--quote-id`.
 
 Bạn có thể kiểm tra cấu hình mà không thực hiện bất kỳ lệnh gọi trả phí nào:
 

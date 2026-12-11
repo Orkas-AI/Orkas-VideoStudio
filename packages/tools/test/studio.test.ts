@@ -577,3 +577,62 @@ it('allows one stale-lock recovery and never steals a live owner during concurre
   await expect(acquireLease(file, true)).rejects.toThrow('busy');
   for (const attempt of attempts) if (attempt.status === 'fulfilled') await attempt.value.release();
 });
+
+describe('Orkas canvas video quotes', () => {
+  afterEach(() => { resetFixture(); vi.unstubAllGlobals(); });
+
+  it('uses the approved quote for an edited shot and recovers a lost submission after reopening', async () => {
+    const model = 'minimax-h3-lite';
+    useVideoService('orkas', model);
+    await addTake('orkas-take');
+    const estimates: Array<Record<string, unknown>> = [];
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
+      if (url.endsWith('/videos/models')) return Response.json({
+        models: [{
+          model_id: model, display_name_en: 'MiniMax H3 Lite', availability: 'available',
+          operations: ['generate'], defaults: { resolution: '480p', duration: 5 },
+          parameters_schema: { properties: {
+            duration: { enum: [4, 5] }, ratio: { enum: ['16:9'] }, resolution: { enum: ['480p'] },
+          } },
+        }],
+      });
+      if (url.endsWith('/videos/estimate')) {
+        estimates.push(JSON.parse(String(init.body)));
+        return Response.json({ quote_id: 'approved-quote', usage: { credits_milli: 80_000 } });
+      }
+      return new Response(null, { status: 404 });
+    }));
+    const generated: Record<string, unknown>[] = [];
+    fixture.take = async (params) => {
+      generated.push(params);
+      await fs.writeFile(`${params.output}.video-task.json`, JSON.stringify({ provider: 'orkas', phase: 'dispatch_started' }));
+      throw new Error('Fixture interrupts the submission response');
+    };
+    const events: CanvasJob[] = [];
+    const jobs = new CanvasJobs(root, () => {}, event => events.push(event));
+    const reopened = new CanvasJobs(root, () => {}, event => events.push(event));
+    try {
+      const input = { asset: 'orkas-take', prompt: 'An edited shot', settings: { resolution: '720p' } };
+      const options = await jobs.options(input, false);
+      expect(options.choices).toMatchObject([{ id: model, durations: [4, 5], params: { resolution: '480p' } }]);
+      expect(await jobs.generate(input, false)).toMatchObject({ ok: false, code: 'quote_failed' });
+      expect(estimates).toHaveLength(0);
+      const quote = await jobs.quote(input, false);
+      expect(quote).toMatchObject({ ok: true, model, quote_id: 'approved-quote', credits_milli: 80_000 });
+      expect(estimates).toMatchObject([{ model, prompt: 'An edited shot', resolution: '480p' }]);
+      expect(await jobs.generate({ ...input, quote_id: 'approved-quote', quote_model: model }, false)).toMatchObject({ ok: true });
+      await until(() => events.at(-1)?.status === 'failed');
+      expect(generated[0]).toMatchObject({ model, prompt: 'An edited shot', resolution: '480p', quote_id: 'approved-quote' });
+      await jobs.close();
+      const retryInput = { ...input, prompt: 'A different prompt' };
+      expect(await reopened.quote(retryInput, false)).toMatchObject({ ok: true, resume: true });
+      expect(await reopened.generate(retryInput, false)).toMatchObject({ ok: true });
+      await until(() => generated.length === 2);
+      expect(generated[1]).toEqual(generated[0]);
+      expect(estimates).toHaveLength(1);
+    } finally {
+      await jobs.close();
+      await reopened.close();
+    }
+  });
+});

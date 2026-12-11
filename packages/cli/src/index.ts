@@ -756,8 +756,8 @@ const imageCmd = defineCommand({
     out: { type: 'string', required: true },
     model: { type: 'string' },
     size: { type: 'string' },
-    'reference-images': { type: 'string', description: 'comma-separated local reference image paths (Gemini; max 4 across paths and URLs combined)' },
-    'reference-image-urls': { type: 'string', description: 'comma-separated public reference image URLs (Gemini; max 4 across paths and URLs combined)' },
+    'reference-images': { type: 'string', description: 'comma-separated local reference image paths (Gemini or Orkas; max 4 across paths and URLs combined)' },
+    'reference-image-urls': { type: 'string', description: 'comma-separated public reference image URLs (Gemini or Orkas; max 4 across paths and URLs combined)' },
     'reference-bindings': { type: 'string', description: 'JSON array of reference role/preservation bindings; zero-based index, local paths before URLs' },
     negative: { type: 'string', description: 'comma-separated concepts or artifacts to avoid' },
   },
@@ -791,7 +791,10 @@ const videoCmd = defineCommand({
   meta: { name: 'video', description: 'Generate a video clip via your configured video provider (BYO key).' },
   args: {
     prompt: { type: 'string', required: true },
-    out: { type: 'string', required: true },
+    out: { type: 'string', description: 'Output path for generation or recovery.' },
+    quote: { type: 'boolean', description: 'Get an Orkas video quote without generating.' },
+    'quote-id': { type: 'string', description: 'Approved quote ID for an Orkas video request.' },
+    'resume-task-id': { type: 'string', description: 'Collect a previously accepted native video task for this output.' },
     model: { type: 'string' },
     'first-frame-url': { type: 'string' },
     'last-frame-url': { type: 'string' },
@@ -813,9 +816,8 @@ const videoCmd = defineCommand({
     const referenceVideoUrls = args['video-urls']
       ? String(args['video-urls']).split(',').map((value) => value.trim()).filter(Boolean)
       : undefined;
-    printJson(await video.generateVideo({
+    const request: Omit<video.VideoParams, 'output'> = {
       prompt: String(args.prompt),
-      output: String(args.out),
       model: args.model ? String(args.model) : undefined,
       image_url: args['image-url'] ? String(args['image-url']) : undefined,
       first_frame_url: args['first-frame-url'] ? String(args['first-frame-url']) : undefined,
@@ -829,7 +831,15 @@ const videoCmd = defineCommand({
       duration: num(args.duration, 'duration'),
       resolution: args.resolution ? String(args.resolution) as '480p' | '720p' | '1080p' : undefined,
       generate_audio: args['generate-audio'] === undefined ? undefined : args['generate-audio'] !== false,
-    }));
+    };
+    if (args.quote) {
+      printJson(await video.estimateVideo(request));
+      return;
+    }
+    if (!args.out) throw new Error('Pass --out to generate or recover a video.');
+    printJson(await video.generateVideo({
+      ...request, output: String(args.out), quote_id: args['quote-id'] ? String(args['quote-id']) : undefined,
+    }, undefined, { resumeTaskId: args['resume-task-id'] ? String(args['resume-task-id']) : undefined }));
   },
 });
 
@@ -888,7 +898,7 @@ const main = defineCommand({
         if (!result.ok) process.exitCode = 1;
       },
     }),
-    'video-models': defineCommand({ meta: { name: 'video-models', description: 'List the configured native video model capabilities without a service call.' }, run() { printJson(video.models()); } }),
+    'video-models': defineCommand({ meta: { name: 'video-models', description: 'List configured video capabilities. Orkas uses its live catalog without generating.' }, async run() { printJson(await video.models()); } }),
     'video-params': defineCommand({ meta: { name: 'video-params', description: 'Compare wanted and representable native video settings without generating.' }, args: { request: { type: 'string', required: true, description: 'JSON VideoParameterInput' } }, run({ args }) { printJson(video.parameters(JSON.parse(String(args.request)))); } }),
     video: videoCmd,
   },

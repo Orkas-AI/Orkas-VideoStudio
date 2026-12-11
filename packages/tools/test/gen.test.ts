@@ -1290,3 +1290,109 @@ describe('config env overlay', () => {
     }
   });
 });
+
+describe('Orkas image generation', () => {
+  it('sends the public image contract with a local reference and saves the result of the accepted task', async () => {
+    const reference = join(dir, 'orkas-reference.png');
+    const output = join(dir, 'orkas-output.png');
+    writeFileSync(reference, VALID_PNG);
+    const requests: Array<{ path: string; body: string; authorization: string | null }> = [];
+    const fetchProvider = vi.fn(async (url: string, init: RequestInit) => {
+      const path = new URL(url).pathname;
+      requests.push({ path, body: String(init.body ?? ''), authorization: new Headers(init.headers).get('authorization') });
+      if (path === '/v1/images/generations') return Response.json({ id: 'image-1', status: 'processing' }, { status: 202 });
+      if (path === '/v1/images/generations/image-1') {
+        return Response.json({ id: 'image-1', status: 'succeeded', data: [{ url: 'https://images.example.invalid/result.png' }] });
+      }
+      if (path === '/result.png') return new Response(new Uint8Array(VALID_PNG));
+      return new Response(null, { status: 404 });
+    });
+    vi.stubGlobal('fetch', fetchProvider);
+    try {
+      await generateImage({ prompt: 'Use the attached reference', output, reference_images: [reference] },
+        { image: { provider: 'orkas', api_key: 'fixture' } });
+      expect(requests.map(({ path, authorization }) => [path, authorization])).toEqual([
+        ['/v1/images/generations', 'Bearer fixture'], ['/v1/images/generations/image-1', 'Bearer fixture'], ['/result.png', null],
+      ]);
+      expect(JSON.parse(requests[0].body)).toEqual({
+        prompt: 'Use the attached reference', size: '1024x1024', response_format: 'url', async: true,
+        reference_images: [`data:image/png;base64,${VALID_PNG.toString('base64')}`],
+      });
+      expect(readFileSync(output)).toEqual(VALID_PNG);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('resumes an accepted image task on the same output after a lost query', async () => {
+    const output = join(dir, 'orkas-resumed.png');
+    const params = { prompt: 'A plain background', output };
+    const config = { image: { provider: 'orkas' as const, api_key: 'fixture' } };
+    let submits = 0;
+    let restored = false;
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init: RequestInit) => {
+      if (init.method === 'POST') {
+        submits++;
+        return Response.json({ id: 'image-2', status: 'processing' }, { status: 202 });
+      }
+      if (!restored) throw new Error('Connection lost');
+      return Response.json({ id: 'image-2', status: 'completed', data: [{ b64_json: VALID_PNG.toString('base64') }] });
+    }));
+    try {
+      await expect(generateImage(params, config)).rejects.toThrow();
+      restored = true;
+      await generateImage(params, config);
+      expect(submits).toBe(1);
+      expect(readFileSync(output)).toEqual(VALID_PNG);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('reuses the image idempotency key when the submission response is lost', async () => {
+    const output = join(dir, 'orkas-replayed.png');
+    const params = { prompt: 'A blue background', output };
+    const config = { image: { provider: 'orkas' as const, api_key: 'fixture' } };
+    const keys: Array<string | null> = [];
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init: RequestInit) => {
+      if (init.method === 'POST') {
+        keys.push(new Headers(init.headers).get('idempotency-key'));
+        if (keys.length === 1) throw new Error('Response interrupted after dispatch');
+        return Response.json({ id: 'image-3', status: 'processing' }, { status: 202 });
+      }
+      return Response.json({ id: 'image-3', status: 'succeeded', data: [{ b64_json: VALID_PNG.toString('base64') }] });
+    }));
+    try {
+      await expect(generateImage(params, config)).rejects.toThrow();
+      await expect(generateImage({ ...params, prompt: 'Changed' }, config)).rejects.toThrow('existing Orkas image task receipt');
+      await generateImage(params, config);
+      expect(keys).toHaveLength(2);
+      expect(keys[0]).toMatch(/^[a-z0-9-]{8,128}$/i);
+      expect(keys[1]).toBe(keys[0]);
+      expect(readFileSync(output)).toEqual(VALID_PNG);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
+it('only resolves ORKAS_API_KEY for explicitly selected Orkas routes', () => {
+  vi.stubEnv('OVS_CONFIG_DIR', join(dir, 'no-config'));
+  vi.stubEnv('ORKAS_API_KEY', 'fixture-shared');
+  vi.stubEnv('OVS_IMAGE_API_KEY', 'fixture-image');
+  vi.stubEnv('OVS_VIDEO_API_KEY', 'fixture-video');
+  vi.stubEnv('OVS_TTS_API_KEY', 'fixture-tts');
+  vi.stubEnv('OVS_IMAGE_PROVIDER', 'openai');
+  vi.stubEnv('OVS_VIDEO_PROVIDER', 'doubao');
+  vi.stubEnv('OVS_TTS_PROVIDER', 'openai-compatible');
+  vi.stubEnv('OVS_TTS_BASE_URL', 'https://tts.provider.invalid/v1');
+  try {
+    expect(loadConfig()).toMatchObject({ image: { api_key: 'fixture-image' }, video: { api_key: 'fixture-video' }, tts: { api_key: 'fixture-tts' } });
+    vi.stubEnv('OVS_IMAGE_PROVIDER', 'orkas');
+    vi.stubEnv('OVS_VIDEO_PROVIDER', 'orkas');
+    vi.stubEnv('OVS_TTS_BASE_URL', 'https://orkas.ai/v1');
+    expect(loadConfig()).toMatchObject({ image: { api_key: 'fixture-shared' }, video: { api_key: 'fixture-shared' }, tts: { api_key: 'fixture-shared' } });
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
