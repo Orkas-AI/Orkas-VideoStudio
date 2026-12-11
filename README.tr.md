@@ -262,8 +262,10 @@ Sağlayıcıları `~/.config/orkas-video-studio/config.json` (veya `$OVS_CONFIG_
 | Yetenek | `provider` değerleri | Ortam değişkenleri |
 |---|---|---|
 | Konuşma (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| Görsel (`ovs image`) | `openai` (Seedream dahil, OpenAI uyumlu herhangi bir uç nokta), `gemini`, `minimax`, `openrouter` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Görsel (`ovs image`) | `openai` (Seedream dahil, OpenAI uyumlu herhangi bir uç nokta), `gemini`, `minimax`, `openrouter`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+
+Orkas genel API’sini kullanmak için `image.provider` veya `video.provider` alanında `orkas` seçin ve `ORKAS_API_KEY` değişkenini ayarlayın. Video için önce `ovs video --quote` ile maliyeti öğrenin. Maliyet onaylandıktan sonra aynı model ve ayarları `--quote-id` ile kullanın.
 
 Hiçbir ücretli çağrı yapmadan bir yapılandırmayı inceleyebilirsiniz:
 

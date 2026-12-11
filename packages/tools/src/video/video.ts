@@ -1,3 +1,6 @@
+import { OPENROUTER_DURATION, openRouterVideoModels } from '../openrouter.js';
+export { buildOpenRouterCreateRequest } from '../openrouter.js';
+import { estimateOrkasVideo, orkasVideoModels } from './orkas.js';
 import { recordedReferences, writeGenerationRecord } from '../generation-record.js';
 import { generateNativeVideo } from './native.js';
 import { writeFileSync } from 'node:fs';
@@ -25,14 +28,6 @@ const MUAPI_MODEL_KINDS = {
 const MUAPI_SUPPORTED_MODELS = Object.keys(MUAPI_MODEL_KINDS).join(', ');
 const MUAPI_SUPPORTED_RATIOS = ['16:9', '9:16', '1:1'] as const;
 const MUAPI_SUPPORTED_DURATIONS = [5, 10] as const;
-const OPENROUTER_DEFAULT_BASE = 'https://openrouter.ai/api/v1';
-const OPENROUTER_DEFAULT_MODEL = 'x-ai/grok-imagine-video-1.5-lite';
-const OPENROUTER_DURATION = { min: 1, max: 15 } as const;
-/** Attribution so OpenRouter can report usage back to this project. */
-const OPENROUTER_HEADERS = {
-  'HTTP-Referer': 'https://github.com/Orkas-AI/Orkas-VideoStudio',
-  'X-Title': 'OrkasVideoStudio',
-} as const;
 // The provider-neutral plan contract enforced by `validateEdl`; every adapter
 // accepts a subset of it and declares that subset in `limits` so Gate C can
 // reject a plan the configured provider would refuse at generation time.
@@ -50,6 +45,7 @@ export interface VideoParams {
   prompt: string;
   output: string;
   model?: string;
+  quote_id?: string;
   /** Optional first-frame reference as a PUBLIC image URL (image-to-video). */
   image_url?: string;
   first_frame_url?: string;
@@ -208,40 +204,6 @@ export function buildSeedanceCreateRequest(cfg: VideoProviderConfig, p: VideoPar
   };
 }
 
-/** Build an OpenRouter async video task (`POST {base}/videos`). OpenRouter returns
- *  a regional `polling_url` plus signed `urls` / Bearer-auth `unsigned_urls`. */
-export function buildOpenRouterCreateRequest(cfg: VideoProviderConfig, p: VideoParams): ProviderRequest {
-  if (!cfg.api_key) throw new Error('video: no api_key configured');
-  if (p.operation !== undefined && p.operation !== 'generate') {
-    throw new Error('video: OpenRouter currently supports the generate operation');
-  }
-  if (p.reference_video_urls?.length) {
-    throw new Error('video: OpenRouter does not accept reference videos');
-  }
-  const duration = p.duration ?? 5;
-  if (!Number.isFinite(duration) || duration < OPENROUTER_DURATION.min || duration > OPENROUTER_DURATION.max) {
-    throw new Error(`video: duration must be between ${OPENROUTER_DURATION.min} and ${OPENROUTER_DURATION.max} seconds`);
-  }
-  // `image_url` is the first frame; any extra reference images ride along in
-  // `input_references`. Both are public URLs.
-  const inputReferences = [...new Set(p.reference_image_urls ?? [])];
-  return {
-    url: `${providerBase(cfg, OPENROUTER_DEFAULT_BASE)}/videos`,
-    headers: { authorization: `Bearer ${cfg.api_key}`, 'content-type': 'application/json', ...OPENROUTER_HEADERS },
-    body: {
-      model: p.model ?? cfg.model ?? OPENROUTER_DEFAULT_MODEL,
-      prompt: p.prompt,
-      duration,
-      resolution: p.resolution ?? '720p',
-      aspect_ratio: p.ratio ?? '16:9',
-      generate_audio: p.generate_audio !== false,
-      ...(p.seed !== undefined ? { seed: p.seed } : {}),
-      ...(p.image_url ? { frame_images: [p.image_url] } : {}),
-      ...(inputReferences.length ? { input_references: inputReferences } : {}),
-    },
-  };
-}
-
 interface CreateResp {
   id?: string;
 }
@@ -268,26 +230,13 @@ interface MuapiPollResp {
   outputs?: unknown;
   error?: unknown;
 }
-interface OpenRouterResp {
-  id?: string;
-  task_id?: string;
-  status?: string;
-  polling_url?: string;
-  urls?: unknown;
-  unsigned_urls?: unknown;
-  error?: unknown;
-}
-
 interface ProviderPollState {
   status?: string;
   outputUrl?: string;
-  /** OpenRouter hands out a signed URL needing no auth, or an unsigned one needing Bearer. */
-  outputNeedsAuth?: boolean;
-  /** Regional polling endpoint returned at create time; overrides the default pollUrl. */
-  pollUrl?: string;
+
 }
 
-export type VideoProvider = 'doubao' | 'atlas' | 'muapi' | 'openrouter';
+export type VideoProvider = 'doubao' | 'atlas' | 'muapi';
 
 /** What the adapter forwards to its provider; a subset of the plan contract. */
 export interface VideoProviderLimits {
@@ -364,38 +313,14 @@ const VIDEO_PROVIDER_ADAPTERS: Record<VideoProvider, VideoProviderAdapter> = {
     },
     limits: { provider: 'muapi', ratios: MUAPI_SUPPORTED_RATIOS, durations: { allowed: MUAPI_SUPPORTED_DURATIONS }, operations: ['generate'] },
   },
-  openrouter: {
-    buildRequest: buildOpenRouterCreateRequest,
-    taskId: (response) => {
-      const r = response as OpenRouterResp;
-      return r.id ?? r.task_id;
-    },
-    defaultBase: OPENROUTER_DEFAULT_BASE,
-    pollUrl: (base, id) => `${base}/videos/${id}`,
-    authHeaders: (cfg) => ({ ...bearerHeaders(cfg), ...OPENROUTER_HEADERS }),
-    parsePoll: (response) => {
-      const poll = response as OpenRouterResp;
-      // Prefer a signed URL (no auth); fall back to an unsigned one that needs Bearer.
-      const signed = firstString(poll.urls);
-      const unsigned = firstString(poll.unsigned_urls);
-      return {
-        status: poll.status,
-        outputUrl: signed ?? unsigned,
-        outputNeedsAuth: !signed && Boolean(unsigned),
-        pollUrl: poll.polling_url,
-      };
-    },
-    limits: { provider: 'openrouter', ratios: PLAN_RATIOS, durations: OPENROUTER_DURATION, operations: ['generate'] },
-  },
 };
 
-/** Plan limits for OpenRouter video generation. */
-export const OPENROUTER_LIMITS: VideoProviderLimits = VIDEO_PROVIDER_ADAPTERS.openrouter.limits;
+export const OPENROUTER_LIMITS: VideoProviderLimits = { provider: 'openrouter', ratios: PLAN_RATIOS, durations: OPENROUTER_DURATION, operations: ['generate'] };
 
 function resolveVideoProvider(provider: VideoProviderConfig['provider']): VideoProvider {
   if (provider === undefined) return 'doubao';
-  if (provider === 'doubao' || provider === 'atlas' || provider === 'muapi' || provider === 'openrouter') return provider;
-  throw new Error(`video: unsupported provider "${String(provider)}"; expected doubao, atlas, muapi, or openrouter`);
+  if (provider === 'doubao' || provider === 'atlas' || provider === 'muapi') return provider;
+  throw new Error(`video: unsupported provider "${String(provider)}"; expected doubao, atlas, or muapi`);
 }
 
 /**
@@ -403,6 +328,8 @@ function resolveVideoProvider(provider: VideoProviderConfig['provider']): VideoP
  * will accept, for provider-aware plan checks. Throws on an unknown provider.
  */
 export function videoProviderLimits(cfg?: VideoProviderConfig): VideoProviderLimits {
+  if (cfg?.provider === 'openrouter') return OPENROUTER_LIMITS;
+  if (cfg?.provider === 'orkas') return { provider: 'orkas', ratios: [...PLAN_RATIOS, 'adaptive'], durations: { min: 1, max: 30 }, operations: ['generate'] };
   if (cfg?.provider && VIDEO_MODEL_SPECS[cfg.provider] && (cfg.provider !== 'doubao' || Boolean(cfg.model && videoModelSpec('doubao', cfg.model)))) {
     const spec = videoModelSpec(cfg.provider, cfg.model ?? VIDEO_MODEL_SPECS[cfg.provider][0].id);
     if (!spec) throw new Error('Select a supported video model before validating its plan.');
@@ -463,6 +390,7 @@ export async function generateVideo(params: VideoParams, config: OvsConfig = loa
   if (!cfg?.api_key) {
     throw new Error('No video provider configured. Set video.provider and video.api_key (doubao, atlas, muapi, or openrouter), or use OVS_VIDEO_API_KEY; MuAPI also supports MUAPI_API_KEY and OpenRouter supports OPENROUTER_API_KEY.');
   }
+  if (cfg.provider === 'orkas' || cfg.provider === 'openrouter') return generateNativeVideo(params, cfg, opts);
   if ((cfg.provider && VIDEO_MODEL_SPECS[cfg.provider] && cfg.provider !== 'doubao') || params.first_frame_url || params.last_frame_url || (params.model ?? cfg.model ?? '').includes('seedance-2-5')) return generateNativeVideo(params, cfg, opts);
   const now = opts.now ?? Date.now;
   const interval = opts.pollIntervalMs ?? POLL_INTERVAL_MS;
@@ -476,13 +404,7 @@ export async function generateVideo(params: VideoParams, config: OvsConfig = loa
 
   const base = providerBase(cfg, adapter.defaultBase);
   const authHeaders = adapter.authHeaders(cfg);
-  // OpenRouter returns a regional polling_url at create time; prefer it over the
-  // default {base}/videos/{id} path when present.
-  let pollUrl = adapter.pollUrl(base, id);
-  const createdPollUrl = (created as OpenRouterResp).polling_url;
-  if (provider === 'openrouter' && typeof createdPollUrl === 'string' && createdPollUrl) {
-    pollUrl = createdPollUrl;
-  }
+  const pollUrl = adapter.pollUrl(base, id);
   const start = now();
   let consecutivePollTimeouts = 0;
 
@@ -509,20 +431,11 @@ export async function generateVideo(params: VideoParams, config: OvsConfig = loa
       throw new Error(`video: task ${id} query returned an invalid status response`);
     }
     const poll = adapter.parsePoll(response);
-    // A poll may refresh the regional polling endpoint.
-    if (poll.pollUrl) pollUrl = poll.pollUrl;
     const status = poll.status;
     const succeeded = status === 'succeeded' || status === 'completed';
     if (succeeded) {
       if (!poll.outputUrl) throw new Error(`video: task ${id} succeeded but returned no usable video_url`);
-      const url = poll.outputUrl;
-      // Signed URLs carry their own credentials and must NOT be sent our Bearer
-      // token; unsigned URLs need it.
-      const dl = await fetchWithTimeout(url, {
-        method: 'GET',
-        timeoutMs: DOWNLOAD_TIMEOUT_MS,
-        ...(poll.outputNeedsAuth ? { headers: authHeaders } : {}),
-      });
+      const dl = await fetchWithTimeout(poll.outputUrl, { method: 'GET', timeoutMs: DOWNLOAD_TIMEOUT_MS });
       if (!dl.ok) throw new Error(`video download failed with HTTP ${dl.status}`);
       const buf = Buffer.from(await dl.arrayBuffer());
       validateDownloadedVideo(buf);
@@ -546,8 +459,15 @@ export async function generateVideo(params: VideoParams, config: OvsConfig = loa
   }
 }
 
+export async function estimateVideo(params: Omit<VideoParams, 'output'>, config: OvsConfig = loadConfig(), signal?: AbortSignal) {
+  if (config.video?.provider !== 'orkas') throw new Error('Video quotes are available with the Orkas video provider.');
+  return estimateOrkasVideo(params, config.video, signal);
+}
+
 /** Read-only provider capabilities for callers preparing a bounded native request. */
 export function models(config: OvsConfig = loadConfig()) {
+  if (config.video?.provider === 'orkas') return orkasVideoModels(config.video);
+  if (config.video?.provider === 'openrouter') return openRouterVideoModels(config.video);
   const provider = config.video?.provider ?? 'doubao';
   return { provider, model: config.video?.model ?? VIDEO_MODEL_SPECS[provider]?.[0]?.id ?? null, models: VIDEO_MODEL_SPECS[provider] ?? [], legacy_limits: VIDEO_MODEL_SPECS[provider] ? undefined : videoProviderLimits(config.video) };
 }

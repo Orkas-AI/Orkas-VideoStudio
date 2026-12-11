@@ -312,7 +312,7 @@ server.tool(
   { language: z.string().optional() },
   ({ language }) => format(speech.capabilities(undefined, { language })),
 );
-server.tool('video_models', 'List configured native video capabilities without a service call.', {}, () => format(video.models()));
+server.tool('video_models', 'List configured video capabilities. Orkas and OpenRouter use live catalogs without generating.', {}, () => format(video.models()));
 server.tool('video_params', 'Compare desired and native video settings without generating.', { request: z.object({ duration: z.number().optional(), resolution: z.string().optional(), ratio: z.string().optional(), generateAudio: z.boolean().optional(), seed: z.number().optional(), operation: z.enum(['generate', 'edit']).optional(), firstFrameUrl: z.string().optional(), lastFrameUrl: z.string().optional(), referenceImageUrls: z.array(z.string()).max(30).optional(), referenceVideoUrls: z.array(z.string()).max(10).optional() }) }, a => format(video.parameters(a.request)));
 server.tool(
   'speak',
@@ -322,7 +322,7 @@ server.tool(
 );
 server.tool(
   'image',
-  'Generate an image via the configured BYO provider (OpenAI-compatible or Gemini).',
+  'Generate an image via the configured BYO provider.',
   {
     prompt: z.string(),
     output: z.string(),
@@ -342,27 +342,38 @@ server.tool(
   },
   (a) => format(image.generateImage(a)),
 );
+const videoRequestFields = {
+  prompt: z.string(),
+  model: z.string().optional(),
+  image_url: z.string().optional(),
+  first_frame_url: z.string().optional(),
+  last_frame_url: z.string().optional(),
+  seed: z.number().int().optional(),
+  reference_image_urls: z.array(z.string()).max(30).optional(),
+  reference_video_urls: z.array(z.string()).max(10).optional(),
+  operation: z.enum(['generate', 'edit']).optional().describe('Edit requires a supported source video first in reference_video_urls. First and last frames apply to generation.'),
+  quality: z.enum(['economy', 'balanced', 'quality']).optional(),
+  ratio: z.enum(['16:9', '9:16', '1:1', '4:3', '3:4', '21:9', 'adaptive']).optional(),
+  duration: z.number().finite().min(-1).max(30).optional(),
+  resolution: z.enum(['360p', '480p', '540p', '720p', '768p', '1080p', '2k', '4k']).optional(),
+  generate_audio: z.boolean().optional(),
+};
+server.tool(
+  'video_quote',
+  'Get an Orkas video quote without generating. Confirm the estimated cost before passing its quote_id and model to video.',
+  videoRequestFields,
+  (params) => format(video.estimateVideo(params)),
+);
 server.tool(
   'video',
-  'Generate a video clip via the configured BYO provider (native or compatible BYO adapter).',
+  'Generate a video clip via the configured BYO provider.',
   {
-    prompt: z.string(),
+    ...videoRequestFields,
     output: z.string(),
-    model: z.string().optional(),
-    image_url: z.string().optional(),
-    first_frame_url: z.string().optional(),
-    last_frame_url: z.string().optional(),
-    seed: z.number().int().optional(),
-    reference_image_urls: z.array(z.string()).max(30).optional(),
-    reference_video_urls: z.array(z.string()).max(10).optional(),
-    operation: z.enum(['generate', 'edit']).optional().describe('Edit requires a supported source video first in reference_video_urls. First and last frames apply to generation.'),
-    quality: z.enum(['economy', 'balanced', 'quality']).optional(),
-    ratio: z.enum(['16:9', '9:16', '1:1', '4:3', '3:4', '21:9', 'adaptive']).optional(),
-    duration: z.number().finite().min(-1).max(30).optional(),
-    resolution: z.enum(['360p', '480p', '540p', '720p', '768p', '1080p', '2k', '4k']).optional(),
-    generate_audio: z.boolean().optional(),
+    quote_id: z.string().optional().describe('Approved quote ID for an Orkas video request.'),
+    resume_task_id: z.string().optional().describe('Collect a previously accepted native video task for this output.'),
   },
-  (a) => format(video.generateVideo(a)),
+  ({ resume_task_id, ...params }) => format(video.generateVideo(params, undefined, { resumeTaskId: resume_task_id })),
 );
 
 // --- skills ----------------------------------------------------------------

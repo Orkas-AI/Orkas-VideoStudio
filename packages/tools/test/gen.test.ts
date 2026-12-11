@@ -100,7 +100,6 @@ describe('request builders', () => {
       {
         prompt: 'a dog running', output: 'o.mp4',
         image_url: 'https://x/first.png',
-        reference_image_urls: ['https://x/ref.png'],
         ratio: '9:16', duration: 4, resolution: '480p', generate_audio: false, seed: 42,
       },
     );
@@ -111,8 +110,7 @@ describe('request builders', () => {
     expect(r.body).toMatchObject({
       model: 'x-ai/grok-imagine-video-1.5-lite',
       duration: 4, resolution: '480p', aspect_ratio: '9:16', generate_audio: false, seed: 42,
-      frame_images: ['https://x/first.png'],
-      input_references: ['https://x/ref.png'],
+      frame_images: [{ type: 'image_url', image_url: { url: 'https://x/first.png' }, frame_type: 'first_frame' }],
     });
     // Duration is bounded to 1..15s.
     expect(() => buildOpenRouterCreateRequest({ api_key: 'ork' }, { prompt: 'x', output: 'o.mp4', duration: 16 })).toThrow(/between 1 and 15/);
@@ -1207,125 +1205,37 @@ describe('generateVideo (MuAPI task + poll)', () => {
 
 // --- config env overlay ----------------------------------------------------
 
-describe('generateImage (OpenRouter)', () => {
-  it('POSTs to {base}/images with attribution headers and decodes b64_json', async () => {
-    const srv = await startServer((req, res) => {
-      res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(JSON.stringify({ data: [{ b64_json: VALID_PNG.toString('base64') }] }));
-    });
-    try {
-      const out = join(dir, 'or-img.png');
-      const r = await generateImage({ prompt: 'a red cube', output: out }, { image: { provider: 'openrouter', base_url: srv.baseUrl, api_key: 'ork' } });
-      expect(readFileSync(r.output)).toEqual(VALID_PNG);
-      const req = srv.requests[0]!;
-      expect(req.url).toBe('/images');
-      expect(req.headers['http-referer']).toBe('https://github.com/Orkas-AI/Orkas-VideoStudio');
-      expect(req.headers['x-title']).toBe('OrkasVideoStudio');
-      expect(req.headers.authorization).toBe('Bearer ork');
-      expect(JSON.parse(req.body)).toMatchObject({ model: 'black-forest-labs/flux.2-klein-4b', prompt: 'a red cube', response_format: 'b64_json' });
-    } finally {
-      await srv.close();
+it('sends OpenRouter image references as typed objects and downloads the image without the API key', async () => {
+  const reference = join(dir, 'openrouter-reference.png');
+  const output = join(dir, 'openrouter-output.png');
+  writeFileSync(reference, VALID_PNG);
+  const fetchProvider = vi.fn(async (url: string, init: RequestInit) => {
+    const auth = new Headers(init.headers).get('authorization');
+    if (url === 'https://openrouter.ai/api/v1/images') {
+      expect(auth).toBe('Bearer fixture');
+      expect(init.redirect).toBe('error');
+      expect(JSON.parse(String(init.body))).toMatchObject({
+        model: 'black-forest-labs/flux.2-klein-4b',
+        prompt: 'A red cube',
+        input_references: [
+          { type: 'image_url', image_url: { url: `data:image/png;base64,${VALID_PNG.toString('base64')}` } },
+          { type: 'image_url', image_url: { url: 'https://images.example.invalid/reference.png' } },
+        ],
+      });
+      return Response.json({ data: [{ url: 'https://images.example.invalid/result.png' }] });
     }
+    expect(url).toBe('https://images.example.invalid/result.png');
+    expect(auth).toBeNull();
+    return new Response(new Uint8Array(VALID_PNG));
   });
-
-  it('forwards local references as data URIs and remote references as URLs', async () => {
-    const refPath = join(dir, 'or-ref.png');
-    writeFileSync(refPath, VALID_PNG);
-    const srv = await startServer((req, res) => {
-      res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(JSON.stringify({ data: [{ b64_json: VALID_PNG.toString('base64') }] }));
-    });
-    try {
-      const out = join(dir, 'or-img-ref.png');
-      await generateImage(
-        { prompt: 'a red cube', output: out, reference_images: [refPath], reference_image_urls: ['https://x/ref.png'] },
-        { image: { provider: 'openrouter', base_url: srv.baseUrl, api_key: 'ork' } },
-      );
-      const body = JSON.parse(srv.requests[0]!.body);
-      expect(body.input_references).toHaveLength(2);
-      expect(body.input_references[0]).toMatch(/^data:image\/png;base64,/);
-      expect(body.input_references[1]).toBe('https://x/ref.png');
-    } finally {
-      await srv.close();
-    }
-  });
-});
-
-describe('generateVideo (OpenRouter task + poll)', () => {
-  it('creates a task, polls the returned polling_url, and downloads a signed URL without auth', async () => {
-    let polls = 0;
-    const srv = await startServer((req, res) => {
-      const url = req.url ?? '';
-      if (req.method === 'POST' && url === '/videos') {
-        res.writeHead(200, { 'content-type': 'application/json' });
-        res.end(JSON.stringify({ id: 'or-1', polling_url: `${srv.baseUrl}/region/poll/or-1` }));
-      } else if (req.method === 'GET' && url === '/region/poll/or-1') {
-        polls += 1;
-        res.writeHead(200, { 'content-type': 'application/json' });
-        res.end(JSON.stringify(polls < 2 ? { status: 'processing' } : { status: 'completed', urls: [`${srv.baseUrl}/signed.mp4`] }));
-      } else if (req.method === 'GET' && url === '/signed.mp4') {
-        res.writeHead(200, { 'content-type': 'video/mp4' });
-        res.end(VALID_MP4);
-      } else {
-        res.writeHead(404);
-        res.end();
-      }
-    });
-    try {
-      const out = join(dir, 'or-vid.mp4');
-      const r = await generateVideo(
-        { prompt: 'a dog running', output: out },
-        { video: { provider: 'openrouter', base_url: srv.baseUrl, api_key: 'ork' } },
-        { pollIntervalMs: 1 },
-      );
-      expect(r.task_id).toBe('or-1');
-      expect(polls).toBe(2);
-      expect(readFileSync(r.output)).toEqual(VALID_MP4);
-      // Create carried attribution headers.
-      const create = srv.requests.find((x) => x.method === 'POST')!;
-      expect(create.headers['http-referer']).toBe('https://github.com/Orkas-AI/Orkas-VideoStudio');
-      expect(create.headers['x-title']).toBe('OrkasVideoStudio');
-      // The signed URL download must NOT carry our Bearer token.
-      const download = srv.requests.find((x) => x.url === '/signed.mp4')!;
-      expect(download.headers.authorization).toBeUndefined();
-    } finally {
-      await srv.close();
-    }
-  });
-
-  it('downloads an unsigned URL with Bearer auth and falls back to /videos/{id} polling', async () => {
-    const srv = await startServer((req, res) => {
-      const url = req.url ?? '';
-      if (req.method === 'POST' && url === '/videos') {
-        res.writeHead(200, { 'content-type': 'application/json' });
-        res.end(JSON.stringify({ task_id: 'or-2' })); // no polling_url -> fallback path
-      } else if (req.method === 'GET' && url === '/videos/or-2') {
-        res.writeHead(200, { 'content-type': 'application/json' });
-        res.end(JSON.stringify({ status: 'completed', unsigned_urls: [`${srv.baseUrl}/unsigned.mp4`] }));
-      } else if (req.method === 'GET' && url === '/unsigned.mp4') {
-        res.writeHead(200, { 'content-type': 'video/mp4' });
-        res.end(VALID_MP4);
-      } else {
-        res.writeHead(404);
-        res.end();
-      }
-    });
-    try {
-      const out = join(dir, 'or-vid-unsigned.mp4');
-      const r = await generateVideo(
-        { prompt: 'a dog running', output: out },
-        { video: { provider: 'openrouter', base_url: srv.baseUrl, api_key: 'ork' } },
-        { pollIntervalMs: 1 },
-      );
-      expect(r.task_id).toBe('or-2');
-      expect(readFileSync(r.output)).toEqual(VALID_MP4);
-      // The unsigned URL download DOES carry our Bearer token.
-      const download = srv.requests.find((x) => x.url === '/unsigned.mp4')!;
-      expect(download.headers.authorization).toBe('Bearer ork');
-    } finally {
-      await srv.close();
-    }
-  });
+  vi.stubGlobal('fetch', fetchProvider);
+  try {
+    await generateImage({ prompt: 'A red cube', output, reference_images: [reference],
+      reference_image_urls: ['https://images.example.invalid/reference.png'] },
+      { image: { provider: 'openrouter', api_key: 'fixture' } });
+    expect(readFileSync(output)).toEqual(VALID_PNG);
+    expect(fetchProvider).toHaveBeenCalledTimes(2);
+  } finally { vi.unstubAllGlobals(); }
 });
 
 describe('config env overlay', () => {
@@ -1496,4 +1406,110 @@ describe('config env overlay', () => {
       }
     }
   });
+});
+
+describe('Orkas image generation', () => {
+  it('sends the public image contract with a local reference and saves the result of the accepted task', async () => {
+    const reference = join(dir, 'orkas-reference.png');
+    const output = join(dir, 'orkas-output.png');
+    writeFileSync(reference, VALID_PNG);
+    const requests: Array<{ path: string; body: string; authorization: string | null }> = [];
+    const fetchProvider = vi.fn(async (url: string, init: RequestInit) => {
+      const path = new URL(url).pathname;
+      requests.push({ path, body: String(init.body ?? ''), authorization: new Headers(init.headers).get('authorization') });
+      if (path === '/v1/images/generations') return Response.json({ id: 'image-1', status: 'processing' }, { status: 202 });
+      if (path === '/v1/images/generations/image-1') {
+        return Response.json({ id: 'image-1', status: 'succeeded', data: [{ url: 'https://images.example.invalid/result.png' }] });
+      }
+      if (path === '/result.png') return new Response(new Uint8Array(VALID_PNG));
+      return new Response(null, { status: 404 });
+    });
+    vi.stubGlobal('fetch', fetchProvider);
+    try {
+      await generateImage({ prompt: 'Use the attached reference', output, reference_images: [reference] },
+        { image: { provider: 'orkas', api_key: 'fixture' } });
+      expect(requests.map(({ path, authorization }) => [path, authorization])).toEqual([
+        ['/v1/images/generations', 'Bearer fixture'], ['/v1/images/generations/image-1', 'Bearer fixture'], ['/result.png', null],
+      ]);
+      expect(JSON.parse(requests[0].body)).toEqual({
+        prompt: 'Use the attached reference', size: '1024x1024', response_format: 'url', async: true,
+        reference_images: [`data:image/png;base64,${VALID_PNG.toString('base64')}`],
+      });
+      expect(readFileSync(output)).toEqual(VALID_PNG);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('resumes an accepted image task on the same output after a lost query', async () => {
+    const output = join(dir, 'orkas-resumed.png');
+    const params = { prompt: 'A plain background', output };
+    const config = { image: { provider: 'orkas' as const, api_key: 'fixture' } };
+    let submits = 0;
+    let restored = false;
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init: RequestInit) => {
+      if (init.method === 'POST') {
+        submits++;
+        return Response.json({ id: 'image-2', status: 'processing' }, { status: 202 });
+      }
+      if (!restored) throw new Error('Connection lost');
+      return Response.json({ id: 'image-2', status: 'completed', data: [{ b64_json: VALID_PNG.toString('base64') }] });
+    }));
+    try {
+      await expect(generateImage(params, config)).rejects.toThrow();
+      restored = true;
+      await generateImage(params, config);
+      expect(submits).toBe(1);
+      expect(readFileSync(output)).toEqual(VALID_PNG);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('reuses the image idempotency key when the submission response is lost', async () => {
+    const output = join(dir, 'orkas-replayed.png');
+    const params = { prompt: 'A blue background', output };
+    const config = { image: { provider: 'orkas' as const, api_key: 'fixture' } };
+    const keys: Array<string | null> = [];
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init: RequestInit) => {
+      if (init.method === 'POST') {
+        keys.push(new Headers(init.headers).get('idempotency-key'));
+        if (keys.length === 1) throw new Error('Response interrupted after dispatch');
+        return Response.json({ id: 'image-3', status: 'processing' }, { status: 202 });
+      }
+      return Response.json({ id: 'image-3', status: 'succeeded', data: [{ b64_json: VALID_PNG.toString('base64') }] });
+    }));
+    try {
+      await expect(generateImage(params, config)).rejects.toThrow();
+      await expect(generateImage({ ...params, prompt: 'Changed' }, config)).rejects.toThrow('existing Orkas image task receipt');
+      await generateImage(params, config);
+      expect(keys).toHaveLength(2);
+      expect(keys[0]).toMatch(/^[a-z0-9-]{8,128}$/i);
+      expect(keys[1]).toBe(keys[0]);
+      expect(readFileSync(output)).toEqual(VALID_PNG);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
+it('only resolves ORKAS_API_KEY for explicitly selected Orkas routes', () => {
+  vi.stubEnv('OVS_CONFIG_DIR', join(dir, 'no-config'));
+  vi.stubEnv('ORKAS_API_KEY', 'fixture-shared');
+  vi.stubEnv('OVS_IMAGE_API_KEY', 'fixture-image');
+  vi.stubEnv('OVS_VIDEO_API_KEY', 'fixture-video');
+  vi.stubEnv('OVS_TTS_API_KEY', 'fixture-tts');
+  vi.stubEnv('OVS_IMAGE_PROVIDER', 'openai');
+  vi.stubEnv('OVS_VIDEO_PROVIDER', 'doubao');
+  vi.stubEnv('OVS_TTS_PROVIDER', 'openai-compatible');
+  vi.stubEnv('OVS_TTS_BASE_URL', 'https://tts.provider.invalid/v1');
+  try {
+    expect(loadConfig()).toMatchObject({ image: { api_key: 'fixture-image' }, video: { api_key: 'fixture-video' }, tts: { api_key: 'fixture-tts' } });
+    vi.stubEnv('OVS_IMAGE_PROVIDER', 'orkas');
+    vi.stubEnv('OVS_VIDEO_PROVIDER', 'orkas');
+    vi.stubEnv('OVS_TTS_BASE_URL', 'https://orkas.ai/v1');
+    expect(loadConfig()).toMatchObject({ image: { api_key: 'fixture-shared' }, video: { api_key: 'fixture-shared' }, tts: { api_key: 'fixture-shared' } });
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });

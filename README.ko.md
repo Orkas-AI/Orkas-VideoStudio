@@ -262,8 +262,10 @@ ovs studio --production ./lamp-ad --agent claude    # canvas with its own Claude
 | 기능 | `provider` 값 | 환경 변수 |
 |---|---|---|
 | 음성 합성(`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun`(Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| 이미지(`ovs image`) | `openai`(Seedream을 포함한 모든 OpenAI 호환 엔드포인트), `gemini`, `minimax`, `openrouter` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| 동영상(`ovs video`) | `doubao`(Seedance), `minimax`, `vidu`, `kling`, `google`(Veo), `google-cloud`(Veo), `runway`, `aliyun`(Wan), `atlas`, `muapi`, `openrouter` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| 이미지(`ovs image`) | `openai`(Seedream을 포함한 모든 OpenAI 호환 엔드포인트), `gemini`, `minimax`, `openrouter`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| 동영상(`ovs video`) | `doubao`(Seedance), `minimax`, `vidu`, `kling`, `google`(Veo), `google-cloud`(Veo), `runway`, `aliyun`(Wan), `atlas`, `muapi`, `openrouter`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+
+Orkas 공개 API를 사용하려면 `image.provider` 또는 `video.provider`를 `orkas`로 선택하고 `ORKAS_API_KEY`를 설정하세요. 비디오는 `ovs video --quote`로 예상 비용을 조회한 뒤, 승인 후 동일한 모델 및 설정과 `--quote-id`를 사용해 생성합니다.
 
 유료 호출 없이 설정을 확인할 수 있습니다.
 

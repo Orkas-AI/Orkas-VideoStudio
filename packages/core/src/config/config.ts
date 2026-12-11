@@ -18,13 +18,13 @@ export interface TtsProviderConfig {
   format?: string;
 }
 export interface ImageProviderConfig {
-  provider?: 'openai' | 'gemini' | 'doubao' | 'minimax' | 'openrouter';
+  provider?: 'openai' | 'gemini' | 'doubao' | 'minimax' | 'openrouter' | 'orkas';
   base_url?: string;
   api_key?: string;
   model?: string;
 }
 export interface VideoProviderConfig {
-  provider?: 'doubao' | 'atlas' | 'muapi' | 'minimax' | 'vidu' | 'kling' | 'google' | 'google-cloud' | 'runway' | 'aliyun' | 'openrouter';
+  provider?: 'doubao' | 'atlas' | 'muapi' | 'minimax' | 'vidu' | 'kling' | 'google' | 'google-cloud' | 'runway' | 'aliyun' | 'openrouter' | 'orkas';
   workspace_id?: string;
   region?: string;
   base_url?: string;
@@ -73,12 +73,16 @@ export function loadConfig(): OvsConfig {
       throw new Error(`failed to parse config at ${p}: ${(err as Error).message}`);
     }
   }
+  const ttsBase = process.env.OVS_TTS_BASE_URL || fromFile.tts?.base_url;
+  const ttsProvider = process.env.OVS_TTS_PROVIDER || fromFile.tts?.provider;
+  const ttsUsesOrkas = ttsProvider === 'openai-compatible' && /^https:\/\/orkas\.(?:ai|work)\/v1\/?$/.test(ttsBase ?? '');
+  const ttsApiKey = ttsUsesOrkas ? process.env.ORKAS_API_KEY || process.env.OVS_TTS_API_KEY : process.env.OVS_TTS_API_KEY;
   const tts: TtsProviderConfig = {
     ...fromFile.tts,
     ...(process.env.OVS_TTS_PROVIDER ? { provider: process.env.OVS_TTS_PROVIDER as TtsProviderConfig['provider'] } : {}),
     ...(process.env.OVS_TTS_PROXY_URL ? { proxy_url: process.env.OVS_TTS_PROXY_URL } : {}),
     ...(process.env.OVS_TTS_BASE_URL ? { base_url: process.env.OVS_TTS_BASE_URL } : {}),
-    ...(process.env.OVS_TTS_API_KEY ? { api_key: process.env.OVS_TTS_API_KEY } : {}),
+    ...(ttsApiKey ? { api_key: ttsApiKey } : {}),
     ...(process.env.OVS_TTS_MODEL ? { model: process.env.OVS_TTS_MODEL } : {}),
     ...(process.env.OVS_TTS_VOICE ? { voice: process.env.OVS_TTS_VOICE } : {}),
     ...(process.env.OVS_TTS_FORMAT ? { format: process.env.OVS_TTS_FORMAT } : {}),
@@ -92,7 +96,9 @@ export function loadConfig(): OvsConfig {
   // vendor key wins over the generic OVS_IMAGE_API_KEY.
   const imageApiKey = effectiveImageProvider === 'openrouter'
     ? process.env.OPENROUTER_API_KEY || process.env.OVS_IMAGE_API_KEY
-    : process.env.OVS_IMAGE_API_KEY;
+    : effectiveImageProvider === 'orkas'
+      ? process.env.ORKAS_API_KEY || process.env.OVS_IMAGE_API_KEY
+      : process.env.OVS_IMAGE_API_KEY;
   const image: ImageProviderConfig = {
     ...fromFile.image,
     ...(effectiveImageProvider ? { provider: effectiveImageProvider } : {}),
@@ -111,7 +117,9 @@ export function loadConfig(): OvsConfig {
     ? process.env.MUAPI_API_KEY || process.env.OVS_VIDEO_API_KEY
     : effectiveVideoProvider === 'openrouter'
       ? process.env.OPENROUTER_API_KEY || process.env.OVS_VIDEO_API_KEY
-      : process.env.OVS_VIDEO_API_KEY;
+      : effectiveVideoProvider === 'orkas'
+        ? process.env.ORKAS_API_KEY || process.env.OVS_VIDEO_API_KEY
+        : process.env.OVS_VIDEO_API_KEY;
   const video: VideoProviderConfig = {
     ...fromFile.video,
     ...(effectiveVideoProvider ? { provider: effectiveVideoProvider } : {}),

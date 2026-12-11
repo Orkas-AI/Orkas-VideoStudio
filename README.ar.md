@@ -262,8 +262,10 @@ ovs studio --production ./lamp-ad --agent claude    # canvas with its own Claude
 | القدرة | قيم `provider` | متغيرات البيئة |
 |---|---|---|
 | الكلام (`ovs speak`) | `openai`، `openai-compatible`، `doubao`، `minimax`، `aliyun` (Qwen / CosyVoice)، `google`، `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| الصور (`ovs image`) | `openai` (أي نقطة نهاية متوافقة مع OpenAI، بما فيها Seedream)، `gemini`، `minimax`، `openrouter` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| الفيديو (`ovs video`) | `doubao` (Seedance)، `minimax`، `vidu`، `kling`، `google` (Veo)، `google-cloud` (Veo)، `runway`، `aliyun` (Wan)، `atlas`، `muapi`، `openrouter` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| الصور (`ovs image`) | `openai` (أي نقطة نهاية متوافقة مع OpenAI، بما فيها Seedream)، `gemini`، `minimax`، `openrouter`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| الفيديو (`ovs video`) | `doubao` (Seedance)، `minimax`، `vidu`، `kling`، `google` (Veo)، `google-cloud` (Veo)، `runway`، `aliyun` (Wan)، `atlas`، `muapi`، `openrouter`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+
+لاستخدام واجهة Orkas العامة، اختر `orkas` في `image.provider` أو `video.provider` واضبط `ORKAS_API_KEY`. للفيديو، اطلب تقديرًا باستخدام `ovs video --quote`، ثم أرسل النموذج نفسه والإعدادات نفسها مع `--quote-id` بعد الموافقة على التكلفة.
 
 يمكنك فحص الإعدادات دون إجراء أي استدعاءات مدفوعة:
 

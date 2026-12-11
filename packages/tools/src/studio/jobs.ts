@@ -1,11 +1,13 @@
+import { orkasVideoModels } from '../video/orkas.js';
+import { openRouterVideoModels } from '../openrouter.js';
 import * as fs from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { fitVideoParameters, loadConfig, VEO_DURATIONS, VIDEO_MODEL_SPECS, type HeldStillsFinding, type VideoAssetRecord } from '@orkas/video-studio-core';
 import { checkTimeline, renderTimeline, shipTimeline } from '../composition/timeline-actions.js';
 import { readTimelineJson, timelineDigest, withTimelineLock, writeTimelineJson } from '../composition/timeline.js';
-import { generateImage, validateGeneratedImage } from '../image/image.js';
-import { generateVideo, type VideoParams } from '../video/video.js';
+import { generateImage, ORKAS_IMAGE_REFERENCE_LIMIT, validateGeneratedImage } from '../image/image.js';
+import { estimateVideo, generateVideo, type VideoParams } from '../video/video.js';
 import { generateNativeVideo } from '../video/native.js';
 import { INLINE_IMAGE_PROVIDERS, INLINE_VIDEO_PROVIDERS, localReference } from './references.js';
 import { readGenerationRecord } from '../generation-record.js';
@@ -30,16 +32,16 @@ const CLOSE_UNWIND_MS = 5_000;
  * its longest. Veo makes 4, 6 or 8 seconds only. A service that times a video itself keeps the
  * length as asked.
  */
-function videoOffer(provider: string, spec: { id: string; minDuration: number; maxDuration: number; autoDuration?: boolean }, resolution: string, duration: number) {
-  const durations = provider === 'muapi' ? [5, 10]
+function videoOffer(provider: string, spec: { id: string; minDuration: number; maxDuration: number; autoDuration?: boolean; durations?: number[] }, resolution: string, duration: number) {
+  const durations = spec.durations ?? (provider === 'muapi' ? [5, 10]
     : provider === 'google-cloud' ? VEO_DURATIONS.filter(seconds => seconds >= spec.minDuration && seconds <= spec.maxDuration)
-    : Array.from({ length: spec.maxDuration - spec.minDuration + 1 }, (_, i) => i + spec.minDuration);
+    : Array.from({ length: spec.maxDuration - spec.minDuration + 1 }, (_, i) => i + spec.minDuration));
   const fitted = fitVideoParameters({ resolution, duration }, provider, spec.id);
   const length = fitted.duration;
   return {
     resolution: fitted.resolution ?? resolution,
     // -1 asks a service that times the video itself to do so (fitVideoParameters keeps it only there).
-    duration: length === undefined ? duration : length === -1 || durations.includes(length) ? length : durations.find(seconds => seconds >= length) ?? durations[durations.length - 1],
+    duration: length === undefined ? duration : length === -1 || durations.includes(length) ? length : durations.find(seconds => seconds >= length) ?? durations.at(-1) ?? length,
     durations: spec.autoDuration ? [-1, ...durations] : durations,
   };
 }
@@ -159,38 +161,55 @@ export class CanvasJobs {
       ratio: p.settings?.ratio ?? row.request.ratio as string, duration: p.settings?.duration ?? row.request.duration as number,
       resolution: p.settings?.resolution ?? row.request.resolution as string, audio: p.settings?.audio ?? row.request.generate_audio as boolean, choice: p.choice || row.model?.split('/').slice(1).join('/') || undefined };
   }
-  private async choices(source: Source) {
-    const config = loadConfig();
+  private async choices(source: Source, config = loadConfig()) {
     const rows = await readProductionLedger(this.root) ?? [];
     const inputs = source.inputs.map(id => rows.find(r => r.id === id));
     if (inputs.some(r => !r || r.kind === 'audio' || !isPathAllowed(resolve(this.root, r.path), [this.root]))) throw new Error('invalid');
     const localImages = inputs.filter(r => r!.kind === 'image').length;
     const images = localImages + (source.remoteImages?.length ?? 0), videos = inputs.length - localImages + (source.remoteVideos?.length ?? 0);
-    if (source.kind === 'image') return { ok: true, kind: 'image', choices: [], current: '', ...(!config.image?.api_key || videos || images > (config.image.provider === 'gemini' ? 4 : 0) ? { unavailable: { code: 'other' } } : {}) };
+    if (source.kind === 'image') {
+      const limit = config.image?.provider === 'orkas' ? ORKAS_IMAGE_REFERENCE_LIMIT
+        : config.image?.provider === 'gemini' || config.image?.provider === 'openrouter' ? 4 : 0;
+      return { ok: true, kind: 'image', choices: [], current: '', ...(!config.image?.api_key || videos || images > limit ? { unavailable: { code: 'other' } } : {}) };
+    }
     const provider = config.video?.provider ?? 'doubao';
-    const native = VIDEO_MODEL_SPECS[provider];
+    const catalog = !config.video?.api_key ? undefined
+      : provider === 'orkas' ? await orkasVideoModels(config.video)
+      : provider === 'openrouter' ? await openRouterVideoModels(config.video) : undefined;
+    const native = catalog?.models ?? VIDEO_MODEL_SPECS[provider];
     const legacy = provider === 'atlas' ? [{ id: config.video?.model ?? 'bytedance/seedance-2.0/text-to-video', name: 'Atlas Cloud', minDuration: 4, maxDuration: 15, resolutions: ['720p','1080p'], ratios: ['16:9','9:16','1:1'], images: 0, videos: 0, frames: 'none', silent: true }] : provider === 'muapi' ? [{ id: config.video?.model ?? 'kling-v2.1-master-t2v', name: 'MuAPI', minDuration: 5, maxDuration: 10, resolutions: ['720p'], ratios: ['16:9','9:16','1:1'], images: 0, videos: 0, frames: 'none', silent: true }] : [];
     const choices = (native ?? legacy).map(spec => {
       const unavailable = !config.video?.api_key ? { code: 'other' }
+        : 'requiresFrame' in spec && spec.requiresFrame && source.method !== 'frames' ? { code: 'frames_inputs' }
         : source.method === 'frames' && (spec.frames === 'none' || videos || images < 1 || images > 2) ? { code: 'frames_inputs' }
         : source.method === 'frames' && images > 1 && spec.frames !== 'first_last' ? { code: 'last_frame' }
         : source.method === 'references' && images > spec.images ? { code: 'images', max: spec.images }
         : videos > spec.videos ? { code: 'videos', max: spec.videos }
         : localImages && !INLINE_IMAGE_PROVIDERS.has(provider) || inputs.length > localImages && !INLINE_VIDEO_PROVIDERS.has(provider) ? { code: 'other' } : undefined;
-      const offer = videoOffer(provider, spec, source.resolution ?? spec.resolutions[0], source.duration ?? Math.min(5, spec.maxDuration));
-      return { id: spec.id, name: spec.name, frames: spec.frames, params: { ratio: source.ratio ?? '16:9', resolution: offer.resolution, duration: offer.duration, audio: source.audio ?? true },
+      const suggestedResolution = 'defaultResolution' in spec && typeof spec.defaultResolution === 'string' ? spec.defaultResolution : spec.resolutions[0];
+      const suggestedDuration = 'defaultDuration' in spec && typeof spec.defaultDuration === 'number' ? spec.defaultDuration : Math.min(5, spec.maxDuration);
+      const resolution = catalog && source.resolution && !spec.resolutions.includes(source.resolution) ? suggestedResolution : source.resolution ?? suggestedResolution;
+      const offer = videoOffer(provider, spec, resolution, source.duration ?? suggestedDuration);
+      const ratio = catalog
+        ? spec.ratios.includes(source.ratio ?? '16:9') ? source.ratio ?? '16:9' : spec.ratios[0]
+        : source.ratio ?? '16:9';
+      return { id: spec.id, name: spec.name, frames: spec.frames, params: { ratio, resolution: offer.resolution, duration: offer.duration, audio: source.audio ?? true },
         ratios: spec.ratios, resolutions: spec.resolutions, durations: offer.durations, silent: spec.silent, ...(unavailable ? { unavailable } : {}) };
     });
-    return { ok: true, kind: 'video', choices, current: source.choice ?? config.video?.model ?? choices[0]?.id ?? '', method: source.method, frames_fit: videos === 0 && images <= 2 };
+    return { ok: true, kind: 'video', choices, current: source.choice ?? config.video?.model ?? catalog?.model ?? choices[0]?.id ?? '', method: source.method, frames_fit: videos === 0 && images <= 2 && (provider !== 'openrouter' || choices.some(choice => choice.frames !== 'none')) };
   }
   async options(p: any, draft: boolean) { return this.choices(await this.source(p, draft)); }
   /** A video take as the panel shows it on the chosen service: a resolution or length that
    *  service does not make is fitted as `choices` fits it, so what is made is what was shown. */
-  private async fitted(source: Source): Promise<Source> {
+  private async fitted(source: Source, config = loadConfig()): Promise<Source> {
     if (source.kind !== 'video') return source;
-    const options = await this.choices(source);
+    const options = await this.choices(source, config);
     const choice = (options.choices as any[]).find(c => c.id === options.current);
     if (!choice) return source;
+    if (config.video?.provider === 'orkas' || config.video?.provider === 'openrouter') {
+      return { ...source, choice: choice.id, ratio: choice.params.ratio, resolution: choice.params.resolution,
+        duration: choice.durations.length ? choice.params.duration : undefined };
+    }
     return { ...source,
       ...(source.resolution !== undefined ? { resolution: choice.params.resolution } : {}),
       ...(source.duration !== undefined ? { duration: choice.params.duration } : {}) };
@@ -208,25 +227,59 @@ export class CanvasJobs {
     if (!isPathAllowed(receiptFile, [this.root])) throw new Error('invalid');
     const receipt = await readTimelineJson(receiptFile, null) as any;
     const output = await fs.stat(previous.output).catch(() => null);
-    return { ...previous, claim: file, task: receipt?.phase === 'accepted' && receipt.provider === loadConfig().video?.provider ? receipt.task_id : undefined, complete: output?.isFile() && output.size > 0 };
+    const imageReceiptPath = previous.output + '.image-task.json';
+    const imageReceipt = previous.source.kind === 'image' && profile?.provider === 'orkas' && isPathAllowed(imageReceiptPath, [this.root])
+      ? await readTimelineJson(imageReceiptPath, null) as { key?: string } | null : null;
+    const task = receipt?.phase === 'accepted' && receipt.provider === profile?.provider ? receipt.task_id : undefined;
+    const pendingQuoteId = receipt?.phase === 'dispatch_started' && receipt.provider === 'orkas' &&
+      profile?.provider === 'orkas' && typeof previous.quote_id === 'string' ? previous.quote_id : undefined;
+    return { ...previous, claim: file, imageRecoverable: typeof imageReceipt?.key === 'string',
+      task, pendingQuoteId, complete: output?.isFile() && output.size > 0 };
+  }
+  private providerVideoParams(source: Source): Omit<VideoParams, 'output'> {
+    return {
+      prompt: source.prompt, model: source.choice, ratio: source.ratio as VideoParams['ratio'],
+      duration: source.duration, resolution: source.resolution as VideoParams['resolution'], generate_audio: source.audio,
+      reference_image_urls: source.remoteImages, reference_video_urls: source.remoteVideos,
+    };
   }
   async quote(p: any, draft: boolean) {
     const source = await this.source(p, draft);
     const recovery = await this.recovery(source.shot);
     if (this.jobs.get(`generate:${source.shot}`)?.status === 'running') return { ok: false, code: 'busy' };
-    if (recovery) return recovery.task || recovery.complete ? { ok: true, own_key: true, sufficient: true, resume: true } : { ok: false, code: 'in_progress' };
+    if (recovery) {
+      if (recovery.task || recovery.pendingQuoteId || recovery.imageRecoverable || recovery.complete) {
+        return { ok: true, own_key: true, sufficient: true, resume: true };
+      }
+      return { ok: false, code: 'in_progress' };
+    }
     const options = await this.choices(source);
     if ('unavailable' in options && options.unavailable || source.kind === 'video' && !(options.choices as any[]).some(c => c.id === options.current && !c.unavailable)) return { ok: false, code: 'unsupported' };
+    const config = loadConfig();
+    if (source.kind === 'video' && config.video?.provider === 'orkas') {
+      try {
+        const fitted = await this.fitted(source, config);
+        return { ok: true, own_key: true, sufficient: true, resume: false, ...await estimateVideo(this.providerVideoParams(fitted), config) };
+      } catch { return { ok: false, code: 'quote_failed' }; }
+    }
     return { ok: true, own_key: true, sufficient: true, resume: false };
   }
   async generate(p: any, draft: boolean) {
     let source = await this.source(p, draft);
     if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,150}$/.test(source.shot)) return { ok: false, code: 'invalid' };
-    const quote = await this.quote(p, draft);
-    if (!quote.ok) return quote;
     const recovery = await this.recovery(source.shot);
-    if (recovery) source = recovery.source;
-    else source = await this.fitted(source);
+    const config = loadConfig(), profile = source.kind === 'image' ? config.image : config.video;
+    const orkasVideo = source.kind === 'video' && config.video?.provider === 'orkas';
+    if (orkasVideo && !recovery) {
+      if (typeof p.quote_id !== 'string' || !p.quote_id || typeof p.quote_model !== 'string') return { ok: false, code: 'quote_failed' };
+      source = await this.fitted({ ...source, choice: p.quote_model }, config);
+      if (source.choice !== p.quote_model || source.method !== 'references' || source.inputs.length) return { ok: false, code: 'unsupported' };
+    } else {
+      const quote = await this.quote(p, draft);
+      if (!quote.ok) return quote;
+      if (recovery) source = recovery.source;
+      else source = await this.fitted(source, config);
+    }
     if (!source.prompt.trim() || source.prompt.length > 20_000) return { ok: false, code: 'invalid' };
     const key = `generate:${source.shot}`;
     if (this.jobs.get(key)?.status === 'running') return { ok: false, code: 'busy' };
@@ -235,18 +288,23 @@ export class CanvasJobs {
     const id = recovery?.id ?? `${source.shot}-${randomUUID().slice(0, 8)}`;
     const output = recovery?.output ?? join(directory, `${id}.${source.kind === 'image' ? 'png' : 'mp4'}`);
     const claim = join(directory, `${source.shot}.canvas-request.json`);
-    const config = loadConfig(), profile = source.kind === 'image' ? config.image : config.video;
     if (!recovery) {
       const handle = await fs.open(claim, 'wx').catch(() => null);
       if (!handle) return { ok: false, code: 'in_progress' };
-      await handle.writeFile(JSON.stringify({ state: 'dispatching', id, output, source, provider: profile?.provider, model: profile?.model, created_at: new Date().toISOString() })); await handle.close();
+      try {
+        await handle.writeFile(JSON.stringify({ state: 'dispatching', id, output, source, provider: profile?.provider,
+          model: profile?.model, ...(orkasVideo ? { quote_id: p.quote_id } : {}), created_at: new Date().toISOString() }));
+      } finally { await handle.close(); }
     }
     const started = this.run(key, { dir: '.', kind: draft ? 'new_shot' : 'redo', shot: source.shot, status: 'running', phase: recovery ? 'collect' : 'generate' }, async signal => {
       const rows = await readProductionLedger(this.root) ?? [];
       const refs = source.inputs.map(asset => rows.find(r => r.id === asset));
       if (refs.some(r => !r)) throw new Error('changed');
       try { if (!recovery?.complete) {
-        if (source.kind === 'image') await generateImage({ prompt: source.prompt, output, reference_images: refs.map(r => resolve(this.root, r!.path)), reference_image_urls: source.remoteImages, model: source.previous?.model?.startsWith(`${config.image?.provider ?? 'openai'}/`) ? source.previous.model.split('/').slice(1).join('/') : undefined, negative_prompt: source.previous?.request?.negative_prompt as string[] | undefined, reference_bindings: source.previous?.request?.reference_bindings as any, ...(typeof source.previous?.request?.size === 'string' ? { size: source.previous.request.size } : {}) }, config);
+        if (source.kind === 'image') await generateImage({ prompt: source.prompt, output, reference_images: refs.map(r => resolve(this.root, r!.path)), reference_image_urls: source.remoteImages, model: config.image?.provider !== 'orkas' && source.previous?.model?.startsWith(`${config.image?.provider ?? 'openai'}/`) ? source.previous.model.split('/').slice(1).join('/') : undefined, negative_prompt: source.previous?.request?.negative_prompt as string[] | undefined, reference_bindings: source.previous?.request?.reference_bindings as any, ...(typeof source.previous?.request?.size === 'string' ? { size: source.previous.request.size } : {}) }, config, { signal });
+        else if (orkasVideo) await generateVideo({
+          ...this.providerVideoParams(source), output, quote_id: recovery ? recovery.pendingQuoteId : p.quote_id,
+        }, config, { signal, resumeTaskId: recovery?.task });
         else {
           const urls = [...(source.remoteImages ?? []), ...(source.remoteVideos ?? [])];
           const kinds = [...(source.remoteImages ?? []).map(() => 'image'), ...(source.remoteVideos ?? []).map(() => 'video'), ...refs.map(ref => ref!.kind)];
@@ -254,13 +312,20 @@ export class CanvasJobs {
           const params = { prompt: source.prompt, output, model: source.choice || config.video?.model,
             ratio: source.ratio as VideoParams['ratio'], duration: source.duration, resolution: source.resolution as VideoParams['resolution'], generate_audio: source.audio,
             ...(source.method === 'frames' ? { first_frame_url: urls[0], last_frame_url: urls[1] } : { reference_image_urls: urls.filter((_, i) => kinds[i] === 'image'), reference_video_urls: urls.filter((_, i) => kinds[i] === 'video') }) };
-          if (config.video?.provider && VIDEO_MODEL_SPECS[config.video.provider]) await generateNativeVideo(params, config.video, { signal, resumeTaskId: recovery?.task });
+          if (config.video?.provider && (config.video.provider === 'openrouter' || VIDEO_MODEL_SPECS[config.video.provider])) await generateNativeVideo(params, config.video, { signal, resumeTaskId: recovery?.task });
           else await generateVideo(params, config, { signal });
         }
       } } catch (error) {
-        if (source.kind === 'video' && profile?.provider && VIDEO_MODEL_SPECS[profile.provider]) {
+        if (source.kind === 'video' && profile?.provider && (orkasVideo || profile.provider === 'openrouter' || VIDEO_MODEL_SPECS[profile.provider])) {
           const receipt = await readTimelineJson(`${output}.video-task.json`, null) as { phase?: string } | null;
           if (!receipt || receipt.phase === 'preflight') { await fs.rm(claim, { force: true }); if (receipt) await fs.rm(`${output}.video-task.json`, { force: true }); }
+          if ((orkasVideo || profile.provider === 'openrouter') && receipt?.phase === 'terminal') await fs.rm(claim, { force: true });
+        } else if (source.kind === 'image' && profile?.provider === 'orkas' &&
+          !await fs.lstat(`${output}.image-task.json`).then(() => true, error => {
+            if (error.code === 'ENOENT') return false;
+            throw error;
+          })) {
+          await fs.rm(claim, { force: true });
         }
         throw error;
       }
