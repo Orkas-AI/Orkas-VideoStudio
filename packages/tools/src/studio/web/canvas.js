@@ -2342,7 +2342,7 @@
   /** What making a take again on a service costs. Each quote is asked once; pricing again
    *  before a payment asks afresh. */
   const _quoting = new Set();
-  async function _quoteFor(assetId, choice, target = _target(), fresh = false, inputs = undefined, settings = undefined) {
+  async function _quoteFor(assetId, choice, target = _target(), fresh = false, inputs = undefined, settings = undefined, prompt = undefined) {
     if (!_acceptsTarget(target)) return null;
     const { cid, dir } = target;
     const key = _quoteKey(dir, assetId, choice, inputs, settings);
@@ -2354,6 +2354,7 @@
         dir,
         asset: assetId,
         choice: choice || '',
+        ...(typeof prompt === 'string' ? { prompt } : {}),
         ...(inputs ? { inputs } : {}),
         ...(settings ? { settings } : {}),
       }).catch(() => null);
@@ -2366,10 +2367,16 @@
     }
   }
 
+  function _withOrkasEstimate(message, quote) {
+    if (!Number.isSafeInteger(quote.credits_milli)) return message;
+    const estimated = new Intl.NumberFormat(getLang(), { maximumFractionDigits: 3 }).format(quote.credits_milli / 1_000);
+    return message + '\n\n' + t('video_canvas.orkas_estimate', { estimated });
+  }
+
   function _regenerateConfirmMessage(quote, card) {
     if (quote.resume) return t('video_canvas.redo_confirm_resume');
     const where = t(card.results.some((take) => take.used_in > 0) ? 'video_canvas.take.goes_into_videos' : 'video_canvas.take.stays_on_card');
-    return t('video_canvas.take.confirm_own_key', { where });
+    return _withOrkasEstimate(t('video_canvas.take.confirm_own_key', { where }), quote);
   }
 
   /** Once the price is checked and nothing was started, focus goes back to Generate if it was lost:
@@ -2400,7 +2407,7 @@
         uiToast(t('video_canvas.take.prompt_empty'), { variant: 'warning' });
         return;
       }
-      const quote = await _quoteFor(take.asset_id, choice, target, true, inputs, settings);
+      const quote = await _quoteFor(take.asset_id, choice, target, true, inputs, settings, prompt);
       if (!_acceptsTarget(target)) return;
       if (!quote || quote.ok === false) {
         uiToast(_refusalMessage(quote), { variant: 'warning' });
@@ -2419,6 +2426,7 @@
         asset: take.asset_id,
         prompt,
         choice,
+        ...(quote.quote_id ? { quote_id: quote.quote_id, quote_model: quote.model } : {}),
         ...(inputs ? { inputs } : {}),
         ...(settings ? { settings } : {}),
       }).catch(() => null);
@@ -2558,7 +2566,7 @@
 
   function _newShotConfirmMessage(quote) {
     if (quote.resume) return t('video_canvas.redo_confirm_resume');
-    return t('video_canvas.new_shot.confirm_own_key');
+    return _withOrkasEstimate(t('video_canvas.new_shot.confirm_own_key'), quote);
   }
 
   /** Make the new shot the panel shows, after its words are saved and the price confirmed. */
@@ -2593,7 +2601,7 @@
       if (!confirmed || !_acceptsTarget(target)) return;
       _takeAsking.set(key, 'submitting');
       _renderTakePanel();
-      const result = await global.orkas.invoke('videoCanvas.generateDraft', { cid: target.cid, dir: target.dir, id: draft.id }).catch(() => null);
+      const result = await global.orkas.invoke('videoCanvas.generateDraft', { cid: target.cid, dir: target.dir, id: draft.id, ...(quote.quote_id ? { quote_id: quote.quote_id, quote_model: quote.model } : {}) }).catch(() => null);
       if (!_acceptsTarget(target)) return;
       if (!result || result.ok === false) {
         const message = _refusalMessage(result);

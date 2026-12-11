@@ -262,8 +262,10 @@ Configura los proveedores en `~/.config/orkas-video-studio/config.json` (o `$OVS
 | Capacidad | Valores de `provider` | Entorno |
 |---|---|---|
 | Voz (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| Imagen (`ovs image`) | `openai` (cualquier endpoint compatible con OpenAI, incluido Seedream), `gemini`, `minimax` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| Vídeo (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Imagen (`ovs image`) | `openai` (cualquier endpoint compatible con OpenAI, incluido Seedream), `gemini`, `minimax`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Vídeo (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+
+Para usar la API pública de Orkas, selecciona `orkas` en `image.provider` o `video.provider` y configura `ORKAS_API_KEY`. Para vídeo, consulta el coste con `ovs video --quote`. Una vez aprobado, genera con el mismo modelo, los mismos ajustes y `--quote-id`.
 
 Puedes inspeccionar una configuración sin hacer ninguna llamada de pago:
 

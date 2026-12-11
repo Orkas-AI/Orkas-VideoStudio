@@ -1,3 +1,4 @@
+import { estimateOrkasVideo, orkasVideoModels } from './orkas.js';
 import { recordedReferences, writeGenerationRecord } from '../generation-record.js';
 import { generateNativeVideo } from './native.js';
 import { writeFileSync } from 'node:fs';
@@ -42,6 +43,7 @@ export interface VideoParams {
   prompt: string;
   output: string;
   model?: string;
+  quote_id?: string;
   /** Optional first-frame reference as a PUBLIC image URL (image-to-video). */
   image_url?: string;
   first_frame_url?: string;
@@ -322,6 +324,7 @@ function resolveVideoProvider(provider: VideoProviderConfig['provider']): VideoP
  * will accept, for provider-aware plan checks. Throws on an unknown provider.
  */
 export function videoProviderLimits(cfg?: VideoProviderConfig): VideoProviderLimits {
+  if (cfg?.provider === 'orkas') return { provider: 'orkas', ratios: [...PLAN_RATIOS, 'adaptive'], durations: { min: 1, max: 30 }, operations: ['generate'] };
   if (cfg?.provider && VIDEO_MODEL_SPECS[cfg.provider] && (cfg.provider !== 'doubao' || Boolean(cfg.model && videoModelSpec('doubao', cfg.model)))) {
     const spec = videoModelSpec(cfg.provider, cfg.model ?? VIDEO_MODEL_SPECS[cfg.provider][0].id);
     if (!spec) throw new Error('Select a supported video model before validating its plan.');
@@ -382,6 +385,7 @@ export async function generateVideo(params: VideoParams, config: OvsConfig = loa
   if (!cfg?.api_key) {
     throw new Error('No video provider configured. Set video.provider and video.api_key (doubao, atlas, or muapi), or use OVS_VIDEO_API_KEY; MuAPI also supports MUAPI_API_KEY.');
   }
+  if (cfg.provider === 'orkas') return generateNativeVideo(params, cfg, opts);
   if ((cfg.provider && VIDEO_MODEL_SPECS[cfg.provider] && cfg.provider !== 'doubao') || params.first_frame_url || params.last_frame_url || (params.model ?? cfg.model ?? '').includes('seedance-2-5')) return generateNativeVideo(params, cfg, opts);
   const now = opts.now ?? Date.now;
   const interval = opts.pollIntervalMs ?? POLL_INTERVAL_MS;
@@ -450,8 +454,14 @@ export async function generateVideo(params: VideoParams, config: OvsConfig = loa
   }
 }
 
+export async function estimateVideo(params: Omit<VideoParams, 'output'>, config: OvsConfig = loadConfig(), signal?: AbortSignal) {
+  if (config.video?.provider !== 'orkas') throw new Error('Video quotes are available with the Orkas video provider.');
+  return estimateOrkasVideo(params, config.video, signal);
+}
+
 /** Read-only provider capabilities for callers preparing a bounded native request. */
 export function models(config: OvsConfig = loadConfig()) {
+  if (config.video?.provider === 'orkas') return orkasVideoModels(config.video);
   const provider = config.video?.provider ?? 'doubao';
   return { provider, model: config.video?.model ?? VIDEO_MODEL_SPECS[provider]?.[0]?.id ?? null, models: VIDEO_MODEL_SPECS[provider] ?? [], legacy_limits: VIDEO_MODEL_SPECS[provider] ? undefined : videoProviderLimits(config.video) };
 }

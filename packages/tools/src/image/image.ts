@@ -1,10 +1,14 @@
 import { request } from 'undici';
+import { createHash, randomUUID } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
+import { downloadOrkasAsset, orkasEndpoint, orkasJson } from '../orkas-api.js';
 import { writeGenerationRecord } from '../generation-record.js';
-import { closeSync, lstatSync, openSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { closeSync, fstatSync, lstatSync, openSync, readFileSync, readSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { loadConfig, ensureParentDir, fetchWithTimeout, parseProviderJson, postJson, RequestTimeoutError } from '@orkas/video-studio-core';
+import { loadConfig, ensureParentDir, fetchWithTimeout, parseProviderJson, postJson, ProviderHttpError, RequestTimeoutError } from '@orkas/video-studio-core';
 import type { OvsConfig, ImageProviderConfig } from '@orkas/video-studio-core';
 
+export const ORKAS_IMAGE_REFERENCE_LIMIT = 4;
 const IMAGE_TIMEOUT_MS = 120_000;
 const H3_TIMEOUT_MS = 600_000;
 const H3_DEFAULT_MODEL = 'MiniMax-H3-Image';
@@ -309,7 +313,7 @@ export interface ImageResult {
 }
 
 /** Generate an image with the configured BYO image provider. */
-export async function generateImage(params: ImageParams, config: OvsConfig = loadConfig()): Promise<ImageResult> {
+export async function generateImage(params: ImageParams, config: OvsConfig = loadConfig(), options: { signal?: AbortSignal } = {}): Promise<ImageResult> {
   const cfg = config.image;
   if (!cfg?.api_key) {
     throw new Error('No image provider configured. Set image.provider/base_url/api_key in config, or OVS_IMAGE_* env vars.');
@@ -331,7 +335,7 @@ export async function generateImage(params: ImageParams, config: OvsConfig = loa
     throw new Error('The image output could not be claimed; fix --out before generating. No image request was sent.', { cause: error });
   }
   try {
-    return await generateClaimedImage(params, settings, provider, outputExists(params.output));
+    return await generateClaimedImage(params, settings, provider, outputExists(params.output), options.signal);
   } finally { closeSync(lock); unlinkSync(lockPath); }
 }
 
@@ -339,9 +343,11 @@ function outputExists(output: string): boolean {
   try { lstatSync(output); return true; } catch { return false; }
 }
 
-async function generateClaimedImage(params: ImageParams, cfg: ImageProviderConfig, provider: string, existedAtStart: boolean): Promise<ImageResult> {
+async function generateClaimedImage(params: ImageParams, cfg: ImageProviderConfig, provider: string, existedAtStart: boolean, signal?: AbortSignal): Promise<ImageResult> {
   let buf: Buffer;
-  if (provider === 'gemini') {
+  if (provider === 'orkas') {
+    buf = await generateOrkasImage(params, cfg, signal);
+  } else if (provider === 'gemini') {
     const req = buildGeminiImageRequest(cfg, params);
     const references = [
       ...(params.reference_images ?? []).map((path) => ({ kind: 'local' as const, value: path })),
@@ -385,8 +391,114 @@ async function generateClaimedImage(params: ImageParams, cfg: ImageProviderConfi
     );
   }
   await writeGenerationRecord(params.output, { kind: 'image', prompt: params.prompt,
-    model: `${provider}/${params.model ?? cfg.model ?? (provider === 'gemini' ? 'gemini-2.0-flash-preview-image-generation' : 'gpt-image-1')}`,
+    model: `${provider}/${params.model ?? cfg.model ?? (provider === 'gemini' ? 'gemini-2.0-flash-preview-image-generation' : provider === 'orkas' ? 'default' : 'gpt-image-1')}`,
     request: { size: params.size ?? '1024x1024', negative_prompt: params.negative_prompt, reference_bindings: params.reference_bindings, ...(params.reference_image_urls?.length ? { reference_image_urls: params.reference_image_urls } : {}) },
     reference_files: params.reference_images?.map(file => ({ path: resolve(file), role: 'reference' })) });
+  if (provider === 'orkas') rmSync(orkasImageReceipt(params.output), { force: true });
   return { output: resolve(params.output), bytes: buf.byteLength, ...metadata };
+}
+
+
+function orkasImageReceipt(output: string) { return resolve(output) + '.image-task.json'; }
+
+function readOrkasReference(path: string): Buffer {
+  const fd = openSync(path, 'r');
+  try {
+    const stat = fstatSync(fd);
+    const maxBytes = 24 * 1024 * 1024 - 64; // Orkas caps each encoded reference at 32 MiB.
+    if (!stat.isFile() || stat.size > maxBytes) throw new Error('Use an image file within the Orkas reference size limit.');
+    const bytes = Buffer.alloc(stat.size + 1);
+    let count = 0;
+    while (count < bytes.length) {
+      const read = readSync(fd, bytes, count, bytes.length - count, null);
+      if (!read) break;
+      count += read;
+    }
+    if (count !== stat.size) throw new Error('The reference image changed while it was read.');
+    return bytes.subarray(0, count);
+  } finally { closeSync(fd); }
+}
+
+async function generateOrkasImage(params: ImageParams, config: ImageProviderConfig, signal?: AbortSignal): Promise<Buffer> {
+  const endpoint = orkasEndpoint(config);
+  if (params.model !== undefined || config.model !== undefined) {
+    throw new Error('Orkas image generation uses the service default. Remove the configured image model.');
+  }
+  const local = params.reference_images ?? [], remote = params.reference_image_urls ?? [];
+  if (local.length + remote.length > ORKAS_IMAGE_REFERENCE_LIMIT) throw new Error('Orkas accepts up to four reference images.');
+  for (const raw of remote) {
+    const url = new URL(raw);
+    if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Use public HTTPS image references.');
+  }
+  const references: string[] = [];
+  const maxEncodedLength = 64 * 1024 * 1024;
+  let encodedLength = remote.reduce((total, value) => total + value.length, 0);
+  if (encodedLength > maxEncodedLength) throw new Error('The Orkas reference images exceed the combined size limit.');
+  for (const path of local) {
+    const bytes = readOrkasReference(path);
+    const ref = `data:${validateGeneratedImage(bytes).mime_type};base64,${bytes.toString('base64')}`;
+    encodedLength += ref.length;
+    if (encodedLength > maxEncodedLength) throw new Error('The Orkas reference images exceed the combined size limit.');
+    references.push(ref);
+  }
+  references.push(...remote);
+  const body = {
+    prompt: normalizedPrompt(params), size: params.size ?? '1024x1024', response_format: 'url', async: true,
+    ...(references.length ? { reference_images: references } : {}),
+  };
+  const signature = createHash('sha256').update(endpoint.base).update(JSON.stringify(body)).digest('hex');
+  const receipt = orkasImageReceipt(params.output);
+  let previous: { signature?: string; id?: string; key?: string } | undefined;
+  try {
+    if (lstatSync(receipt).size > 4096) throw new Error('Invalid Orkas image task receipt.');
+    previous = JSON.parse(readFileSync(receipt, 'utf8'));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+  }
+  let id = previous?.id;
+  if (previous && (previous.signature !== signature || typeof previous.key !== 'string' || !previous.key ||
+      (id !== undefined && (typeof id !== 'string' || !id || id.length > 128)))) {
+    throw new Error('Inspect the existing Orkas image task receipt before submitting another generation to this file.');
+  }
+  if (!id) {
+    signal?.throwIfAborted();
+    const key = previous?.key ?? randomUUID();
+    if (!previous) writeFileSync(receipt, JSON.stringify({ signature, key }), { flag: 'wx', mode: 0o600 });
+    let created;
+    try {
+      created = await orkasJson(endpoint, '/images/generations', { body, signal, idempotencyKey: key });
+    } catch (error) {
+      if (!previous && error instanceof ProviderHttpError && [400, 401, 402, 403, 413, 422, 429].includes(error.status)) rmSync(receipt, { force: true });
+      throw error;
+    }
+    if (typeof created.id !== 'string' || !created.id || created.id.length > 128) {
+      throw new Error('Orkas did not return an image task ID. Inspect the receipt before trying again.');
+    }
+    id = created.id;
+    const temporary = receipt + '.' + randomUUID();
+    try {
+      writeFileSync(temporary, JSON.stringify({ signature, key, id }), { flag: 'wx', mode: 0o600 });
+      renameSync(temporary, receipt);
+    } finally { rmSync(temporary, { force: true }); }
+  }
+  const deadline = Date.now() + 10 * 60_000;
+  while (Date.now() < deadline) {
+    const result = await orkasJson(endpoint, '/images/generations/' + encodeURIComponent(id), { signal, maxBytes: 32 * 1024 * 1024 });
+    switch (result.status) {
+      case 'succeeded': case 'success': case 'completed': case 'done': {
+        const item = Array.isArray(result.data) ? result.data[0] : undefined;
+        if (typeof item?.b64_json === 'string') return Buffer.from(item.b64_json, 'base64');
+        if (typeof item?.url === 'string') return downloadOrkasAsset(item.url, signal, 32 * 1024 * 1024);
+        throw new Error('The Orkas image task returned no image.');
+      }
+      case 'queued': case 'pending': case 'processing': case 'running':
+        await delay(Math.min(3_000, Math.max(1, deadline - Date.now())), undefined, { signal });
+        break;
+      case 'failed': case 'cancelled': case 'canceled':
+        rmSync(receipt, { force: true });
+        throw new Error('Orkas could not complete the image task.');
+      default: throw new Error('The Orkas image task could not be completed. Inspect its receipt before trying again.');
+    }
+  }
+  throw new Error('The Orkas image task is still pending. Run the same request to collect its result.');
 }

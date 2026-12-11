@@ -262,8 +262,10 @@ ovs studio --production ./lamp-ad --agent claude    # canvas with its own Claude
 | 機能 | `provider` の値 | 環境変数 |
 |---|---|---|
 | 音声合成（`ovs speak`） | `openai`、`openai-compatible`、`doubao`、`minimax`、`aliyun`（Qwen / CosyVoice）、`google`、`elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| 画像（`ovs image`） | `openai`（Seedream を含む任意の OpenAI 互換エンドポイント）、`gemini`、`minimax` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| 動画（`ovs video`） | `doubao`（Seedance）、`minimax`、`vidu`、`kling`、`google`（Veo）、`google-cloud`（Veo）、`runway`、`aliyun`（Wan）、`atlas`、`muapi` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| 画像（`ovs image`） | `openai`（Seedream を含む任意の OpenAI 互換エンドポイント）、`gemini`、`minimax`、`orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| 動画（`ovs video`） | `doubao`（Seedance）、`minimax`、`vidu`、`kling`、`google`（Veo）、`google-cloud`（Veo）、`runway`、`aliyun`（Wan）、`atlas`、`muapi`、`orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+
+Orkas の公開 API を使うには、`image.provider` または `video.provider` に `orkas` を指定し、`ORKAS_API_KEY` を設定します。動画は `ovs video --quote` で見積もりを取得し、費用の承認後、同じモデルと設定に `--quote-id` を付けて生成します。
 
 有料の呼び出しを一切行わずに、設定を確認できます。
 

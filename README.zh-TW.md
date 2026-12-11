@@ -262,8 +262,10 @@ ovs studio --production ./lamp-ad --agent claude    # canvas with its own Claude
 | 能力 | `provider` 值 | 環境變數 |
 |---|---|---|
 | 語音（`ovs speak`） | `openai`、`openai-compatible`、`doubao`、`minimax`、`aliyun`（Qwen / CosyVoice）、`google`、`elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| 圖片（`ovs image`） | `openai`（任何 OpenAI 相容端點，包括 Seedream）、`gemini`、`minimax` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| 影片（`ovs video`） | `doubao`（Seedance）、`minimax`、`vidu`、`kling`、`google`（Veo）、`google-cloud`（Veo）、`runway`、`aliyun`（Wan）、`atlas`、`muapi` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| 圖片（`ovs image`） | `openai`（任何 OpenAI 相容端點，包括 Seedream）、`gemini`、`minimax`、`orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| 影片（`ovs video`） | `doubao`（Seedance）、`minimax`、`vidu`、`kling`、`google`（Veo）、`google-cloud`（Veo）、`runway`、`aliyun`（Wan）、`atlas`、`muapi`、`orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+
+使用 Orkas 公開 API 時，將 `image.provider` 或 `video.provider` 設為 `orkas`，並設定 `ORKAS_API_KEY`。影片先以 `ovs video --quote` 取得估價，確認費用後，使用相同模型、參數及 `--quote-id` 生成。
 
 你可以在不發出任何付費呼叫的情況下檢查設定：
 

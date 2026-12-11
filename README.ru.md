@@ -262,8 +262,10 @@ ovs studio --production ./lamp-ad --agent claude    # canvas with its own Claude
 | Возможность | Значения `provider` | Переменные окружения |
 |---|---|---|
 | Речь (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| Изображения (`ovs image`) | `openai` (любой эндпоинт, совместимый с OpenAI, включая Seedream), `gemini`, `minimax` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| Видео (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Изображения (`ovs image`) | `openai` (любой эндпоинт, совместимый с OpenAI, включая Seedream), `gemini`, `minimax`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Видео (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+
+Для публичного API Orkas выберите `orkas` в `image.provider` или `video.provider` и задайте `ORKAS_API_KEY`. Для видео запросите оценку командой `ovs video --quote`. После подтверждения стоимости используйте ту же модель и параметры вместе с `--quote-id`.
 
 Конфигурацию можно проверить, не делая платных вызовов:
 
