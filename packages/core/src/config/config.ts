@@ -18,13 +18,13 @@ export interface TtsProviderConfig {
   format?: string;
 }
 export interface ImageProviderConfig {
-  provider?: 'openai' | 'gemini' | 'doubao' | 'minimax' | 'orkas';
+  provider?: 'openai' | 'gemini' | 'doubao' | 'minimax' | 'openrouter' | 'orkas';
   base_url?: string;
   api_key?: string;
   model?: string;
 }
 export interface VideoProviderConfig {
-  provider?: 'doubao' | 'atlas' | 'muapi' | 'minimax' | 'vidu' | 'kling' | 'google' | 'google-cloud' | 'runway' | 'aliyun' | 'orkas';
+  provider?: 'doubao' | 'atlas' | 'muapi' | 'minimax' | 'vidu' | 'kling' | 'google' | 'google-cloud' | 'runway' | 'aliyun' | 'openrouter' | 'orkas';
   workspace_id?: string;
   region?: string;
   base_url?: string;
@@ -39,14 +39,14 @@ export interface OvsConfig {
 
 /**
  * Lower-case and trim a provider name so `MuAPI` / ` muapi ` select the same
- * adapter. Unknown names are passed through, not rejected: the video adapter
- * reports them when a video is actually requested, so a typo in
- * `video.provider` cannot break the image / TTS commands that share this config.
+ * adapter. Unknown names are passed through, not rejected: the provider adapter
+ * reports them when generation is actually requested, so a typo in one
+ * provider's name cannot break the other commands that share this config.
  */
-function normalizeVideoProvider(value: unknown): VideoProviderConfig['provider'] | undefined {
+function normalizeProvider<T extends string>(value: unknown): T | undefined {
   if (value === undefined || value === null) return undefined;
   const normalized = String(value).trim().toLowerCase();
-  return normalized ? (normalized as VideoProviderConfig['provider']) : undefined;
+  return normalized ? (normalized as T) : undefined;
 }
 
 /** Config file location: $OVS_CONFIG_DIR/config.json, else ~/.config/orkas-video-studio/config.json */
@@ -87,27 +87,39 @@ export function loadConfig(): OvsConfig {
     ...(process.env.OVS_TTS_VOICE ? { voice: process.env.OVS_TTS_VOICE } : {}),
     ...(process.env.OVS_TTS_FORMAT ? { format: process.env.OVS_TTS_FORMAT } : {}),
   };
-  const imageProvider = process.env.OVS_IMAGE_PROVIDER || fromFile.image?.provider;
-  const imageApiKey = imageProvider === 'orkas' ? process.env.ORKAS_API_KEY || process.env.OVS_IMAGE_API_KEY : process.env.OVS_IMAGE_API_KEY;
+  const configuredImageProvider = normalizeProvider<ImageProviderConfig['provider'] & string>(process.env.OVS_IMAGE_PROVIDER);
+  const fileImageProvider = normalizeProvider<ImageProviderConfig['provider'] & string>(fromFile.image?.provider);
+  const effectiveImageProvider = configuredImageProvider ?? fileImageProvider;
+  // OPENROUTER_API_KEY is intentionally opt-in (same rule as MUAPI_API_KEY):
+  // an unrelated key in the shell must never turn a provider-less config into
+  // a billable OpenRouter request. When OpenRouter is explicitly selected its
+  // vendor key wins over the generic OVS_IMAGE_API_KEY.
+  const imageApiKey = effectiveImageProvider === 'openrouter'
+    ? process.env.OPENROUTER_API_KEY || process.env.OVS_IMAGE_API_KEY
+    : effectiveImageProvider === 'orkas'
+      ? process.env.ORKAS_API_KEY || process.env.OVS_IMAGE_API_KEY
+      : process.env.OVS_IMAGE_API_KEY;
   const image: ImageProviderConfig = {
     ...fromFile.image,
-    ...(process.env.OVS_IMAGE_PROVIDER ? { provider: process.env.OVS_IMAGE_PROVIDER as ImageProviderConfig['provider'] } : {}),
+    ...(effectiveImageProvider ? { provider: effectiveImageProvider } : {}),
     ...(process.env.OVS_IMAGE_BASE_URL ? { base_url: process.env.OVS_IMAGE_BASE_URL } : {}),
     ...(imageApiKey ? { api_key: imageApiKey } : {}),
     ...(process.env.OVS_IMAGE_MODEL ? { model: process.env.OVS_IMAGE_MODEL } : {}),
   };
-  const configuredVideoProvider = normalizeVideoProvider(process.env.OVS_VIDEO_PROVIDER);
-  const fileVideoProvider = normalizeVideoProvider(fromFile.video?.provider);
+  const configuredVideoProvider = normalizeProvider<VideoProviderConfig['provider'] & string>(process.env.OVS_VIDEO_PROVIDER);
+  const fileVideoProvider = normalizeProvider<VideoProviderConfig['provider'] & string>(fromFile.video?.provider);
   const effectiveVideoProvider = configuredVideoProvider ?? fileVideoProvider;
-  // MUAPI_API_KEY is intentionally opt-in: an unrelated key in the shell must
-  // never change a provider-less config into a billable MuAPI request.
-  // When MuAPI is explicitly selected, its vendor-specific key wins over the
-  // generic key so a stale OVS_VIDEO_API_KEY cannot silently cause a 401.
+  // MUAPI_API_KEY / OPENROUTER_API_KEY are intentionally opt-in: an unrelated
+  // key in the shell must never change a provider-less config into a billable
+  // request. When the vendor is explicitly selected, its vendor-specific key
+  // wins over the generic key so a stale OVS_VIDEO_API_KEY cannot silently 401.
   const videoApiKey = effectiveVideoProvider === 'muapi'
     ? process.env.MUAPI_API_KEY || process.env.OVS_VIDEO_API_KEY
-    : effectiveVideoProvider === 'orkas'
-      ? process.env.ORKAS_API_KEY || process.env.OVS_VIDEO_API_KEY
-      : process.env.OVS_VIDEO_API_KEY;
+    : effectiveVideoProvider === 'openrouter'
+      ? process.env.OPENROUTER_API_KEY || process.env.OVS_VIDEO_API_KEY
+      : effectiveVideoProvider === 'orkas'
+        ? process.env.ORKAS_API_KEY || process.env.OVS_VIDEO_API_KEY
+        : process.env.OVS_VIDEO_API_KEY;
   const video: VideoProviderConfig = {
     ...fromFile.video,
     ...(effectiveVideoProvider ? { provider: effectiveVideoProvider } : {}),

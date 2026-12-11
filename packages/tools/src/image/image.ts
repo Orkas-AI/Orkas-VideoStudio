@@ -2,10 +2,11 @@ import { request } from 'undici';
 import { createHash, randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { downloadOrkasAsset, orkasEndpoint, orkasJson } from '../orkas-api.js';
+import { downloadOpenRouterAsset, openRouterEndpoint, openRouterImageReference } from '../openrouter.js';
 import { writeGenerationRecord } from '../generation-record.js';
 import { closeSync, fstatSync, lstatSync, openSync, readFileSync, readSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { loadConfig, ensureParentDir, fetchWithTimeout, parseProviderJson, postJson, ProviderHttpError, RequestTimeoutError } from '@orkas/video-studio-core';
+import { loadConfig, ensureParentDir, fetchAndReadWithTimeout, fetchWithTimeout, parseProviderJson, postJson, ProviderHttpError, readResponseBytes, RequestTimeoutError } from '@orkas/video-studio-core';
 import type { OvsConfig, ImageProviderConfig } from '@orkas/video-studio-core';
 
 export const ORKAS_IMAGE_REFERENCE_LIMIT = 4;
@@ -65,6 +66,7 @@ export interface ProviderRequest {
 }
 
 const DEFAULT_GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta';
+const OPENROUTER_DEFAULT_MODEL = 'black-forest-labs/flux.2-klein-4b';
 const IMAGE_REFERENCE_ROLE_SET = new Set<string>(IMAGE_REFERENCE_ROLES);
 const MAX_IMAGE_REFERENCES = 4;
 
@@ -188,6 +190,38 @@ export function buildGeminiImageRequest(cfg: ImageProviderConfig, p: ImageParams
       generationConfig: { responseModalities: ['IMAGE'] },
     },
   };
+}
+
+/** OpenRouter image generation (`POST {base}/images`, OpenAI-compatible response).
+ *  Unlike the plain OpenAI-compatible route this accepts `input_references`
+ *  (local data-URIs and remote URLs), so reference images are forwarded. */
+export function buildOpenRouterImageRequest(cfg: ImageProviderConfig, p: ImageParams): ProviderRequest {
+  const { base, headers } = openRouterEndpoint(cfg);
+  return {
+    url: `${base}/images`,
+    headers,
+    body: {
+      model: p.model ?? cfg.model ?? OPENROUTER_DEFAULT_MODEL,
+      prompt: normalizedPrompt(p),
+      size: p.size,
+      n: 1,
+      response_format: 'b64_json',
+    },
+  };
+}
+
+function openRouterInputReferences(p: ImageParams) {
+  const refs = [];
+  for (const path of p.reference_images ?? []) {
+    const buf = readReferenceImage(path, 12 * 1024 * 1024);
+    const { mime_type } = validateGeneratedImage(buf);
+    refs.push(openRouterImageReference(`data:${mime_type};base64,${buf.toString('base64')}`));
+  }
+  for (const url of p.reference_image_urls ?? []) {
+    if (url.length > 8192 || /^data:/i.test(url)) throw new Error('Use a public URL for remote OpenRouter image references.');
+    refs.push(openRouterImageReference(url));
+  }
+  return refs;
 }
 
 // fetch gives up waiting for headers after five minutes, so H3 goes through undici directly.
@@ -365,6 +399,19 @@ async function generateClaimedImage(params: ImageParams, cfg: ImageProviderConfi
     }
     const resp = await postJson(req.url, req.body, req.headers, IMAGE_TIMEOUT_MS);
     buf = decodeGemini(resp);
+  } else if (provider === 'openrouter') {
+    const req = buildOpenRouterImageRequest(cfg, params);
+    const inputReferences = openRouterInputReferences(params);
+    if (inputReferences.length) req.body.input_references = inputReferences;
+    const maxImageBytes = 32 * 1024 * 1024;
+    const image = await fetchAndReadWithTimeout(req.url, { method: 'POST', headers: req.headers,
+      body: JSON.stringify(req.body), redirect: 'error', signal, timeoutMs: IMAGE_TIMEOUT_MS }, async (res, deadline) => {
+      if (!res.ok) { await res.body?.cancel(); throw new ProviderHttpError(res.status); }
+      return (JSON.parse((await readResponseBytes(res, 2 * maxImageBytes, deadline)).toString('utf8')) as OpenAIImageResp).data?.[0];
+    });
+    if (typeof image?.b64_json === 'string' && image.b64_json.length <= Math.ceil(maxImageBytes / 3) * 4) buf = Buffer.from(image.b64_json, 'base64');
+    else if (typeof image?.url === 'string') buf = await downloadOpenRouterAsset(image.url, signal, maxImageBytes);
+    else throw new Error('OpenRouter returned no usable image.');
   } else {
     if (params.reference_images?.length || params.reference_image_urls?.length) {
       throw new Error('image: this OpenAI-compatible generation route does not support reference images; use Gemini or omit references');
@@ -391,7 +438,7 @@ async function generateClaimedImage(params: ImageParams, cfg: ImageProviderConfi
     );
   }
   await writeGenerationRecord(params.output, { kind: 'image', prompt: params.prompt,
-    model: `${provider}/${params.model ?? cfg.model ?? (provider === 'gemini' ? 'gemini-2.0-flash-preview-image-generation' : provider === 'orkas' ? 'default' : 'gpt-image-1')}`,
+    model: `${provider}/${params.model ?? cfg.model ?? (provider === 'gemini' ? 'gemini-2.0-flash-preview-image-generation' : provider === 'openrouter' ? OPENROUTER_DEFAULT_MODEL : provider === 'orkas' ? 'default' : 'gpt-image-1')}`,
     request: { size: params.size ?? '1024x1024', negative_prompt: params.negative_prompt, reference_bindings: params.reference_bindings, ...(params.reference_image_urls?.length ? { reference_image_urls: params.reference_image_urls } : {}) },
     reference_files: params.reference_images?.map(file => ({ path: resolve(file), role: 'reference' })) });
   if (provider === 'orkas') rmSync(orkasImageReceipt(params.output), { force: true });
@@ -401,12 +448,11 @@ async function generateClaimedImage(params: ImageParams, cfg: ImageProviderConfi
 
 function orkasImageReceipt(output: string) { return resolve(output) + '.image-task.json'; }
 
-function readOrkasReference(path: string): Buffer {
+function readReferenceImage(path: string, maxBytes: number): Buffer {
   const fd = openSync(path, 'r');
   try {
     const stat = fstatSync(fd);
-    const maxBytes = 24 * 1024 * 1024 - 64; // Orkas caps each encoded reference at 32 MiB.
-    if (!stat.isFile() || stat.size > maxBytes) throw new Error('Use an image file within the Orkas reference size limit.');
+    if (!stat.isFile() || stat.size > maxBytes) throw new Error('Use an image file within the provider reference size limit.');
     const bytes = Buffer.alloc(stat.size + 1);
     let count = 0;
     while (count < bytes.length) {
@@ -435,7 +481,7 @@ async function generateOrkasImage(params: ImageParams, config: ImageProviderConf
   let encodedLength = remote.reduce((total, value) => total + value.length, 0);
   if (encodedLength > maxEncodedLength) throw new Error('The Orkas reference images exceed the combined size limit.');
   for (const path of local) {
-    const bytes = readOrkasReference(path);
+    const bytes = readReferenceImage(path, 24 * 1024 * 1024 - 64); // Orkas caps each encoded reference at 32 MiB.
     const ref = `data:${validateGeneratedImage(bytes).mime_type};base64,${bytes.toString('base64')}`;
     encodedLength += ref.length;
     if (encodedLength > maxEncodedLength) throw new Error('The Orkas reference images exceed the combined size limit.');

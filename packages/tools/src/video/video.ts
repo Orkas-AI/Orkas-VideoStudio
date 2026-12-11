@@ -1,3 +1,5 @@
+import { OPENROUTER_DURATION, openRouterVideoModels } from '../openrouter.js';
+export { buildOpenRouterCreateRequest } from '../openrouter.js';
 import { estimateOrkasVideo, orkasVideoModels } from './orkas.js';
 import { recordedReferences, writeGenerationRecord } from '../generation-record.js';
 import { generateNativeVideo } from './native.js';
@@ -228,10 +230,10 @@ interface MuapiPollResp {
   outputs?: unknown;
   error?: unknown;
 }
-
 interface ProviderPollState {
   status?: string;
   outputUrl?: string;
+
 }
 
 export type VideoProvider = 'doubao' | 'atlas' | 'muapi';
@@ -313,6 +315,8 @@ const VIDEO_PROVIDER_ADAPTERS: Record<VideoProvider, VideoProviderAdapter> = {
   },
 };
 
+export const OPENROUTER_LIMITS: VideoProviderLimits = { provider: 'openrouter', ratios: PLAN_RATIOS, durations: OPENROUTER_DURATION, operations: ['generate'] };
+
 function resolveVideoProvider(provider: VideoProviderConfig['provider']): VideoProvider {
   if (provider === undefined) return 'doubao';
   if (provider === 'doubao' || provider === 'atlas' || provider === 'muapi') return provider;
@@ -324,6 +328,7 @@ function resolveVideoProvider(provider: VideoProviderConfig['provider']): VideoP
  * will accept, for provider-aware plan checks. Throws on an unknown provider.
  */
 export function videoProviderLimits(cfg?: VideoProviderConfig): VideoProviderLimits {
+  if (cfg?.provider === 'openrouter') return OPENROUTER_LIMITS;
   if (cfg?.provider === 'orkas') return { provider: 'orkas', ratios: [...PLAN_RATIOS, 'adaptive'], durations: { min: 1, max: 30 }, operations: ['generate'] };
   if (cfg?.provider && VIDEO_MODEL_SPECS[cfg.provider] && (cfg.provider !== 'doubao' || Boolean(cfg.model && videoModelSpec('doubao', cfg.model)))) {
     const spec = videoModelSpec(cfg.provider, cfg.model ?? VIDEO_MODEL_SPECS[cfg.provider][0].id);
@@ -383,9 +388,9 @@ export function validateDownloadedVideo(buffer: Buffer): void {
 export async function generateVideo(params: VideoParams, config: OvsConfig = loadConfig(), opts: GenerateVideoOpts = {}): Promise<VideoResult> {
   const cfg = config.video;
   if (!cfg?.api_key) {
-    throw new Error('No video provider configured. Set video.provider and video.api_key (doubao, atlas, or muapi), or use OVS_VIDEO_API_KEY; MuAPI also supports MUAPI_API_KEY.');
+    throw new Error('No video provider configured. Set video.provider and video.api_key (doubao, atlas, muapi, or openrouter), or use OVS_VIDEO_API_KEY; MuAPI also supports MUAPI_API_KEY and OpenRouter supports OPENROUTER_API_KEY.');
   }
-  if (cfg.provider === 'orkas') return generateNativeVideo(params, cfg, opts);
+  if (cfg.provider === 'orkas' || cfg.provider === 'openrouter') return generateNativeVideo(params, cfg, opts);
   if ((cfg.provider && VIDEO_MODEL_SPECS[cfg.provider] && cfg.provider !== 'doubao') || params.first_frame_url || params.last_frame_url || (params.model ?? cfg.model ?? '').includes('seedance-2-5')) return generateNativeVideo(params, cfg, opts);
   const now = opts.now ?? Date.now;
   const interval = opts.pollIntervalMs ?? POLL_INTERVAL_MS;
@@ -399,6 +404,7 @@ export async function generateVideo(params: VideoParams, config: OvsConfig = loa
 
   const base = providerBase(cfg, adapter.defaultBase);
   const authHeaders = adapter.authHeaders(cfg);
+  const pollUrl = adapter.pollUrl(base, id);
   const start = now();
   let consecutivePollTimeouts = 0;
 
@@ -406,7 +412,7 @@ export async function generateVideo(params: VideoParams, config: OvsConfig = loa
     if (now() - start > TASK_TIMEOUT_MS) throw new Error(`video: task ${id} timed out after ${TASK_TIMEOUT_MS}ms`);
     let response: unknown;
     try {
-      response = await getJson(adapter.pollUrl(base, id), authHeaders, POLL_TIMEOUT_MS, CONTROL_RESPONSE_POLICY);
+      response = await getJson(pollUrl, authHeaders, POLL_TIMEOUT_MS, CONTROL_RESPONSE_POLICY);
     } catch (error) {
       // A timed-out query says nothing about the accepted task's outcome.
       // Retry only its GET, bounded by the existing overall task deadline.
@@ -429,8 +435,7 @@ export async function generateVideo(params: VideoParams, config: OvsConfig = loa
     const succeeded = status === 'succeeded' || status === 'completed';
     if (succeeded) {
       if (!poll.outputUrl) throw new Error(`video: task ${id} succeeded but returned no usable video_url`);
-      const url = poll.outputUrl;
-      const dl = await fetchWithTimeout(url, { method: 'GET', timeoutMs: DOWNLOAD_TIMEOUT_MS });
+      const dl = await fetchWithTimeout(poll.outputUrl, { method: 'GET', timeoutMs: DOWNLOAD_TIMEOUT_MS });
       if (!dl.ok) throw new Error(`video download failed with HTTP ${dl.status}`);
       const buf = Buffer.from(await dl.arrayBuffer());
       validateDownloadedVideo(buf);
@@ -462,6 +467,7 @@ export async function estimateVideo(params: Omit<VideoParams, 'output'>, config:
 /** Read-only provider capabilities for callers preparing a bounded native request. */
 export function models(config: OvsConfig = loadConfig()) {
   if (config.video?.provider === 'orkas') return orkasVideoModels(config.video);
+  if (config.video?.provider === 'openrouter') return openRouterVideoModels(config.video);
   const provider = config.video?.provider ?? 'doubao';
   return { provider, model: config.video?.model ?? VIDEO_MODEL_SPECS[provider]?.[0]?.id ?? null, models: VIDEO_MODEL_SPECS[provider] ?? [], legacy_limits: VIDEO_MODEL_SPECS[provider] ? undefined : videoProviderLimits(config.video) };
 }

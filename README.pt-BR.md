@@ -262,8 +262,8 @@ Configure os provedores em `~/.config/orkas-video-studio/config.json` (ou `$OVS_
 | Recurso | Valores de `provider` | Ambiente |
 |---|---|---|
 | Fala (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| Imagem (`ovs image`) | `openai` (qualquer endpoint compatível com OpenAI, incluindo o Seedream), `gemini`, `minimax`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| Vídeo (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Imagem (`ovs image`) | `openai` (qualquer endpoint compatível com OpenAI, incluindo o Seedream), `gemini`, `minimax`, `openrouter`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Vídeo (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 Para usar a API pública do Orkas, escolha `orkas` em `image.provider` ou `video.provider` e configure `ORKAS_API_KEY`. Para vídeo, consulte o custo com `ovs video --quote`. Após a aprovação, gere com o mesmo modelo, as mesmas configurações e `--quote-id`.
 
@@ -285,6 +285,7 @@ Alguns provedores precisam de mais algumas configurações:
 - **Fala via WebSocket** passa por `tts.proxy_url` somente quando você o configura.
 - **Referências de vídeo** são passadas como URLs públicas de imagem ou de vídeo. A quantidade suportada e o suporte a primeiro/último quadro variam conforme o modelo.
 - **[MuAPI](https://muapi.ai)** precisa ser selecionado explicitamente com `video.provider: "muapi"`. Quando ele está selecionado, `MUAPI_API_KEY` tem precedência sobre `OVS_VIDEO_API_KEY`; a chave nunca seleciona o MuAPI sozinha. `video.model` / `OVS_VIDEO_MODEL` aceita os endpoints validados do Kling v2.1 `kling-v2.1-master-t2v`, `kling-v2.1-master-i2v`, `kling-v2.1-standard-i2v` e `kling-v2.1-pro-i2v`. Outros slugs são rejeitados em vez de serem enviados com um corpo incompatível. Texto para vídeo usa `kling-v2.1-master-t2v` por padrão, e uma `image_url` de primeiro quadro usa `kling-v2.1-master-i2v` por padrão. A duração é de 5 ou 10 segundos, e a proporção é `16:9`, `9:16` ou `1:1`. As entradas `resolution`, `generate_audio` e `quality`, neutras em relação ao provedor, continuam compatíveis com planos de produção assinados: o Kling ignora a resolução e o áudio, e a qualidade é validada, mas não enviada. Os controles de edição e de referências adicionais são rejeitados até que um esquema correspondente do MuAPI seja suportado. A URL base padrão inclui `/api/v1`, e uma URL personalizada também precisa incluí-lo. Veja a [referência da API do MuAPI](https://muapi.ai/docs/api-reference) para o contrato de envio e consulta periódica e os parâmetros específicos de cada modelo.
+- **[OpenRouter](https://openrouter.ai)** precisa ser selecionado explicitamente com `image.provider: "openrouter"` e/ou `video.provider: "openrouter"`. Quando selecionado, `OPENROUTER_API_KEY` tem precedência sobre `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`; a chave nunca seleciona o OpenRouter sozinha. As imagens vão para `POST {base}/images` (modelo padrão `black-forest-labs/flux.2-klein-4b`, com `input_references` para imagens de referência locais em data-URI e remotas) e o vídeo para `POST {base}/videos` (modelo padrão `x-ai/grok-imagine-video-1.5-lite`, duração de 1–15 s, `frame_images`, `input_references`, `generate_audio`, `seed`). A criação de vídeo retorna uma `polling_url` regional (com fallback para `{base}/videos/{id}`); URLs de resultado assinadas são baixadas sem autenticação, e `unsigned_urls` são baixadas com autenticação Bearer. Todas as solicitações enviam os cabeçalhos de atribuição `HTTP-Referer` / `X-Title` para que o OpenRouter possa informar o uso deste projeto. A URL base padrão é `https://openrouter.ai/api/v1`.
 
 Os catálogos de modelos dos provedores descrevem o contrato de API de cada provedor. Eles não garantem disponibilidade em tempo real nem preços.
 
@@ -366,7 +367,7 @@ Sim. Ele corta e une clipes, reenquadra para 9:16, 1:1 ou 16:9, remove silêncio
 
 ### Quais modelos de vídeo, imagem e fala ele pode usar?
 
-Para vídeo: Seedance, Kling, Veo (pelo Google ou pelo Google Cloud), Runway, Wan, MiniMax e Vidu, além de Atlas e MuAPI. Para imagens: Gemini, e OpenAI ou qualquer endpoint compatível com OpenAI, incluindo o Seedream. Para fala: OpenAI, Doubao, MiniMax, Alibaba (Qwen e CosyVoice), Google, ElevenLabs e endpoints compatíveis com OpenAI. Todos funcionam com suas próprias chaves. Veja [Use seus próprios provedores de geração](#use-seus-próprios-provedores-de-geração).
+Para vídeo: Seedance, Kling, Veo (pelo Google ou pelo Google Cloud), Runway, Wan, MiniMax e Vidu, além de Atlas, MuAPI e OpenRouter. Para imagens: Gemini, e OpenAI ou qualquer endpoint compatível com OpenAI, incluindo o Seedream, e OpenRouter. Para fala: OpenAI, Doubao, MiniMax, Alibaba (Qwen e CosyVoice), Google, ElevenLabs e endpoints compatíveis com OpenAI. Todos funcionam com suas próprias chaves. Veja [Use seus próprios provedores de geração](#use-seus-próprios-provedores-de-geração).
 
 ### Como instalar?
 

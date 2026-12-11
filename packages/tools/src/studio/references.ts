@@ -6,7 +6,7 @@ import { isPathAllowed } from './host.js';
 import { validateDownloadedVideo } from '../video/video.js';
 
 /** Direct native inputs; no Orkas upload service or public project server. */
-export const INLINE_IMAGE_PROVIDERS = new Set(['doubao', 'minimax', 'vidu', 'runway', 'google', 'google-cloud']);
+export const INLINE_IMAGE_PROVIDERS = new Set(['doubao', 'minimax', 'vidu', 'runway', 'google', 'google-cloud', 'openrouter']);
 export const INLINE_VIDEO_PROVIDERS = new Set(['minimax', 'google']);
 export async function localReference(root: string, row: VideoAssetRecord) {
   const file = await fs.realpath(resolve(root, row.path));

@@ -262,8 +262,8 @@ Cấu hình nhà cung cấp trong `~/.config/orkas-video-studio/config.json` (ho
 | Khả năng | Giá trị `provider` | Biến môi trường |
 |---|---|---|
 | Giọng nói (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| Hình ảnh (`ovs image`) | `openai` (mọi endpoint tương thích OpenAI, bao gồm Seedream), `gemini`, `minimax`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Hình ảnh (`ovs image`) | `openai` (mọi endpoint tương thích OpenAI, bao gồm Seedream), `gemini`, `minimax`, `openrouter`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 Để dùng API công khai của Orkas, chọn `orkas` trong `image.provider` hoặc `video.provider` và đặt `ORKAS_API_KEY`. Với video, lấy báo giá bằng `ovs video --quote`. Sau khi chi phí được duyệt, tạo video với cùng mô hình, cùng thiết lập và `--quote-id`.
 
@@ -285,6 +285,7 @@ Một số nhà cung cấp cần thêm vài cài đặt:
 - **Giọng nói qua WebSocket** chỉ đi qua `tts.proxy_url` khi bạn cấu hình nó.
 - **Tham chiếu video** được truyền dưới dạng URL ảnh hoặc video công khai. Số lượng được hỗ trợ và việc hỗ trợ khung đầu/cuối khác nhau tùy mô hình.
 - **[MuAPI](https://muapi.ai)** phải được chọn rõ ràng bằng `video.provider: "muapi"`. Khi đã chọn, `MUAPI_API_KEY` được ưu tiên hơn `OVS_VIDEO_API_KEY`; chỉ có khóa thôi thì không bao giờ tự chọn MuAPI. `video.model` / `OVS_VIDEO_MODEL` hỗ trợ các endpoint Kling v2.1 đã được kiểm chứng là `kling-v2.1-master-t2v`, `kling-v2.1-master-i2v`, `kling-v2.1-standard-i2v` và `kling-v2.1-pro-i2v`. Các slug khác bị từ chối thay vì được gửi đi với phần thân không khớp. Text-to-video mặc định dùng `kling-v2.1-master-t2v`, còn yêu cầu có `image_url` khung đầu mặc định dùng `kling-v2.1-master-i2v`. Thời lượng là 5 hoặc 10 giây và tỷ lệ là `16:9`, `9:16` hoặc `1:1`. Các đầu vào `resolution`, `generate_audio` và `quality` trung lập với nhà cung cấp vẫn tương thích với các kế hoạch đã ký: Kling bỏ qua độ phân giải và âm thanh, còn chất lượng được kiểm tra hợp lệ nhưng không được gửi đi. Các điều khiển chỉnh sửa và tham chiếu bổ sung bị từ chối cho đến khi một schema MuAPI tương ứng được hỗ trợ. URL gốc mặc định có `/api/v1`, và URL tùy chỉnh cũng phải có. Xem [tài liệu tham khảo API của MuAPI](https://muapi.ai/docs/api-reference) để biết quy ước submit-and-poll (gửi rồi thăm dò kết quả) và các tham số riêng của từng mô hình.
+- **[OpenRouter](https://openrouter.ai)** phải được chọn rõ ràng bằng `image.provider: "openrouter"` và/hoặc `video.provider: "openrouter"`. Khi đã chọn, `OPENROUTER_API_KEY` được ưu tiên hơn `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`; bản thân khóa không bao giờ tự chọn OpenRouter. Hình ảnh được gửi đến `POST {base}/images` (mô hình mặc định `black-forest-labs/flux.2-klein-4b`, với `input_references` cho hình ảnh tham chiếu data-URI cục bộ và hình ảnh tham chiếu từ xa) còn video được gửi đến `POST {base}/videos` (mô hình mặc định `x-ai/grok-imagine-video-1.5-lite`, thời lượng 1–15 giây, `frame_images`, `input_references`, `generate_audio`, `seed`). Việc tạo video trả về `polling_url` theo khu vực (dự phòng về `{base}/videos/{id}`); các URL kết quả đã ký được tải xuống không cần xác thực, còn `unsigned_urls` được tải xuống bằng xác thực Bearer. Mọi yêu cầu đều gửi thông tin ghi nhận `HTTP-Referer` / `X-Title` để OpenRouter có thể báo cáo mức sử dụng cho dự án này. URL gốc mặc định là `https://openrouter.ai/api/v1`.
 
 Danh mục mô hình của nhà cung cấp mô tả quy ước API của từng nhà cung cấp. Chúng không đảm bảo tình trạng khả dụng hay giá cả tại thời điểm thực tế.
 
@@ -366,7 +367,7 @@ Có. Công cụ này cắt và nối clip, đổi khung hình sang 9:16, 1:1 ho�
 
 ### Có thể dùng những mô hình video, hình ảnh và giọng nói nào?
 
-Với video: Seedance, Kling, Veo (qua Google hoặc Google Cloud), Runway, Wan, MiniMax và Vidu, cùng Atlas và MuAPI. Với hình ảnh: Gemini, và OpenAI hoặc mọi endpoint tương thích OpenAI, bao gồm Seedream. Với giọng nói: OpenAI, Doubao, MiniMax, Alibaba (Qwen và CosyVoice), Google, ElevenLabs và các endpoint tương thích OpenAI. Tất cả đều chạy bằng khóa của riêng bạn. Xem [Nhà cung cấp tạo nội dung của riêng bạn (BYO)](#nhà-cung-cấp-tạo-nội-dung-của-riêng-bạn-byo).
+Với video: Seedance, Kling, Veo (qua Google hoặc Google Cloud), Runway, Wan, MiniMax và Vidu, cùng Atlas, MuAPI và OpenRouter. Với hình ảnh: Gemini, và OpenAI hoặc mọi endpoint tương thích OpenAI, bao gồm Seedream, và OpenRouter. Với giọng nói: OpenAI, Doubao, MiniMax, Alibaba (Qwen và CosyVoice), Google, ElevenLabs và các endpoint tương thích OpenAI. Tất cả đều chạy bằng khóa của riêng bạn. Xem [Nhà cung cấp tạo nội dung của riêng bạn (BYO)](#nhà-cung-cấp-tạo-nội-dung-của-riêng-bạn-byo).
 
 ### Cài đặt như thế nào?
 

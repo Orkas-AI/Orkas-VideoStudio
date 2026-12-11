@@ -12,10 +12,11 @@ import {
   generateImage,
   buildOpenAIImageRequest,
   buildGeminiImageRequest,
+  buildOpenRouterImageRequest,
   compileImagePromptContract,
   normalizeImageReferenceBindings,
 } from '../src/image/image';
-import { generateVideo, buildAtlasCreateRequest, buildMuapiCreateRequest, buildSeedanceCreateRequest, validateDownloadedVideo } from '../src/video/video';
+import { generateVideo, buildAtlasCreateRequest, buildMuapiCreateRequest, buildSeedanceCreateRequest, buildOpenRouterCreateRequest, OPENROUTER_LIMITS, validateDownloadedVideo } from '../src/video/video';
 
 const VALID_PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
@@ -76,6 +77,47 @@ describe('request builders', () => {
     expect(gemini.url).toContain(':generateContent');
     expect(gemini.headers['x-goog-api-key']).toBe('gk');
     expect(gemini.body.contents).toBeDefined();
+  });
+
+  it('builds an OpenRouter image request with attribution headers', () => {
+    const r = buildOpenRouterImageRequest({ api_key: 'ork' }, { prompt: 'a cat', output: 'o.png' });
+    expect(r.url).toBe('https://openrouter.ai/api/v1/images');
+    expect(r.headers.authorization).toBe('Bearer ork');
+    expect(r.headers['HTTP-Referer']).toBe('https://github.com/Orkas-AI/Orkas-VideoStudio');
+    expect(r.headers['X-Title']).toBe('OrkasVideoStudio');
+    expect(r.body).toMatchObject({ model: 'black-forest-labs/flux.2-klein-4b', prompt: 'a cat', response_format: 'b64_json' });
+    // Custom base_url and model are honored.
+    const custom = buildOpenRouterImageRequest(
+      { api_key: 'ork', base_url: 'https://openrouter.ai/api/v1/', model: 'black-forest-labs/flux.2-klein-4b' },
+      { prompt: 'a cat', output: 'o.png' },
+    );
+    expect(custom.url).toBe('https://openrouter.ai/api/v1/images');
+  });
+
+  it('builds an OpenRouter video create request with attribution headers and references', () => {
+    const r = buildOpenRouterCreateRequest(
+      { provider: 'openrouter', api_key: 'ork' },
+      {
+        prompt: 'a dog running', output: 'o.mp4',
+        image_url: 'https://x/first.png',
+        ratio: '9:16', duration: 4, resolution: '480p', generate_audio: false, seed: 42,
+      },
+    );
+    expect(r.url).toBe('https://openrouter.ai/api/v1/videos');
+    expect(r.headers.authorization).toBe('Bearer ork');
+    expect(r.headers['HTTP-Referer']).toBe('https://github.com/Orkas-AI/Orkas-VideoStudio');
+    expect(r.headers['X-Title']).toBe('OrkasVideoStudio');
+    expect(r.body).toMatchObject({
+      model: 'x-ai/grok-imagine-video-1.5-lite',
+      duration: 4, resolution: '480p', aspect_ratio: '9:16', generate_audio: false, seed: 42,
+      frame_images: [{ type: 'image_url', image_url: { url: 'https://x/first.png' }, frame_type: 'first_frame' }],
+    });
+    // Duration is bounded to 1..15s.
+    expect(() => buildOpenRouterCreateRequest({ api_key: 'ork' }, { prompt: 'x', output: 'o.mp4', duration: 16 })).toThrow(/between 1 and 15/);
+    // Edit/reference-video workflows are rejected.
+    expect(() => buildOpenRouterCreateRequest({ api_key: 'ork' }, { prompt: 'x', output: 'o.mp4', operation: 'edit' })).toThrow(/generate operation/);
+    expect(() => buildOpenRouterCreateRequest({ api_key: 'ork' }, { prompt: 'x', output: 'o.mp4', reference_video_urls: ['https://x/v.mp4'] })).toThrow(/reference videos/);
+    expect(OPENROUTER_LIMITS).toMatchObject({ provider: 'openrouter', durations: { min: 1, max: 15 }, operations: ['generate'] });
   });
 
   it('compiles a provider-neutral image reference and negative prompt contract', () => {
@@ -1163,6 +1205,39 @@ describe('generateVideo (MuAPI task + poll)', () => {
 
 // --- config env overlay ----------------------------------------------------
 
+it('sends OpenRouter image references as typed objects and downloads the image without the API key', async () => {
+  const reference = join(dir, 'openrouter-reference.png');
+  const output = join(dir, 'openrouter-output.png');
+  writeFileSync(reference, VALID_PNG);
+  const fetchProvider = vi.fn(async (url: string, init: RequestInit) => {
+    const auth = new Headers(init.headers).get('authorization');
+    if (url === 'https://openrouter.ai/api/v1/images') {
+      expect(auth).toBe('Bearer fixture');
+      expect(init.redirect).toBe('error');
+      expect(JSON.parse(String(init.body))).toMatchObject({
+        model: 'black-forest-labs/flux.2-klein-4b',
+        prompt: 'A red cube',
+        input_references: [
+          { type: 'image_url', image_url: { url: `data:image/png;base64,${VALID_PNG.toString('base64')}` } },
+          { type: 'image_url', image_url: { url: 'https://images.example.invalid/reference.png' } },
+        ],
+      });
+      return Response.json({ data: [{ url: 'https://images.example.invalid/result.png' }] });
+    }
+    expect(url).toBe('https://images.example.invalid/result.png');
+    expect(auth).toBeNull();
+    return new Response(new Uint8Array(VALID_PNG));
+  });
+  vi.stubGlobal('fetch', fetchProvider);
+  try {
+    await generateImage({ prompt: 'A red cube', output, reference_images: [reference],
+      reference_image_urls: ['https://images.example.invalid/reference.png'] },
+      { image: { provider: 'openrouter', api_key: 'fixture' } });
+    expect(readFileSync(output)).toEqual(VALID_PNG);
+    expect(fetchProvider).toHaveBeenCalledTimes(2);
+  } finally { vi.unstubAllGlobals(); }
+});
+
 describe('config env overlay', () => {
   it('reads image/video provider config from env', () => {
     const prev = { ...process.env };
@@ -1177,6 +1252,48 @@ describe('config env overlay', () => {
       expect(c.video).toMatchObject({ provider: 'doubao', api_key: 'vk' });
     } finally {
       for (const k of ['OVS_CONFIG_DIR', 'OVS_IMAGE_PROVIDER', 'OVS_IMAGE_API_KEY', 'OVS_VIDEO_PROVIDER', 'OVS_VIDEO_API_KEY']) {
+        if (prev[k] === undefined) delete process.env[k];
+        else process.env[k] = prev[k];
+      }
+    }
+  });
+
+  it('does not select OpenRouter from OPENROUTER_API_KEY without an explicit provider', () => {
+    const prev = { ...process.env };
+    process.env.OVS_CONFIG_DIR = dir;
+    delete process.env.OVS_IMAGE_PROVIDER;
+    delete process.env.OVS_VIDEO_PROVIDER;
+    delete process.env.OVS_IMAGE_API_KEY;
+    delete process.env.OVS_VIDEO_API_KEY;
+    process.env.OPENROUTER_API_KEY = 'or-key';
+    try {
+      const c = loadConfig();
+      expect(c.image?.provider).toBeUndefined();
+      expect(c.image?.api_key).toBeUndefined();
+      expect(c.video?.provider).toBeUndefined();
+      expect(c.video?.api_key).toBeUndefined();
+    } finally {
+      for (const k of ['OVS_CONFIG_DIR', 'OVS_IMAGE_PROVIDER', 'OVS_VIDEO_PROVIDER', 'OVS_IMAGE_API_KEY', 'OVS_VIDEO_API_KEY', 'OPENROUTER_API_KEY']) {
+        if (prev[k] === undefined) delete process.env[k];
+        else process.env[k] = prev[k];
+      }
+    }
+  });
+
+  it('resolves OPENROUTER_API_KEY only for an explicit openrouter selection, case-insensitively', () => {
+    const prev = { ...process.env };
+    process.env.OVS_CONFIG_DIR = dir;
+    process.env.OVS_IMAGE_PROVIDER = 'OpenRouter';
+    process.env.OVS_VIDEO_PROVIDER = 'openrouter';
+    delete process.env.OVS_IMAGE_API_KEY;
+    delete process.env.OVS_VIDEO_API_KEY;
+    process.env.OPENROUTER_API_KEY = 'or-key';
+    try {
+      const c = loadConfig();
+      expect(c.image).toMatchObject({ provider: 'openrouter', api_key: 'or-key' });
+      expect(c.video).toMatchObject({ provider: 'openrouter', api_key: 'or-key' });
+    } finally {
+      for (const k of ['OVS_CONFIG_DIR', 'OVS_IMAGE_PROVIDER', 'OVS_VIDEO_PROVIDER', 'OVS_IMAGE_API_KEY', 'OVS_VIDEO_API_KEY', 'OPENROUTER_API_KEY']) {
         if (prev[k] === undefined) delete process.env[k];
         else process.env[k] = prev[k];
       }

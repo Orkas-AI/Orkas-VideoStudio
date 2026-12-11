@@ -312,7 +312,7 @@ server.tool(
   { language: z.string().optional() },
   ({ language }) => format(speech.capabilities(undefined, { language })),
 );
-server.tool('video_models', 'List configured video capabilities. Orkas uses its live catalog without generating.', {}, () => format(video.models()));
+server.tool('video_models', 'List configured video capabilities. Orkas and OpenRouter use live catalogs without generating.', {}, () => format(video.models()));
 server.tool('video_params', 'Compare desired and native video settings without generating.', { request: z.object({ duration: z.number().optional(), resolution: z.string().optional(), ratio: z.string().optional(), generateAudio: z.boolean().optional(), seed: z.number().optional(), operation: z.enum(['generate', 'edit']).optional(), firstFrameUrl: z.string().optional(), lastFrameUrl: z.string().optional(), referenceImageUrls: z.array(z.string()).max(30).optional(), referenceVideoUrls: z.array(z.string()).max(10).optional() }) }, a => format(video.parameters(a.request)));
 server.tool(
   'speak',

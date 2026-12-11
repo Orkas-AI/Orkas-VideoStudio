@@ -262,8 +262,8 @@ ovs studio --production ./lamp-ad --agent claude    # canvas with its own Claude
 | 機能 | `provider` の値 | 環境変数 |
 |---|---|---|
 | 音声合成（`ovs speak`） | `openai`、`openai-compatible`、`doubao`、`minimax`、`aliyun`（Qwen / CosyVoice）、`google`、`elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| 画像（`ovs image`） | `openai`（Seedream を含む任意の OpenAI 互換エンドポイント）、`gemini`、`minimax`、`orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| 動画（`ovs video`） | `doubao`（Seedance）、`minimax`、`vidu`、`kling`、`google`（Veo）、`google-cloud`（Veo）、`runway`、`aliyun`（Wan）、`atlas`、`muapi`、`orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| 画像（`ovs image`） | `openai`（Seedream を含む任意の OpenAI 互換エンドポイント）、`gemini`、`minimax`、`openrouter`、`orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| 動画（`ovs video`） | `doubao`（Seedance）、`minimax`、`vidu`、`kling`、`google`（Veo）、`google-cloud`（Veo）、`runway`、`aliyun`（Wan）、`atlas`、`muapi`、`openrouter`、`orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 Orkas の公開 API を使うには、`image.provider` または `video.provider` に `orkas` を指定し、`ORKAS_API_KEY` を設定します。動画は `ovs video --quote` で見積もりを取得し、費用の承認後、同じモデルと設定に `--quote-id` を付けて生成します。
 
@@ -285,6 +285,7 @@ ovs video-params --request '{"duration":5,"ratio":"9:16"}' # what that request w
 - **WebSocket の音声合成**は、`tts.proxy_url` を設定した場合にのみ、そのプロキシを経由します。
 - **動画の参照素材**は、公開された画像または動画の URL として渡されます。対応する数や、最初/最後のフレームへの対応はモデルによって異なります。
 - **[MuAPI](https://muapi.ai)** は、`video.provider: "muapi"` で明示的に選択する必要があります。選択した場合は `MUAPI_API_KEY` が `OVS_VIDEO_API_KEY` より優先されますが、キーがあるだけで MuAPI が選択されることはありません。`video.model` / `OVS_VIDEO_MODEL` は、検証済みの Kling v2.1 エンドポイント `kling-v2.1-master-t2v`、`kling-v2.1-master-i2v`、`kling-v2.1-standard-i2v`、`kling-v2.1-pro-i2v` に対応しています。それ以外のスラッグは、合わないリクエスト本文のまま送信されるのではなく、拒否されます。テキストからの動画生成のデフォルトは `kling-v2.1-master-t2v`、最初のフレームとして `image_url` を指定した場合のデフォルトは `kling-v2.1-master-i2v` です。長さは 5 秒または 10 秒、アスペクト比は `16:9`、`9:16`、`1:1` のいずれかです。プロバイダーに依存しない `resolution`、`generate_audio`、`quality` の入力は、署名済みの計画との互換性を保ちます。Kling は解像度と音声を無視し、quality は検証されますが送信されません。編集と追加の参照素材の指定は、対応する MuAPI スキーマがサポートされるまで拒否されます。デフォルトのベース URL には `/api/v1` が含まれており、カスタムのベース URL にも含める必要があります。送信とポーリングの仕様やモデル固有のパラメーターについては、[MuAPI API リファレンス](https://muapi.ai/docs/api-reference)をご覧ください。
+- **[OpenRouter](https://openrouter.ai)** は、`image.provider: "openrouter"` および／または `video.provider: "openrouter"` で明示的に選択する必要があります。選択した場合、`OPENROUTER_API_KEY` は `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY` より優先されますが、キーがあるだけで OpenRouter が選択されることはありません。画像は `POST {base}/images`（デフォルトモデルは `black-forest-labs/flux.2-klein-4b`。ローカルの data URI とリモートの参照画像には `input_references` を使用）へ、動画は `POST {base}/videos`（デフォルトモデルは `x-ai/grok-imagine-video-1.5-lite`。長さは 1–15 秒、`frame_images`、`input_references`、`generate_audio`、`seed` に対応）へ送信されます。動画作成はリージョン別の `polling_url` を返し（ない場合は `{base}/videos/{id}` にフォールバック）、署名済みの結果 URL は認証なしでダウンロードでき、`unsigned_urls` は Bearer 認証でダウンロードします。OpenRouter がこのプロジェクトに使用量を報告できるよう、すべてのリクエストで `HTTP-Referer` / `X-Title` の帰属情報を送信します。デフォルトのベース URL は `https://openrouter.ai/api/v1` です。
 
 プロバイダーのモデルカタログは、各プロバイダーの API 仕様を記述したものです。現時点での利用可否や料金を保証するものではありません。
 
@@ -366,7 +367,7 @@ OrkasVideoStudio は無料で、MIT ライセンスです。編集、デザイ�
 
 ### どの動画・画像・音声モデルを使えますか？
 
-動画では Seedance、Kling、Veo（Google または Google Cloud 経由）、Runway、Wan、MiniMax、Vidu に加え、Atlas と MuAPI を使えます。画像では Gemini と、OpenAI または Seedream を含む任意の OpenAI 互換エンドポイントを使えます。音声では OpenAI、Doubao、MiniMax、Alibaba（Qwen と CosyVoice）、Google、ElevenLabs、OpenAI 互換エンドポイントを使えます。いずれも自分のキーで動作します。[生成プロバイダーの持ち込み（BYO）](#生成プロバイダーの持ち込みbyo)をご覧ください。
+動画では Seedance、Kling、Veo（Google または Google Cloud 経由）、Runway、Wan、MiniMax、Vidu、OpenRouter に加え、Atlas と MuAPI を使えます。画像では Gemini と OpenRouter に加え、OpenAI または Seedream を含む任意の OpenAI 互換エンドポイントを使えます。音声では OpenAI、Doubao、MiniMax、Alibaba（Qwen と CosyVoice）、Google、ElevenLabs、OpenAI 互換エンドポイントを使えます。いずれも自分のキーで動作します。[生成プロバイダーの持ち込み（BYO）](#生成プロバイダーの持ち込みbyo)をご覧ください。
 
 ### インストールするにはどうすればいいですか？
 

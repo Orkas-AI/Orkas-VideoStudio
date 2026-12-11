@@ -1,4 +1,5 @@
 import { orkasVideoRequest } from './orkas.js';
+import { downloadOpenRouterVideo, openRouterVideoRequest } from '../openrouter.js';
 import { downloadOrkasVideo } from '../orkas-api.js';
 import { recordedReferences, writeGenerationRecord } from '../generation-record.js';
 /** Native BYO payloads; shared bounded lifecycle never retries a create request. */
@@ -12,7 +13,7 @@ import { probeMedia } from '../edit/edit.js';
 import { createVideoCloudCredentials } from './cloud-auth.js';
 const MAX_VIDEO = 100 * 1024 * 1024;
 type Json = Record<string, any>; // Untrusted native envelopes are checked at each consumption boundary.
-type NativeRequest = { url: string; headers: Record<string, string>; createHeaders?: Record<string, string>; body: Json; query: (id: string) => { url: string; body?: Json }; state: (value: Json, id: string) => { state: string; url?: string; inline?: string; googleFile?: boolean }; wanted: Json; native: Json; token?: () => Promise<string> };
+type NativeRequest = { url: string; headers: Record<string, string>; createHeaders?: Record<string, string>; body: Json; query: (id: string, response?: Json) => { url: string; body?: Json }; state: (value: Json, id: string) => { state: string; url?: string; inline?: string; googleFile?: boolean; signed?: boolean }; wanted: Json; native: Json; token?: () => Promise<string> };
 async function binary(url: string, signal?: AbortSignal, maxBytes = MAX_VIDEO, headers?: Record<string, string>) {
   if (url.startsWith('data:')) {
     const match = /^data:(?:image\/(?:png|jpeg|webp)|video\/mp4);base64,([A-Za-z0-9+/]*={0,2})$/.exec(url);
@@ -37,6 +38,7 @@ async function image(url: string, signal?: AbortSignal) {
 export async function nativeVideoRequest(cfg: VideoProviderConfig, p: VideoParams, signal?: AbortSignal, prepareMedia = true): Promise<NativeRequest> {
   const provider = cfg.provider ?? 'doubao';
   if (provider === 'orkas') return orkasVideoRequest(p, cfg, prepareMedia);
+  if (provider === 'openrouter') return openRouterVideoRequest(p, cfg);
   const model = p.model ?? cfg.model ?? VIDEO_MODEL_SPECS[provider]?.[0]?.id;
   if (!model || !cfg.api_key) throw new Error('Configure a native video model and API key before generating.');
   const spec = videoModelSpec(provider, model);
@@ -135,6 +137,7 @@ export async function generateNativeVideo(p: VideoParams, cfg: VideoProviderConf
   const out = resolve(p.output), lockPath = `${out}.video.lock`, receiptPath = `${out}.video-task.json`;
   await fs.mkdir(dirname(out), { recursive: true });
   const claim = await fs.open(lockPath, 'wx').catch(() => { throw new Error('Another native video request owns this output; inspect its existing result before retrying.'); });
+  const recordsEndpoint = cfg.provider === 'orkas' || cfg.provider === 'openrouter';
   let ownsReceipt = false;
   let replayingDispatch = false;
   const requestSignature = cfg.provider === 'orkas' && req.createHeaders
@@ -144,7 +147,8 @@ export async function generateNativeVideo(p: VideoParams, cfg: VideoProviderConf
     if (opts.resumeTaskId) {
       const previous = JSON.parse(await fs.readFile(receiptPath, 'utf8'));
       if (previous.provider !== cfg.provider || previous.phase !== 'accepted' || previous.task_id !== opts.resumeTaskId) throw new Error('The accepted task receipt does not match this request.');
-      if (cfg.provider === 'orkas' && (previous.api !== req.url || previous.model !== req.body.model)) throw new Error('Use the original Orkas API address and model to collect this task.');
+      if (recordsEndpoint && (previous.api !== req.url || previous.model !== req.body.model)) throw new Error('Use the original API address and model to collect this task.');
+      if (cfg.provider === 'openrouter') req.query(opts.resumeTaskId, previous);
     } else {
       try {
         await fs.writeFile(receiptPath, JSON.stringify({ provider: cfg.provider, phase: 'preflight', created_at: new Date().toISOString() }) + '\n', { flag: 'wx' });
@@ -160,7 +164,8 @@ export async function generateNativeVideo(p: VideoParams, cfg: VideoProviderConf
     ownsReceipt = true;
     const result = await generateClaimedVideo(p, cfg, opts, req, receiptPath, requestSignature, replayingDispatch);
     await writeTaskReceipt(receiptPath, { provider: cfg.provider, phase: 'completed', task_id: result.task_id, output: result.output, bytes: result.bytes });
-    await writeGenerationRecord(result.output, { kind: 'video', prompt: p.prompt, model: `${cfg.provider}/${p.model ?? cfg.model ?? VIDEO_MODEL_SPECS[cfg.provider!]?.[0]?.id ?? ''}`, request: { ...recordedReferences(p), ratio: p.ratio, duration: p.duration, resolution: p.resolution, generate_audio: p.generate_audio } });
+    const model = recordsEndpoint ? req.body.model : p.model ?? cfg.model ?? VIDEO_MODEL_SPECS[cfg.provider!]?.[0]?.id ?? '';
+    await writeGenerationRecord(result.output, { kind: 'video', prompt: p.prompt, model: `${cfg.provider}/${model}`, request: { ...recordedReferences(p), ratio: p.ratio, duration: p.duration, resolution: p.resolution, generate_audio: p.generate_audio } });
     return result;
   } catch (cause) {
     if (!ownsReceipt) throw cause;
@@ -179,14 +184,21 @@ async function generateClaimedVideo(p: VideoParams, cfg: VideoProviderConfig, op
     created = query ? await json(query.url, req.headers, query.body, 30_000, opts.signal, cfg.provider?.startsWith('google') ? 140 * 1024 * 1024 : undefined)
       : await json(req.url, { ...req.headers, ...req.createHeaders }, req.body, 60_000, opts.signal, cfg.provider?.startsWith('google') ? 140 * 1024 * 1024 : undefined);
   } catch (error) {
-    if (!query && !replayingDispatch && cfg.provider === 'orkas' && error instanceof ProviderHttpError &&
+    if (!query && !replayingDispatch && (cfg.provider === 'orkas' || cfg.provider === 'openrouter') && error instanceof ProviderHttpError &&
         [400, 401, 402, 403, 413, 422, 429].includes(error.status)) await fs.rm(receiptPath, { force: true });
     throw error;
   }
   const id = opts.resumeTaskId ?? created.id ?? created.task_id ?? created.name ?? created.data?.id ?? created.output?.task_id;
   if (typeof id !== 'string' || !id || id.length > 1024) throw new Error('Video creation returned no valid task receipt; do not automatically resubmit.');
-  await writeTaskReceipt(receiptPath, { provider: cfg.provider, phase: 'accepted', task_id: id,
-    ...(cfg.provider === 'orkas' ? { api: req.url, model: req.body.model } : {}) });
+  const accepted = { provider: cfg.provider, phase: 'accepted', task_id: id,
+    ...(cfg.provider === 'orkas' || cfg.provider === 'openrouter' ? { api: req.url, model: req.body.model } : {}) };
+  if (cfg.provider === 'openrouter') {
+    if (!opts.resumeTaskId) await writeTaskReceipt(receiptPath, accepted);
+    const pollingUrl = req.query(id, created).url;
+    await writeTaskReceipt(receiptPath, { ...accepted, polling_url: pollingUrl });
+  } else {
+    await writeTaskReceipt(receiptPath, accepted);
+  }
   let failures = 0, current = created;
   try {
     while (now() < deadline) {
@@ -220,7 +232,9 @@ async function generateClaimedVideo(p: VideoParams, cfg: VideoProviderConfig, op
           if (typeof poll.url !== 'string' || !poll.url) throw new Error('Video task completed without a video output.');
           buf = cfg.provider === 'orkas'
             ? await downloadOrkasVideo(poll.url, req.headers, opts.signal, MAX_VIDEO)
-            : await binary(poll.url, opts.signal);
+            : cfg.provider === 'openrouter'
+              ? await downloadOpenRouterVideo(poll.url, req.headers, poll.signed === true, opts.signal, MAX_VIDEO)
+              : await binary(poll.url, opts.signal);
         }
         validateDownloadedVideo(buf);
         const out = resolve(p.output), source = `${out}.${randomUUID()}.source.mp4`, converted = `${out}.${randomUUID()}.mp4`;
@@ -238,14 +252,14 @@ async function generateClaimedVideo(p: VideoParams, cfg: VideoProviderConfig, op
         } finally { await Promise.all([fs.rm(source, { force: true }), fs.rm(converted, { force: true })]); }
       }
       if (['failed', 'fail', 'cancelled', 'canceled', 'expired', 'unknown'].includes(state)) {
-        if (cfg.provider === 'orkas' && state !== 'unknown') {
+        if ((cfg.provider === 'orkas' || cfg.provider === 'openrouter') && state !== 'unknown') {
           await writeTaskReceipt(receiptPath, { provider: cfg.provider, phase: 'terminal', task_id: id, status: state });
         }
         throw new Error('The provider could not complete the accepted video task.');
       }
       if (state && !['queued', 'pending', 'submitted', 'running', 'processing', 'in_progress'].includes(state)) throw new Error('Unknown accepted task state.');
       await new Promise<void>((done, reject) => { const aborted = () => { clearTimeout(timer); reject(opts.signal?.reason); }; const timer = setTimeout(() => { opts.signal?.removeEventListener('abort', aborted); done(); }, Math.min(opts.pollIntervalMs ?? 10_000, Math.max(0, deadline - now()))); opts.signal?.addEventListener('abort', aborted, { once: true }); if (opts.signal?.aborted) aborted(); });
-      const query = req.query(id);
+      const query = req.query(id, current);
       try {
         if (req.token) req.headers.Authorization = `Bearer ${await req.token()}`;
         current = await json(query.url, req.headers, query.body, Math.min(30_000, Math.max(1, deadline - now())), opts.signal, cfg.provider?.startsWith('google') ? 140 * 1024 * 1024 : undefined); failures = 0;

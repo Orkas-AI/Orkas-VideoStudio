@@ -375,8 +375,8 @@ or with environment variables. Environment variables override the file.
 | Capability | `provider` values | Environment |
 |---|---|---|
 | Speech (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| Image (`ovs image`) | `openai` (any OpenAI-compatible endpoint, including Seedream), `gemini`, `minimax`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Image (`ovs image`) | `openai` (any OpenAI-compatible endpoint, including Seedream), `gemini`, `minimax`, `openrouter`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 To use the Orkas API, select `orkas` in `image.provider` or `video.provider` and set `ORKAS_API_KEY`. For video, request a quote with `ovs video --quote`. After approving the cost, generate with the same model and settings and `--quote-id`.
 
@@ -418,6 +418,18 @@ Some providers need a few more settings:
   `/api/v1`, and a custom one must include it too. See the
   [MuAPI API reference](https://muapi.ai/docs/api-reference) for the submit-and-poll
   contract and model-specific parameters.
+- **[OpenRouter](https://openrouter.ai)** must be selected explicitly with
+  `image.provider: "openrouter"` and/or `video.provider: "openrouter"`. When selected,
+  `OPENROUTER_API_KEY` takes precedence over `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`;
+  the key never selects OpenRouter by itself. Images go to `POST {base}/images` (default
+  model `black-forest-labs/flux.2-klein-4b`, with `input_references` for local data-URI
+  and remote reference images) and video to `POST {base}/videos` (default model
+  `x-ai/grok-imagine-video-1.5-lite`, duration 1–15s, `frame_images`, `input_references`,
+  `generate_audio`, `seed`). Video creation returns a regional `polling_url` (falling back
+  to `{base}/videos/{id}`); signed result URLs download without auth and `unsigned_urls`
+  download with Bearer auth. Every request sends `HTTP-Referer` / `X-Title` attribution so
+  OpenRouter can report usage back to this project. The default base URL is
+  `https://openrouter.ai/api/v1`.
 
 Provider model catalogs describe each provider's API contract. They don't guarantee live
 availability or pricing.
@@ -544,10 +556,10 @@ in the same timeline as motion graphics and generated shots.
 ### Which video, image and speech models can it use?
 
 For video: Seedance, Kling, Veo (through Google or Google Cloud), Runway, Wan, MiniMax and
-Vidu, plus Atlas and MuAPI. For images: Gemini, and OpenAI or any OpenAI-compatible endpoint,
-including Seedream. For speech: OpenAI, Doubao, MiniMax, Alibaba (Qwen and CosyVoice),
-Google, ElevenLabs and OpenAI-compatible endpoints. All of them run on your own keys. See
-[BYO generation providers](#byo-generation-providers).
+Vidu, plus Atlas, MuAPI and OpenRouter. For images: Gemini, OpenAI or any OpenAI-compatible
+endpoint (including Seedream), and OpenRouter. For speech: OpenAI, Doubao, MiniMax, Alibaba
+(Qwen and CosyVoice), Google, ElevenLabs and OpenAI-compatible endpoints. All of them run on
+your own keys. See [BYO generation providers](#byo-generation-providers).
 
 ### How do I install it?
 

@@ -181,3 +181,75 @@ it('reuses the Orkas idempotency key after an uncertain submit and rejects a new
   expect(keys[1]).toBe(keys[0]);
   expect(keys[0]).toBeTruthy();
 });
+
+describe('OpenRouter video delivery', () => {
+  const config = { video: { provider: 'openrouter' as const, api_key: 'fixture', base_url: 'https://eu.openrouter.ai/api/v1' } };
+  const endpoint = 'https://eu.openrouter.ai/api/v1/videos';
+
+  it.each([true, false])('collects the existing accepted task after an interrupted poll (signed output: %s)', async signed => {
+    const { generateVideo } = await import('../src/video/video.js');
+    const output = join(directory, `openrouter-${signed}.mp4`);
+    const polling = endpoint + '/job-1?region=eu';
+    const content = endpoint + '/job-1/content?index=0';
+    const storage = 'https://storage.example.invalid/output.mp4';
+    let submits = 0;
+    let restored = false;
+    const fetchProvider = vi.fn(async (url: string, init: RequestInit) => {
+      const auth = new Headers(init.headers).get('authorization');
+      if (url === endpoint && init.method === 'POST') {
+        submits++;
+        expect(auth).toBe('Bearer fixture');
+        expect(JSON.parse(String(init.body)).frame_images).toEqual([
+          { type: 'image_url', image_url: { url: 'https://media.invalid/start.png' }, frame_type: 'first_frame' },
+          { type: 'image_url', image_url: { url: 'https://media.invalid/end.png' }, frame_type: 'last_frame' },
+        ]);
+        return Response.json({ id: 'job-1', status: 'pending', polling_url: polling }, { status: 202 });
+      }
+      if (url === polling) {
+        expect(auth).toBe('Bearer fixture');
+        expect(init.redirect).toBe('error');
+        if (!restored) throw new Error('Fixture interrupts the status request');
+        return Response.json({ status: 'completed', ...(signed ? { urls: [content] } : { unsigned_urls: [content] }) });
+      }
+      if (url === content) {
+        expect(auth).toBe(signed ? null : 'Bearer fixture');
+        if (signed) return new Response(null, { status: 302, headers: { location: storage } });
+      } else {
+        expect(url).toBe(storage);
+        expect(auth).toBeNull();
+      }
+      return new Response(new Uint8Array(mp4));
+    });
+    vi.stubGlobal('fetch', fetchProvider);
+    const request = { prompt: 'Move between two frames', output, first_frame_url: 'https://media.invalid/start.png', last_frame_url: 'https://media.invalid/end.png' };
+    await expect(generateVideo(request, config, { pollIntervalMs: 1 })).rejects.toMatchObject({ task_id: 'job-1' });
+    expect(JSON.parse(await readFile(output + '.video-task.json', 'utf8'))).toMatchObject({ phase: 'accepted', polling_url: polling });
+    restored = true;
+    await expect(generateVideo(request, config, { resumeTaskId: 'job-1' })).resolves.toMatchObject({ output, task_id: 'job-1' });
+    expect(submits).toBe(1);
+    expect(await readFile(output)).toEqual(mp4);
+  });
+
+  it('stops on an expired task and preserves its final receipt', async () => {
+    const output = join(directory, 'openrouter-expired.mp4');
+    const fetchProvider = vi.fn(async (url: string) => url === endpoint
+      ? Response.json({ id: 'expired-job', status: 'pending' })
+      : Response.json({ status: 'expired' }));
+    vi.stubGlobal('fetch', fetchProvider);
+    await expect(generateNativeVideo({ prompt: 'An empty studio', output }, config.video, { pollIntervalMs: 1 })).rejects.toMatchObject({ task_id: 'expired-job' });
+    expect(fetchProvider).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(await readFile(output + '.video-task.json', 'utf8'))).toMatchObject({ phase: 'terminal', status: 'expired' });
+  });
+
+  it('only sends credentials to the configured OpenRouter origin', async () => {
+    const output = join(directory, 'openrouter-other-origin.mp4');
+    const fetchProvider = vi.fn(async () => Response.json({
+      id: 'job-2', status: 'pending', polling_url: 'https://openrouter.ai/api/v1/videos/job-2',
+    }));
+    vi.stubGlobal('fetch', fetchProvider);
+    await expect(generateNativeVideo({ prompt: 'An empty studio', output }, config.video, { pollIntervalMs: 1 })).rejects.toThrow();
+    expect(fetchProvider).toHaveBeenCalledTimes(1);
+    expect(fetchProvider).toHaveBeenCalledWith(endpoint, expect.objectContaining({ method: 'POST' }));
+    expect(JSON.parse(await readFile(output + '.video-task.json', 'utf8'))).toMatchObject({ phase: 'accepted', task_id: 'job-2' });
+  });
+});

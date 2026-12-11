@@ -636,3 +636,41 @@ describe('Orkas canvas video quotes', () => {
     }
   });
 });
+
+it('uses the OpenRouter catalog to fit a canvas take with a local first frame', async () => {
+  const model = 'x-ai/grok-imagine-video-1.5-lite';
+  useVideoService('openrouter', model);
+  await addTake('router-take');
+  await fs.mkdir(join(root, 'media'));
+  await fs.writeFile(join(root, 'media/start.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64'));
+  const ledgerFile = join(root, 'assets.json');
+  const ledger = JSON.parse(await fs.readFile(ledgerFile, 'utf8'));
+  ledger.assets.push({ id: 'starting-image', kind: 'image', path: 'media/start.png', label: 'Start', origin: 'upload' });
+  await fs.writeFile(ledgerFile, JSON.stringify(ledger));
+  const fetchCatalog = vi.fn(async (url: string) => {
+    expect(url).toBe('https://openrouter.ai/api/v1/videos/models');
+    return Response.json({ data: [{ id: model, name: 'Grok Imagine Video',
+      supported_frame_images: ['first_frame'], supported_aspect_ratios: ['9:16'],
+      supported_resolutions: ['480p'], supported_durations: [4, 6] }] });
+  });
+  vi.stubGlobal('fetch', fetchCatalog);
+  let submitted: Record<string, unknown> | undefined;
+  fixture.take = async params => { submitted = params; throw new Error('Fixture stops before any paid request'); };
+  const jobs = new CanvasJobs(root, () => {}, () => {});
+  try {
+    const input = { asset: 'router-take', inputs: { added: ['starting-image'], method: 'frames' } };
+    expect(await jobs.options(input, false)).toMatchObject({ current: model, choices: [
+      { id: model, frames: 'first', durations: [4, 6], params: { ratio: '9:16', resolution: '480p', duration: 6 } },
+    ] });
+    expect(await jobs.quote(input, false)).toMatchObject({ ok: true, own_key: true });
+    expect(submitted).toBeUndefined();
+    expect(await jobs.generate(input, false)).toMatchObject({ ok: true });
+    await until(() => submitted !== undefined);
+    expect(submitted).toMatchObject({ model, first_frame_url: expect.stringMatching(/^data:image\/jpeg;base64,/),
+      ratio: '9:16', resolution: '480p', duration: 6 });
+  } finally {
+    await jobs.close();
+    resetFixture();
+    vi.unstubAllGlobals();
+  }
+});
