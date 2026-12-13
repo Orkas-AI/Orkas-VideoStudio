@@ -49,6 +49,31 @@ Claude Motion 是 Anthropic 的動畫功能，目前僅在 Claude Team 與 Enter
 
 ---
 
+## 在 Codex 中用 GPT-6.3 Astra 製作影片
+
+GPT-6.3 Astra（2026 年 12 月）是第一個能直接接收影片與聲音的 Astra 模型，OpenAI 表示它「在建立與編輯影片和動畫方面大幅進步」。它不是影片生成模型：在 Codex 中，它透過撰寫並執行程式碼來製作影片。OrkasVideoStudio 為它提供製作影片所需的工具，讓它不必為每支影片從頭打造渲染器：製作時間軸、ffmpeg 剪輯、轉錄、取樣影格檢查、渲染，以及用你自己的 Key 生成鏡頭。
+
+1. [安裝](#安裝) OrkasVideoStudio，並把技能包加入 Codex：
+
+   ```bash
+   npm install -g @orkas-ai/video-studio
+   ovs skills --install --target codex
+   ```
+
+   若想改用 MCP 工具，請參閱[從 Claude Code、Codex 或任何程式設計智能體驅動](#從-claude-codecodex-或任何程式設計智能體驅動)。
+2. 選擇模型。在 Codex CLI 中輸入 `/model` 並選擇 `gpt-6.3-astra`，或用 `codex -m gpt-6.3-astra` 啟動。在 Codex 應用程式中，使用模型選擇器。ChatGPT Plus、Pro、Business、Edu 與 Enterprise 都包含 GPT-6.3 Astra。
+3. 遇到耗時較長的工作，例如把一小時的素材剪成精華片段，請在 Codex 設定中開啟持久模式（persistent mode）。這能讓 Astra 在單一請求上有更多時間。
+4. 提出影片需求。可以從以下三個需求開始：
+   - **根據網站製作發表影片**：*「根據 https://example.com 為我們的產品做一支 30 秒、16:9 的發表影片。使用真實的產品名稱、品牌色與網站上最有力的三項功能，把每個場景做成帶有動態文字的動態圖形，最後以一張顯示網址的結尾卡收尾，用 ./music/bed.mp3 當背景音樂，加上字幕，渲染之前先讓我看每個場景的靜態畫面。」*
+   - **配合音樂剪輯素材**：*「把 ./footage 裡的片段配合 ./music/track.mp3 剪成一支 45 秒、9:16 的短影音。每個鏡頭挑出最好的鏡次，剪接點對齊節拍，讓人聲在音樂之上清楚可聞，加上字幕並進行響度正規化。渲染之前先列出所有剪接點與時間碼。」*
+   - **動態圖形解說影片**：*「做一支 60 秒的解說影片，介紹我們的 API 如何運作：五個場景，搭配一張動畫示意圖，關鍵數字用動態文字呈現，每個場景都配上旁白，並加上字幕。」*
+
+剪輯、動態圖形與字幕都不需要 API Key。旁白與生成鏡頭使用你自己的語音與影片服務商，請參閱[自備生成服務商](#自備生成服務商)。這些技能會自行取樣影格並量測音訊，因此無論使用哪個模型，交付前的檢查都一樣有效。
+
+Blender 與 DaVinci Resolve 的用法、費用，以及不開終端機、在 Orkas 桌面版怎麼做，請參閱完整指南：[GPT-6.3 Astra 做影片：如何在 Codex 中製作與剪輯影片](https://orkas.ai/blog/gpt-6-3-astra-video/?source=gh-orkas-vs)。
+
+---
+
 ## 使用情境
 
 每一列都是你可以對智能體說的提示詞，由 `video-studio` 技能挑選工具。
@@ -352,6 +377,10 @@ ovs plan promise-check project/plan.json --probe-produced --video project/render
 ### Claude Code 能做影片嗎？
 
 可以。安裝 OrkasVideoStudio 後，Claude Code 會讀取 `video-studio` 技能，並使用 `ovs` CLI 或 MCP 工具剪輯素材、製作動態圖形、加上旁白與字幕，然後在你的電腦上渲染出一個經過檢查的 MP4。Codex、Cursor，以及其他任何能執行 shell 或支援 MCP 的智能體，用法都一樣。請參閱[從 Claude Code、Codex 或任何程式設計智能體驅動](#從-claude-codecodex-或任何程式設計智能體驅動)。
+
+### Codex 能用 GPT-6.3 Astra 做影片嗎？
+
+可以，方法是撰寫並執行程式碼。GPT-6.3 Astra 不是影片生成模型，所以它本身不會輸出影格。安裝 OrkasVideoStudio 後，使用 GPT-6.3 Astra 的 Codex 會用 ffmpeg 剪輯你的素材、製作動態圖形、加上旁白與字幕，然後在你的電腦上渲染出一個經過檢查的 MP4。生成鏡頭來自你自己的影片服務商 Key。請參閱[在 Codex 中用 GPT-6.3 Astra 製作影片](#在-codex-中用-gpt-63-astra-製作影片)。
 
 ### 是免費的嗎？需要 API Key 嗎？
 

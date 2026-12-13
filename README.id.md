@@ -49,6 +49,31 @@ Berbeda dengan Claude Motion, timeline yang sama juga dapat memuat rekaman, nara
 
 ---
 
+## Membuat video di Codex dengan GPT-6.3 Astra
+
+GPT-6.3 Astra (Desember 2026) adalah model Astra pertama yang menerima video dan suara secara langsung, dan OpenAI menyebutnya "jauh lebih baik dalam membuat dan menyunting video serta animasi". Model ini bukan model pembuat video: di Codex, ia membuat video dengan menulis dan menjalankan kode. OrkasVideoStudio memberinya alat untuk itu, sehingga ia tidak perlu membangun renderer dari nol untuk setiap video: timeline produksi, penyuntingan dengan ffmpeg, transkripsi, pemeriksaan frame sampel, perenderan, dan cuplikan buatan AI dengan kunci Anda sendiri.
+
+1. [Instal](#instalasi) OrkasVideoStudio dan tambahkan paket keterampilan ke Codex:
+
+   ```bash
+   npm install -g @orkas-ai/video-studio
+   ovs skills --install --target codex
+   ```
+
+   Untuk memakai alat MCP sebagai gantinya, lihat [Jalankan dari Claude Code, Codex, atau agen pemrograman apa pun](#jalankan-dari-claude-code-codex-atau-agen-pemrograman-apa-pun).
+2. Pilih modelnya. Di Codex CLI, ketik `/model` lalu pilih `gpt-6.3-astra`, atau mulai dengan `codex -m gpt-6.3-astra`. Di aplikasi Codex, gunakan pemilih model. GPT-6.3 Astra tersedia di ChatGPT Plus, Pro, Business, Edu, dan Enterprise.
+3. Untuk pekerjaan panjang, seperti memangkas rekaman satu jam menjadi bagian-bagian sorotan, aktifkan mode persisten (persistent mode) di pengaturan Codex. Mode ini memberi Astra lebih banyak waktu untuk satu permintaan.
+4. Mintalah videonya. Tiga permintaan untuk memulai:
+   - **Video peluncuran dari situs web:** *"Buat video peluncuran 16:9 berdurasi 30 detik untuk produk kami dari https://example.com. Gunakan nama produk asli, warna merek, dan tiga fitur terkuat dari situs tersebut, bangun setiap adegan sebagai motion graphic dengan tipografi kinetik, akhiri dengan kartu berisi URL, gunakan ./music/bed.mp3 sebagai musik latar, tambahkan caption, dan tunjukkan gambar diam setiap adegan sebelum Anda merender."*
+   - **Rekaman dipotong mengikuti musik:** *"Potong klip di ./footage mengikuti ./music/track.mp3 menjadi reel 9:16 berdurasi 45 detik. Pilih take terbaik untuk setiap cuplikan, potong tepat di ketukan, pastikan suara orang tetap terdengar di atas musik, tambahkan caption, dan normalkan kenyaringan. Cantumkan daftar potongan beserta stempel waktunya sebelum Anda merender."*
+   - **Video penjelasan motion graphic:** *"Buat video penjelasan berdurasi 60 detik tentang cara kerja API kami: lima adegan dengan diagram animasi, tipografi kinetik untuk angka-angka kunci, narasi untuk setiap adegan, dan caption."*
+
+Penyuntingan, motion graphic, dan caption tidak memerlukan kunci API. Narasi dan cuplikan buatan AI memakai penyedia suara ucapan dan video milik Anda sendiri, lihat [Penyedia pembuatan konten milik Anda sendiri (BYO)](#penyedia-pembuatan-konten-milik-anda-sendiri-byo). Keterampilan ini mengambil sampel frame dan mengukur audio sendiri, sehingga pemeriksaan sebelum penyerahan bekerja sama baiknya dengan model apa pun.
+
+Panduan lengkapnya juga membahas Blender dan DaVinci Resolve, biayanya, serta cara melakukan hal yang sama tanpa terminal di aplikasi desktop Orkas: [Video GPT-6.3 Astra: Cara Membuat dan Mengedit Video di Codex](https://orkas.ai/blog/gpt-6-3-astra-video/?source=gh-orkas-vs).
+
+---
+
 ## Contoh penggunaan
 
 Setiap baris adalah prompt yang bisa Anda berikan kepada agen Anda. Keterampilan `video-studio` yang memilih alatnya.
@@ -352,6 +377,10 @@ Pilih **CapCut**, atau editor timeline sumber terbuka seperti Shotcut atau Kdenl
 ### Apakah Claude Code bisa membuat video?
 
 Bisa. Setelah OrkasVideoStudio terinstal, Claude Code membaca keterampilan `video-studio` dan memakai CLI `ovs` atau alat MCP untuk menyunting rekaman, membangun motion graphic, menambahkan narasi dan caption, serta merender MP4 yang sudah diperiksa di komputer Anda. Codex, Cursor, dan agen lain apa pun yang dapat menjalankan shell atau mendukung MCP bekerja dengan cara yang sama. Lihat [Jalankan dari Claude Code, Codex, atau agen pemrograman apa pun](#jalankan-dari-claude-code-codex-atau-agen-pemrograman-apa-pun).
+
+### Apakah Codex bisa membuat video dengan GPT-6.3 Astra?
+
+Bisa, dengan menulis dan menjalankan kode. GPT-6.3 Astra bukan model pembuat video, jadi ia tidak menghasilkan frame sendiri. Setelah OrkasVideoStudio terinstal, Codex dengan GPT-6.3 Astra menyunting rekaman Anda dengan ffmpeg, membangun motion graphic, menambahkan narasi dan caption, serta merender MP4 yang sudah diperiksa di komputer Anda. Cuplikan buatan AI berasal dari kunci penyedia video milik Anda sendiri. Lihat [Membuat video di Codex dengan GPT-6.3 Astra](#membuat-video-di-codex-dengan-gpt-63-astra).
 
 ### Apakah gratis, dan apakah saya perlu kunci API?
 

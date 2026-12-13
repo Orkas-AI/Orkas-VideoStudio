@@ -49,6 +49,31 @@ A diferencia de Claude Motion, la misma línea de tiempo también puede incluir 
 
 ---
 
+## Haz vídeos en Codex con GPT-6.3 Astra
+
+GPT-6.3 Astra (diciembre de 2026) es el primer modelo Astra que recibe vídeo y sonido directamente, y OpenAI afirma que es «sustancialmente mejor creando y editando vídeos y animaciones». No es un modelo de generación de vídeo: en Codex hace un vídeo escribiendo y ejecutando código. OrkasVideoStudio le da las herramientas para ello, así que no tiene que construir un renderizador desde cero para cada vídeo: la línea de tiempo de producción, la edición con ffmpeg, la transcripción, la comprobación de fotogramas de muestra, el renderizado y las tomas generadas con tus propias claves.
+
+1. [Instala](#instalación) OrkasVideoStudio y añade el paquete de skills a Codex:
+
+   ```bash
+   npm install -g @orkas-ai/video-studio
+   ovs skills --install --target codex
+   ```
+
+   Para usar en su lugar las herramientas MCP, consulta [Úsalo desde Claude Code, Codex o cualquier agente de programación](#úsalo-desde-claude-code-codex-o-cualquier-agente-de-programación).
+2. Elige el modelo. En Codex CLI, escribe `/model` y selecciona `gpt-6.3-astra`, o inicia Codex con `codex -m gpt-6.3-astra`. En la aplicación de Codex, usa el selector de modelos. GPT-6.3 Astra está incluido en ChatGPT Plus, Pro, Business, Edu y Enterprise.
+3. Para trabajos largos, como reducir una hora de material grabado a sus mejores momentos, activa el modo persistente (persistent mode) en los ajustes de Codex. Así Astra dispone de más tiempo para una sola petición.
+4. Pide el vídeo. Tres peticiones para empezar:
+   - **Vídeo de lanzamiento a partir de un sitio web:** *«Haz un vídeo de lanzamiento de 30 segundos en 16:9 para nuestro producto a partir de https://example.com. Usa el nombre real del producto, los colores de la marca y las tres funciones más destacadas del sitio, crea cada escena como motion graphics con tipografía cinética, termina con una tarjeta con la URL, usa ./music/bed.mp3 como música de fondo, añade subtítulos y enséñame una imagen fija de cada escena antes de renderizar».*
+   - **Montaje musical con material grabado:** *«Monta los clips de ./footage sobre ./music/track.mp3 para un reel de 45 segundos en 9:16. Elige la mejor toma de cada plano, corta al ritmo, mantén las voces audibles por encima de la música, añade subtítulos y normaliza la sonoridad. Antes de renderizar, enumera los cortes con sus marcas de tiempo».*
+   - **Vídeo explicativo con motion graphics:** *«Haz un vídeo explicativo de 60 segundos sobre cómo funciona nuestra API: cinco escenas con un diagrama animado, tipografía cinética para las cifras clave, narración para cada escena y subtítulos».*
+
+La edición, los motion graphics y los subtítulos no necesitan claves de API. La narración y las tomas generadas usan tus propios proveedores de voz y de vídeo; consulta [Usa tus propios proveedores de generación](#usa-tus-propios-proveedores-de-generación). Las skills toman fotogramas de muestra y miden el audio por sí mismas, así que las comprobaciones previas a la entrega funcionan igual con cualquier modelo.
+
+La guía completa también cubre Blender y DaVinci Resolve, cuánto cuesta y cómo hacer lo mismo sin terminal en la aplicación de escritorio de Orkas: [Vídeo con GPT-6.3 Astra: cómo hacer y editar vídeos en Codex](https://orkas.ai/blog/gpt-6-3-astra-video/?source=gh-orkas-vs).
+
+---
+
 ## Casos de uso
 
 Cada fila es una petición que podrías hacerle a tu agente. La skill `video-studio` elige las herramientas.
@@ -352,6 +377,10 @@ Elige **CapCut**, o un editor de línea de tiempo de código abierto como Shotcu
 ### ¿Puede Claude Code hacer vídeos?
 
 Sí. Con OrkasVideoStudio instalado, Claude Code lee la skill `video-studio` y usa la CLI `ovs` o las herramientas MCP para editar material grabado, crear motion graphics, añadir narración y subtítulos, y renderizar en tu ordenador un MP4 comprobado. Codex, Cursor y cualquier otro agente que pueda ejecutar una shell o comunicarse por MCP funcionan igual. Consulta [Úsalo desde Claude Code, Codex o cualquier agente de programación](#úsalo-desde-claude-code-codex-o-cualquier-agente-de-programación).
+
+### ¿Puede Codex hacer vídeos con GPT-6.3 Astra?
+
+Sí, escribiendo y ejecutando código. GPT-6.3 Astra no es un modelo de generación de vídeo, así que no genera fotogramas por sí mismo. Con OrkasVideoStudio instalado, Codex con GPT-6.3 Astra edita tu material grabado con ffmpeg, crea motion graphics, añade narración y subtítulos, y renderiza en tu ordenador un MP4 comprobado. Las tomas generadas proceden de tus propias claves de proveedor de vídeo. Consulta [Haz vídeos en Codex con GPT-6.3 Astra](#haz-vídeos-en-codex-con-gpt-63-astra).
 
 ### ¿Es gratis y hacen falta claves de API?
 

@@ -49,6 +49,31 @@ Claude Motion'dan farklı olarak aynı zaman çizelgesi kendi görüntülerinizi
 
 ---
 
+## Codex'te GPT-6.3 Astra ile video oluşturun
+
+GPT-6.3 Astra (Aralık 2026), video ve sesi doğrudan girdi olarak alabilen ilk Astra modelidir ve OpenAI, modelin "video ve animasyon oluşturma ve düzenlemede çok daha iyi" olduğunu söylüyor. Bir video üretim modeli değildir: Codex'te videoyu kod yazıp çalıştırarak oluşturur. OrkasVideoStudio ona bunun için gereken araçları verir; böylece her video için sıfırdan bir render motoru kurmaz: prodüksiyon zaman çizelgesi, ffmpeg ile kurgu, transkripsiyon, örneklenen karelerin kontrolü, render ve kendi anahtarlarınızla üretilen çekimler.
+
+1. OrkasVideoStudio'yu [kurun](#kurulum) ve beceri paketini Codex'e ekleyin:
+
+   ```bash
+   npm install -g @orkas-ai/video-studio
+   ovs skills --install --target codex
+   ```
+
+   Bunun yerine MCP araçlarını kullanmak için [Claude Code, Codex veya herhangi bir kodlama ajanıyla yönetin](#claude-code-codex-veya-herhangi-bir-kodlama-ajanıyla-yönetin) bölümüne bakın.
+2. Modeli seçin. Codex CLI'da `/model` yazıp `gpt-6.3-astra` modelini seçin ya da `codex -m gpt-6.3-astra` ile başlatın. Codex uygulamasında model seçiciyi kullanın. GPT-6.3 Astra; ChatGPT Plus, Pro, Business, Edu ve Enterprise ile birlikte gelir.
+3. Bir saatlik görüntüyü öne çıkan anlara indirmek gibi uzun işler için Codex ayarlarınızda kalıcı modu (persistent mode) açın. Bu mod, Astra'ya tek bir istek için daha fazla süre tanır.
+4. Videoyu isteyin. Başlamak için üç istek:
+   - **Web sitesinden lansman videosu:** *"https://example.com adresinden ürünümüz için 30 saniyelik, 16:9 bir lansman videosu hazırla. Gerçek ürün adını, marka renklerini ve sitedeki en güçlü üç özelliği kullan, her sahneyi kinetik tipografili hareketli grafiklerle kur, URL'yi gösteren bir kartla bitir, fon müziği olarak ./music/bed.mp3 kullan, altyazı ekle ve render etmeden önce her sahnenin durağan bir karesini bana göster."*
+   - **Müziğe göre kurgulanmış görüntüler:** *"./footage içindeki klipleri ./music/track.mp3 parçasına göre kurgulayarak 45 saniyelik, 9:16 bir reel hazırla. Her çekimin en iyi versiyonunu seç, vuruşlarda kes, seslerin müziğin üstünde duyulmasını sağla, altyazı ekle ve ses yüksekliğini normalleştir. Render etmeden önce kesmeleri zaman damgalarıyla listele."*
+   - **Hareketli grafiklerle açıklayıcı video:** *"API'mizin nasıl çalıştığını anlatan 60 saniyelik bir açıklayıcı video hazırla: animasyonlu bir diyagram içeren beş sahne, önemli rakamlar için kinetik tipografi, her sahne için anlatım ve altyazılar."*
+
+Kurgu, hareketli grafikler ve altyazılar için API anahtarı gerekmez. Anlatım ve üretilen çekimler kendi konuşma ve video sağlayıcılarınızı kullanır; [Kendi üretim sağlayıcılarınızı kullanın](#kendi-üretim-sağlayıcılarınızı-kullanın) bölümüne bakın. Beceriler kareleri kendileri örnekler ve sesi kendileri ölçer; bu yüzden teslim öncesi kontroller her modelle aynı şekilde çalışır.
+
+Tam rehber ayrıca Blender ve DaVinci Resolve'u, maliyeti ve aynı işi terminal kullanmadan Orkas masaüstü uygulamasında nasıl yapacağınızı anlatıyor: [GPT-6.3 Astra ile video: Codex'te video nasıl yapılır ve düzenlenir](https://orkas.ai/blog/gpt-6-3-astra-video/?source=gh-orkas-vs).
+
+---
+
 ## Kullanım örnekleri
 
 Her satır, ajanınıza verebileceğiniz bir istemdir. Araçları `video-studio` becerisi seçer.
@@ -352,6 +377,10 @@ Elle kurgu yapmak istiyorsanız **CapCut**'ı ya da Shotcut veya Kdenlive gibi a
 ### Claude Code video oluşturabilir mi?
 
 Evet. OrkasVideoStudio kuruluysa Claude Code `video-studio` becerisini okur; görüntüleri kurgulamak, hareketli grafikler oluşturmak, anlatım ve altyazı eklemek ve bilgisayarınızda kontrol edilmiş bir MP4 render etmek için `ovs` CLI'ını veya MCP araçlarını kullanır. Codex, Cursor ve kabuk komutu çalıştırabilen ya da MCP destekleyen diğer tüm ajanlar da aynı şekilde çalışır. [Claude Code, Codex veya herhangi bir kodlama ajanıyla yönetin](#claude-code-codex-veya-herhangi-bir-kodlama-ajanıyla-yönetin) bölümüne bakın.
+
+### Codex, GPT-6.3 Astra ile video oluşturabilir mi?
+
+Evet, kod yazıp çalıştırarak. GPT-6.3 Astra bir video üretim modeli değildir, bu yüzden kareleri kendisi üretmez. OrkasVideoStudio kuruluysa GPT-6.3 Astra üzerinde çalışan Codex, görüntülerinizi ffmpeg ile kurgular, hareketli grafikler oluşturur, anlatım ve altyazı ekler ve bilgisayarınızda kontrol edilmiş bir MP4 render eder. Üretilen çekimler kendi video sağlayıcı anahtarlarınızdan gelir. [Codex'te GPT-6.3 Astra ile video oluşturun](#codexte-gpt-63-astra-ile-video-oluşturun) bölümüne bakın.
 
 ### OrkasVideoStudio ücretsiz mi, API anahtarı gerekiyor mu?
 
