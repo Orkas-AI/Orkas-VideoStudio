@@ -70,6 +70,8 @@ GPT-6.3 Astra (tháng 12 năm 2026) là mô hình Astra đầu tiên nhận tr�
 
 Biên tập, motion graphic và phụ đề không cần khóa API. Lời thuyết minh và cảnh quay do AI tạo dùng nhà cung cấp giọng nói và video của riêng bạn, xem [Nhà cung cấp tạo nội dung của riêng bạn (BYO)](#nhà-cung-cấp-tạo-nội-dung-của-riêng-bạn-byo). Các kỹ năng tự lấy mẫu khung hình và đo âm thanh, nên các bước kiểm tra trước khi bàn giao hoạt động như nhau với bất kỳ mô hình nào.
 
+Hướng dẫn đầy đủ còn trình bày cách dùng Blender và DaVinci Resolve, chi phí và cách làm điều tương tự mà không cần terminal trong ứng dụng Orkas trên máy tính: [Làm video với GPT-6.3 Astra: cách tạo và chỉnh sửa video trong Codex](https://orkas.ai/blog/gpt-6-3-astra-video/?source=gh-orkas-vs).
+
 ---
 
 ## Trường hợp sử dụng

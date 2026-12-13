@@ -131,6 +131,10 @@ your own speech and video providers, see [BYO generation providers](#byo-generat
 The skills sample frames and measure audio themselves, so the checks before delivery work the
 same with any model.
 
+The full guide also covers Blender and DaVinci Resolve, what it costs, and how to do the same
+in the Orkas desktop app without a terminal:
+[GPT-6.3 Astra Video: How to Make and Edit Videos in Codex](https://orkas.ai/blog/gpt-6-3-astra-video/?source=gh-orkas-vs).
+
 ---
 
 ## Use cases

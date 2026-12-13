@@ -70,6 +70,8 @@ GPT-6.3 Astra (Dezember 2026) ist das erste Astra-Modell, das Video und Ton dire
 
 Schnitt, Motion Graphics und Untertitel brauchen keine API-Schlüssel. Sprecherstimme und generierte Shots nutzen Ihre eigenen Sprach- und Videoanbieter, siehe [Eigene Generierungsanbieter (BYO)](#eigene-generierungsanbieter-byo). Die Skills ziehen selbst Stichproben-Frames und messen den Ton, daher funktionieren die Prüfungen vor der Auslieferung mit jedem Modell gleich.
 
+Der vollständige Leitfaden behandelt außerdem Blender und DaVinci Resolve, die Kosten und wie Sie dasselbe ohne Terminal in der Orkas-Desktop-App erledigen: [GPT-6.3 Astra: So erstellen und schneiden Sie Videos in Codex](https://orkas.ai/blog/gpt-6-3-astra-video/?source=gh-orkas-vs).
+
 ---
 
 ## Anwendungsfälle

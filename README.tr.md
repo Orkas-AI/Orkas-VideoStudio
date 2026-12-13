@@ -70,6 +70,8 @@ GPT-6.3 Astra (Aralık 2026), video ve sesi doğrudan girdi olarak alabilen ilk 
 
 Kurgu, hareketli grafikler ve altyazılar için API anahtarı gerekmez. Anlatım ve üretilen çekimler kendi konuşma ve video sağlayıcılarınızı kullanır; [Kendi üretim sağlayıcılarınızı kullanın](#kendi-üretim-sağlayıcılarınızı-kullanın) bölümüne bakın. Beceriler kareleri kendileri örnekler ve sesi kendileri ölçer; bu yüzden teslim öncesi kontroller her modelle aynı şekilde çalışır.
 
+Tam rehber ayrıca Blender ve DaVinci Resolve'u, maliyeti ve aynı işi terminal kullanmadan Orkas masaüstü uygulamasında nasıl yapacağınızı anlatıyor: [GPT-6.3 Astra ile video: Codex'te video nasıl yapılır ve düzenlenir](https://orkas.ai/blog/gpt-6-3-astra-video/?source=gh-orkas-vs).
+
 ---
 
 ## Kullanım örnekleri

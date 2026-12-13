@@ -70,6 +70,8 @@ GPT-6.3 Astra（2026 年 12 月）是第一个能直接接收视频和声音的 
 
 剪辑、动态图形和字幕都不需要 API Key。旁白和生成镜头使用你自己的语音和视频服务商，参见[自带生成服务商](#自带生成服务商)。这些技能会自己抽样画面帧并测量音频，因此无论用哪个模型，交付前的检查都同样有效。
 
+Blender 和 DaVinci Resolve 的用法、费用，以及不开终端、在 Orkas 桌面端怎么做，见完整指南：[GPT-6.3 Astra 做视频：如何在 Codex 里制作和剪辑视频](https://orkas.ai/blog/gpt-6-3-astra-video/?source=gh-orkas-vs)。
+
 ---
 
 ## 使用场景

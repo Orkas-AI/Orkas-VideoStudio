@@ -70,6 +70,8 @@ GPT-6.3 Astra (Desember 2026) adalah model Astra pertama yang menerima video dan
 
 Penyuntingan, motion graphic, dan caption tidak memerlukan kunci API. Narasi dan cuplikan buatan AI memakai penyedia suara ucapan dan video milik Anda sendiri, lihat [Penyedia pembuatan konten milik Anda sendiri (BYO)](#penyedia-pembuatan-konten-milik-anda-sendiri-byo). Keterampilan ini mengambil sampel frame dan mengukur audio sendiri, sehingga pemeriksaan sebelum penyerahan bekerja sama baiknya dengan model apa pun.
 
+Panduan lengkapnya juga membahas Blender dan DaVinci Resolve, biayanya, serta cara melakukan hal yang sama tanpa terminal di aplikasi desktop Orkas: [Video GPT-6.3 Astra: Cara Membuat dan Mengedit Video di Codex](https://orkas.ai/blog/gpt-6-3-astra-video/?source=gh-orkas-vs).
+
 ---
 
 ## Contoh penggunaan
