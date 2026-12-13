@@ -89,6 +89,50 @@ captions. See [how it compares](#how-it-compares).
 
 ---
 
+## Make videos in Codex with GPT-6.3 Astra
+
+GPT-6.3 Astra (December 2026) is the first Astra model that takes in video and sound
+directly, and OpenAI says it is "substantially better at creating and editing videos and
+animations". It is not a video generation model: in Codex it makes a video by writing and
+running code. OrkasVideoStudio gives it the tools for that, so it doesn't build a renderer
+from scratch for every video: the production timeline, ffmpeg editing, transcription,
+sampled-frame checks, rendering, and generated shots on your own keys.
+
+1. [Install](#install) OrkasVideoStudio and add the skill pack to Codex:
+
+   ```bash
+   npm install -g @orkas-ai/video-studio
+   ovs skills --install --target codex
+   ```
+
+   To use the MCP tools instead, see
+   [Drive it from Claude Code, Codex or any coding agent](#drive-it-from-claude-code-codex-or-any-coding-agent).
+2. Choose the model. In the Codex CLI, type `/model` and pick `gpt-6.3-astra`, or start with
+   `codex -m gpt-6.3-astra`. In the Codex app, use the model picker. GPT-6.3 Astra comes with
+   ChatGPT Plus, Pro, Business, Edu and Enterprise.
+3. For long jobs, such as an hour of footage cut down to highlights, turn on persistent mode in
+   your Codex settings. It gives Astra more time on a single request.
+4. Ask for the video. Three requests to start from:
+   - **Launch video from a website:** *"Make a 30-second 16:9 launch video for our product from
+     https://example.com. Use the real product name, brand colors and the three strongest
+     features from the site, build each scene as motion graphics with kinetic type, end on a
+     card with the URL, use ./music/bed.mp3 as background music, add captions, and show me a
+     still of each scene before you render."*
+   - **Footage cut to music:** *"Cut the clips in ./footage to ./music/track.mp3 for a
+     45-second 9:16 reel. Pick the best take of each shot, cut on the beat, keep voices
+     audible over the music, add captions and normalize loudness. List the cuts with
+     timestamps before you render."*
+   - **Motion-graphics explainer:** *"Make a 60-second explainer about how our API works:
+     five scenes with an animated diagram, kinetic type for the key numbers, narration for
+     each scene and captions."*
+
+Editing, motion graphics and captions need no API keys. Narration and generated shots use
+your own speech and video providers, see [BYO generation providers](#byo-generation-providers).
+The skills sample frames and measure audio themselves, so the checks before delivery work the
+same with any model.
+
+---
+
 ## Use cases
 
 Each row is a prompt you could give your agent. The `video-studio` skill picks the tools.
@@ -528,6 +572,14 @@ Yes. With OrkasVideoStudio installed, Claude Code reads the `video-studio` skill
 and render a checked MP4 on your machine. Codex, Cursor and any other agent that can run a
 shell or speak MCP work the same way. See
 [Drive it from Claude Code, Codex or any coding agent](#drive-it-from-claude-code-codex-or-any-coding-agent).
+
+### Can Codex make videos with GPT-6.3 Astra?
+
+Yes, by writing and running code. GPT-6.3 Astra is not a video generation model, so it doesn't
+output frames itself. With OrkasVideoStudio installed, Codex on GPT-6.3 Astra edits your
+footage with ffmpeg, builds motion graphics, adds narration and captions, and renders a checked
+MP4 on your machine. Generated shots come from your own video provider keys. See
+[Make videos in Codex with GPT-6.3 Astra](#make-videos-in-codex-with-gpt-63-astra).
 
 ### Is it free, and do I need API keys?
 

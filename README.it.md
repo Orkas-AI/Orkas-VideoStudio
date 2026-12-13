@@ -49,6 +49,29 @@ A differenza di Claude Motion, la stessa timeline può contenere anche il tuo gi
 
 ---
 
+## Creare video in Codex con GPT-6.3 Astra
+
+GPT-6.3 Astra (dicembre 2026) è il primo modello Astra che riceve direttamente video e audio, e secondo OpenAI è «notevolmente migliore nella creazione e nel montaggio di video e animazioni». Non è un modello di generazione video: in Codex crea un video scrivendo ed eseguendo codice. OrkasVideoStudio gli fornisce gli strumenti per farlo, così non deve costruire da zero un renderer per ogni video: la timeline di produzione, il montaggio con ffmpeg, la trascrizione, i controlli sui fotogrammi campionati, il rendering e le inquadrature generate con le tue chiavi.
+
+1. [Installa](#installazione) OrkasVideoStudio e aggiungi il pacchetto di abilità a Codex:
+
+   ```bash
+   npm install -g @orkas-ai/video-studio
+   ovs skills --install --target codex
+   ```
+
+   Per usare invece gli strumenti MCP, vedi [Usalo da Claude Code, Codex o qualsiasi agente di programmazione](#usalo-da-claude-code-codex-o-qualsiasi-agente-di-programmazione).
+2. Scegli il modello. In Codex CLI, digita `/model` e seleziona `gpt-6.3-astra`, oppure avvialo con `codex -m gpt-6.3-astra`. Nell'app Codex, usa il selettore del modello. GPT-6.3 Astra è incluso in ChatGPT Plus, Pro, Business, Edu ed Enterprise.
+3. Per i lavori lunghi, come ridurre un'ora di girato ai momenti salienti, attiva la modalità persistente (persistent mode) nelle impostazioni di Codex. Così Astra ha più tempo per una singola richiesta.
+4. Chiedi il video. Tre richieste da cui partire:
+   - **Video di lancio da un sito web:** *«Crea un video di lancio di 30 secondi in 16:9 per il nostro prodotto partendo da https://example.com. Usa il vero nome del prodotto, i colori del brand e le tre funzionalità più forti del sito, costruisci ogni scena in motion graphics con tipografia cinetica, chiudi con una card con l'URL, usa ./music/bed.mp3 come base musicale, aggiungi i sottotitoli e mostrami un fotogramma fisso di ogni scena prima di eseguire il rendering.»*
+   - **Girato montato su musica:** *«Monta le clip in ./footage su ./music/track.mp3 per un reel di 45 secondi in 9:16. Scegli la ripresa migliore di ogni inquadratura, taglia sul beat, mantieni le voci udibili sopra la musica, aggiungi i sottotitoli e normalizza il loudness. Elenca i tagli con i timestamp prima di eseguire il rendering.»*
+   - **Video esplicativo in motion graphics:** *«Crea un video esplicativo di 60 secondi su come funziona la nostra API: cinque scene con un diagramma animato, tipografia cinetica per i numeri chiave, narrazione per ogni scena e sottotitoli.»*
+
+Montaggio, motion graphics e sottotitoli non richiedono chiavi API. Narrazione e inquadrature generate usano i tuoi provider di sintesi vocale e video; vedi [Provider di generazione con le tue chiavi (BYO)](#provider-di-generazione-con-le-tue-chiavi-byo). Le abilità campionano i fotogrammi e misurano l'audio da sole, quindi i controlli prima della consegna funzionano allo stesso modo con qualsiasi modello.
+
+---
+
 ## Casi d'uso
 
 Ogni riga è un prompt che potresti dare al tuo agente. L'abilità `video-studio` sceglie gli strumenti.
@@ -352,6 +375,10 @@ Scegli **CapCut**, o un editor di timeline open source come Shotcut o Kdenlive, 
 ### Claude Code può creare video?
 
 Sì. Con OrkasVideoStudio installato, Claude Code legge l'abilità `video-studio` e usa la CLI `ovs` o gli strumenti MCP per montare il girato, creare motion graphics, aggiungere narrazione e sottotitoli ed eseguire sul tuo computer il rendering di un MP4 verificato. Codex, Cursor e qualsiasi altro agente in grado di usare una shell o di comunicare tramite MCP funzionano allo stesso modo. Vedi [Usalo da Claude Code, Codex o qualsiasi agente di programmazione](#usalo-da-claude-code-codex-o-qualsiasi-agente-di-programmazione).
+
+### Codex può creare video con GPT-6.3 Astra?
+
+Sì, scrivendo ed eseguendo codice. GPT-6.3 Astra non è un modello di generazione video, quindi non produce fotogrammi da solo. Con OrkasVideoStudio installato, Codex con GPT-6.3 Astra monta il tuo girato con ffmpeg, crea motion graphics, aggiunge narrazione e sottotitoli ed esegue sul tuo computer il rendering di un MP4 verificato. Le inquadrature generate provengono dalle chiavi dei tuoi provider video. Vedi [Creare video in Codex con GPT-6.3 Astra](#creare-video-in-codex-con-gpt-63-astra).
 
 ### È gratuito? Mi servono chiavi API?
 

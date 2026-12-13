@@ -49,6 +49,29 @@ Khác với Claude Motion, cùng một dòng thời gian còn có thể chứa t
 
 ---
 
+## Làm video trong Codex với GPT-6.3 Astra
+
+GPT-6.3 Astra (tháng 12 năm 2026) là mô hình Astra đầu tiên nhận trực tiếp video và âm thanh, và OpenAI cho biết nó "tốt hơn đáng kể trong việc tạo và chỉnh sửa video cũng như hoạt ảnh". Đây không phải là mô hình tạo video: trong Codex, nó làm video bằng cách viết và chạy mã. OrkasVideoStudio cung cấp cho nó các công cụ để làm việc đó, nên nó không phải dựng một trình kết xuất từ đầu cho mỗi video: dòng thời gian sản xuất, biên tập bằng ffmpeg, chép lời, kiểm tra khung hình lấy mẫu, kết xuất và cảnh quay do AI tạo bằng khóa của riêng bạn.
+
+1. [Cài đặt](#cài-đặt) OrkasVideoStudio và thêm gói kỹ năng vào Codex:
+
+   ```bash
+   npm install -g @orkas-ai/video-studio
+   ovs skills --install --target codex
+   ```
+
+   Nếu muốn dùng các công cụ MCP thay thế, xem [Điều khiển từ Claude Code, Codex hoặc bất kỳ tác tử lập trình nào](#điều-khiển-từ-claude-code-codex-hoặc-bất-kỳ-tác-tử-lập-trình-nào).
+2. Chọn mô hình. Trong Codex CLI, gõ `/model` rồi chọn `gpt-6.3-astra`, hoặc khởi động bằng `codex -m gpt-6.3-astra`. Trong ứng dụng Codex, dùng bộ chọn mô hình. GPT-6.3 Astra có sẵn trong ChatGPT Plus, Pro, Business, Edu và Enterprise.
+3. Với những việc dài, chẳng hạn cắt một giờ tư liệu quay thành các đoạn nổi bật, hãy bật chế độ chạy liên tục (persistent mode) trong phần cài đặt Codex. Chế độ này cho Astra thêm thời gian cho một yêu cầu duy nhất.
+4. Yêu cầu video. Ba yêu cầu để bắt đầu:
+   - **Video ra mắt từ một trang web:** *"Làm một video ra mắt 16:9 dài 30 giây cho sản phẩm của chúng tôi từ https://example.com. Dùng tên sản phẩm thật, màu thương hiệu và ba tính năng nổi bật nhất trên trang, dựng từng phân cảnh thành motion graphic với chữ chuyển động, kết thúc bằng một thẻ có URL, dùng ./music/bed.mp3 làm nhạc nền, thêm phụ đề và cho tôi xem ảnh tĩnh của từng phân cảnh trước khi kết xuất."*
+   - **Dựng tư liệu quay theo nhạc:** *"Dựng các clip trong ./footage theo ./music/track.mp3 thành một reel 9:16 dài 45 giây. Chọn lần quay tốt nhất cho mỗi cảnh quay, cắt theo nhịp, giữ giọng nói nghe rõ trên nền nhạc, thêm phụ đề và chuẩn hóa độ lớn âm thanh. Liệt kê các điểm cắt kèm mốc thời gian trước khi kết xuất."*
+   - **Video giải thích bằng motion graphic:** *"Làm một video giải thích dài 60 giây về cách API của chúng tôi hoạt động: năm phân cảnh với một sơ đồ hoạt ảnh, chữ chuyển động cho các con số chính, lời thuyết minh cho từng phân cảnh và phụ đề."*
+
+Biên tập, motion graphic và phụ đề không cần khóa API. Lời thuyết minh và cảnh quay do AI tạo dùng nhà cung cấp giọng nói và video của riêng bạn, xem [Nhà cung cấp tạo nội dung của riêng bạn (BYO)](#nhà-cung-cấp-tạo-nội-dung-của-riêng-bạn-byo). Các kỹ năng tự lấy mẫu khung hình và đo âm thanh, nên các bước kiểm tra trước khi bàn giao hoạt động như nhau với bất kỳ mô hình nào.
+
+---
+
 ## Trường hợp sử dụng
 
 Mỗi hàng là một câu lệnh bạn có thể đưa cho tác tử. Kỹ năng `video-studio` sẽ chọn công cụ.
@@ -352,6 +375,10 @@ Hãy chọn **CapCut**, hoặc một trình biên tập dòng thời gian mã ng
 ### Claude Code có làm được video không?
 
 Có. Khi đã cài OrkasVideoStudio, Claude Code đọc kỹ năng `video-studio` và dùng CLI `ovs` hoặc các công cụ MCP để biên tập tư liệu quay, dựng motion graphic, thêm lời thuyết minh và phụ đề, rồi kết xuất một tệp MP4 đã được kiểm tra ngay trên máy của bạn. Codex, Cursor và mọi tác tử khác có thể chạy shell hoặc hỗ trợ MCP đều hoạt động theo cùng cách. Xem [Điều khiển từ Claude Code, Codex hoặc bất kỳ tác tử lập trình nào](#điều-khiển-từ-claude-code-codex-hoặc-bất-kỳ-tác-tử-lập-trình-nào).
+
+### Codex có làm được video với GPT-6.3 Astra không?
+
+Có, bằng cách viết và chạy mã. GPT-6.3 Astra không phải là mô hình tạo video, nên nó không tự xuất ra khung hình. Khi đã cài OrkasVideoStudio, Codex chạy GPT-6.3 Astra sẽ biên tập tư liệu quay của bạn bằng ffmpeg, dựng motion graphic, thêm lời thuyết minh và phụ đề, rồi kết xuất một tệp MP4 đã được kiểm tra ngay trên máy của bạn. Cảnh quay do AI tạo đến từ khóa nhà cung cấp video của riêng bạn. Xem [Làm video trong Codex với GPT-6.3 Astra](#làm-video-trong-codex-với-gpt-63-astra).
 
 ### Có miễn phí không, và có cần khóa API không?
 
