@@ -5,6 +5,7 @@
 ### Highlights
 
 - Generate images and asynchronous videos through your own OpenRouter API key with `image.provider: "openrouter"` and `video.provider: "openrouter"`. OpenRouter is opt-in: `OPENROUTER_API_KEY` (falling back to `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`) applies only when the provider is explicitly selected, and every request sends `HTTP-Referer` / `X-Title` attribution. Image generation defaults to `black-forest-labs/flux.2-klein-4b` and supports reference images; video generation defaults to `x-ai/grok-imagine-video-1.5-lite` (1–15s) and polls the regional `polling_url`, downloading signed result URLs without auth and unsigned URLs with Bearer auth.
+- Generate images and asynchronous videos through your own WanYou API (`lxmone.xyz`) key with `image.provider: "wanyou"` and `video.provider: "wanyou"`. WanYou is opt-in: `LXMONE_API_KEY` (falling back to `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`) applies only when explicitly selected. Images default to `gpt-image-2` (`/v1/images/generations`, switching to multipart `/v1/images/edits` when reference images are supplied); videos default to `seedance-2.0-fast` with support for `seedance2.5-720s` native `assets`, `wan3.0-video`, `minimax-h3-*`, `-hc` `/v1/videos/generations`, and live model discovery from `https://lxmone.xyz/api/v1/docs/model-catalog`.
 
 ## 2026.12.10
 

@@ -62,6 +62,14 @@ describe('checkPlanVideoProvider', () => {
     expect(durIssues.map((i) => i.path)).toContain('segments[0].spec.generation_duration_sec');
   });
 
+  it('enforces WanYou generate-only operation and 4-30s durations', () => {
+    const WY: OvsConfig = { video: { provider: 'wanyou', api_key: 'wyk' } };
+    expect(checkPlanVideoProvider(generatePlan({ ratio: '9:16', generation_duration_sec: 5 }), WY)).toEqual([]);
+    expect(paths(checkPlanVideoProvider(generatePlan({ operation: 'edit' }), WY))).toEqual(['segments[0].spec.operation']);
+    const durIssues = checkPlanVideoProvider(generatePlan({ generation_duration_sec: 3 }), WY);
+    expect(durIssues.map((i) => i.path)).toContain('segments[0].spec.generation_duration_sec');
+  });
+
   it('ignores image generation and plans without video generation', () => {
     expect(checkPlanVideoProvider(generatePlan({ media_kind: 'image', ratio: '4:3' }), MUAPI)).toEqual([]);
     const compose = { segments: [{ id: 'c', order: 1, layer: 'primary', source: 'compose', spec: { kind: 'title-card' } }] };

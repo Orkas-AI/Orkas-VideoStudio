@@ -18,13 +18,13 @@ export interface TtsProviderConfig {
   format?: string;
 }
 export interface ImageProviderConfig {
-  provider?: 'openai' | 'gemini' | 'doubao' | 'minimax' | 'openrouter' | 'orkas';
+  provider?: 'openai' | 'gemini' | 'doubao' | 'minimax' | 'openrouter' | 'orkas' | 'wanyou';
   base_url?: string;
   api_key?: string;
   model?: string;
 }
 export interface VideoProviderConfig {
-  provider?: 'doubao' | 'atlas' | 'muapi' | 'minimax' | 'vidu' | 'kling' | 'google' | 'google-cloud' | 'runway' | 'aliyun' | 'openrouter' | 'orkas';
+  provider?: 'doubao' | 'atlas' | 'muapi' | 'minimax' | 'vidu' | 'kling' | 'google' | 'google-cloud' | 'runway' | 'aliyun' | 'openrouter' | 'orkas' | 'wanyou';
   workspace_id?: string;
   region?: string;
   base_url?: string;
@@ -98,7 +98,9 @@ export function loadConfig(): OvsConfig {
     ? process.env.OPENROUTER_API_KEY || process.env.OVS_IMAGE_API_KEY
     : effectiveImageProvider === 'orkas'
       ? process.env.ORKAS_API_KEY || process.env.OVS_IMAGE_API_KEY
-      : process.env.OVS_IMAGE_API_KEY;
+      : effectiveImageProvider === 'wanyou'
+        ? process.env.LXMONE_API_KEY || process.env.OVS_IMAGE_API_KEY
+        : process.env.OVS_IMAGE_API_KEY;
   const image: ImageProviderConfig = {
     ...fromFile.image,
     ...(effectiveImageProvider ? { provider: effectiveImageProvider } : {}),
@@ -119,7 +121,9 @@ export function loadConfig(): OvsConfig {
       ? process.env.OPENROUTER_API_KEY || process.env.OVS_VIDEO_API_KEY
       : effectiveVideoProvider === 'orkas'
         ? process.env.ORKAS_API_KEY || process.env.OVS_VIDEO_API_KEY
-        : process.env.OVS_VIDEO_API_KEY;
+        : effectiveVideoProvider === 'wanyou'
+          ? process.env.LXMONE_API_KEY || process.env.OVS_VIDEO_API_KEY
+          : process.env.OVS_VIDEO_API_KEY;
   const video: VideoProviderConfig = {
     ...fromFile.video,
     ...(effectiveVideoProvider ? { provider: effectiveVideoProvider } : {}),

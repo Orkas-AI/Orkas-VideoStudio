@@ -3,6 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { downloadOrkasAsset, orkasEndpoint, orkasJson } from '../orkas-api.js';
 import { downloadOpenRouterAsset, openRouterEndpoint, openRouterImageReference } from '../openrouter.js';
+import { downloadWanyouAsset, WANYOU_DEFAULT_IMAGE_MODEL, wanyouEndpoint } from '../wanyou.js';
 import { writeGenerationRecord } from '../generation-record.js';
 import { closeSync, fstatSync, lstatSync, openSync, readFileSync, readSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -210,6 +211,24 @@ export function buildOpenRouterImageRequest(cfg: ImageProviderConfig, p: ImagePa
   };
 }
 
+/** WanYou (lxmone.xyz) image generation (`POST {base}/images/generations`).
+ *  When reference images are supplied, `generateClaimedImage` switches to
+ *  multipart `POST {base}/images/edits` with `image[]` uploads. */
+export function buildWanyouImageRequest(cfg: ImageProviderConfig, p: ImageParams): ProviderRequest {
+  const { base, headers } = wanyouEndpoint(cfg);
+  return {
+    url: `${base}/images/generations`,
+    headers,
+    body: {
+      model: p.model ?? cfg.model ?? WANYOU_DEFAULT_IMAGE_MODEL,
+      prompt: normalizedPrompt(p),
+      size: p.size ?? '1024x1024',
+      n: 1,
+      response_format: 'url',
+    },
+  };
+}
+
 function openRouterInputReferences(p: ImageParams) {
   const refs = [];
   for (const path of p.reference_images ?? []) {
@@ -412,6 +431,50 @@ async function generateClaimedImage(params: ImageParams, cfg: ImageProviderConfi
     if (typeof image?.b64_json === 'string' && image.b64_json.length <= Math.ceil(maxImageBytes / 3) * 4) buf = Buffer.from(image.b64_json, 'base64');
     else if (typeof image?.url === 'string') buf = await downloadOpenRouterAsset(image.url, signal, maxImageBytes);
     else throw new Error('OpenRouter returned no usable image.');
+  } else if (provider === 'wanyou') {
+    const endpoint = wanyouEndpoint(cfg);
+    const maxImageBytes = 32 * 1024 * 1024;
+    const localRefs = params.reference_images ?? [];
+    const remoteRefs = params.reference_image_urls ?? [];
+    let image: { b64_json?: string; url?: string } | undefined;
+    if (localRefs.length || remoteRefs.length) {
+      const form = new FormData();
+      form.append('model', params.model ?? cfg.model ?? WANYOU_DEFAULT_IMAGE_MODEL);
+      form.append('prompt', normalizedPrompt(params));
+      form.append('size', params.size ?? '1024x1024');
+      form.append('n', '1');
+      let refIdx = 0;
+      for (const path of localRefs) {
+        const bytes = readReferenceImage(path, 12 * 1024 * 1024);
+        const { mime_type } = validateGeneratedImage(bytes);
+        const ext = mime_type === 'image/jpeg' ? 'jpg' : mime_type === 'image/webp' ? 'webp' : 'png';
+        form.append('image[]', new Blob([new Uint8Array(bytes)], { type: mime_type }), `ref_${++refIdx}.${ext}`);
+      }
+      for (const url of remoteRefs) {
+        if (url.length > 8192 || /^data:/i.test(url)) throw new Error('Use a public HTTPS URL for remote WanYou image references.');
+        const bytes = await downloadWanyouAsset(url, signal, 12 * 1024 * 1024);
+        const { mime_type } = validateGeneratedImage(bytes);
+        const ext = mime_type === 'image/jpeg' ? 'jpg' : mime_type === 'image/webp' ? 'webp' : 'png';
+        form.append('image[]', new Blob([new Uint8Array(bytes)], { type: mime_type }), `ref_${++refIdx}.${ext}`);
+      }
+      image = await fetchAndReadWithTimeout(`${endpoint.base}/images/edits`, {
+        method: 'POST', headers: endpoint.authHeaders, body: form, redirect: 'error', signal, timeoutMs: IMAGE_TIMEOUT_MS,
+      }, async (res, deadline) => {
+        if (!res.ok) { await res.body?.cancel(); throw new ProviderHttpError(res.status); }
+        return (JSON.parse((await readResponseBytes(res, 2 * maxImageBytes, deadline)).toString('utf8')) as OpenAIImageResp).data?.[0];
+      });
+    } else {
+      const req = buildWanyouImageRequest(cfg, params);
+      image = await fetchAndReadWithTimeout(req.url, {
+        method: 'POST', headers: req.headers, body: JSON.stringify(req.body), redirect: 'error', signal, timeoutMs: IMAGE_TIMEOUT_MS,
+      }, async (res, deadline) => {
+        if (!res.ok) { await res.body?.cancel(); throw new ProviderHttpError(res.status); }
+        return (JSON.parse((await readResponseBytes(res, 2 * maxImageBytes, deadline)).toString('utf8')) as OpenAIImageResp).data?.[0];
+      });
+    }
+    if (typeof image?.b64_json === 'string' && image.b64_json.length <= Math.ceil(maxImageBytes / 3) * 4) buf = Buffer.from(image.b64_json, 'base64');
+    else if (typeof image?.url === 'string') buf = await downloadWanyouAsset(image.url, signal, maxImageBytes);
+    else throw new Error('WanYou returned no usable image.');
   } else {
     if (params.reference_images?.length || params.reference_image_urls?.length) {
       throw new Error('image: this OpenAI-compatible generation route does not support reference images; use Gemini or omit references');
@@ -438,7 +501,7 @@ async function generateClaimedImage(params: ImageParams, cfg: ImageProviderConfi
     );
   }
   await writeGenerationRecord(params.output, { kind: 'image', prompt: params.prompt,
-    model: `${provider}/${params.model ?? cfg.model ?? (provider === 'gemini' ? 'gemini-2.0-flash-preview-image-generation' : provider === 'openrouter' ? OPENROUTER_DEFAULT_MODEL : provider === 'orkas' ? 'default' : 'gpt-image-1')}`,
+    model: `${provider}/${params.model ?? cfg.model ?? (provider === 'gemini' ? 'gemini-2.0-flash-preview-image-generation' : provider === 'openrouter' ? OPENROUTER_DEFAULT_MODEL : provider === 'wanyou' ? WANYOU_DEFAULT_IMAGE_MODEL : provider === 'orkas' ? 'default' : 'gpt-image-1')}`,
     request: { size: params.size ?? '1024x1024', negative_prompt: params.negative_prompt, reference_bindings: params.reference_bindings, ...(params.reference_image_urls?.length ? { reference_image_urls: params.reference_image_urls } : {}) },
     reference_files: params.reference_images?.map(file => ({ path: resolve(file), role: 'reference' })) });
   if (provider === 'orkas') rmSync(orkasImageReceipt(params.output), { force: true });
