@@ -674,3 +674,45 @@ it('uses the OpenRouter catalog to fit a canvas take with a local first frame', 
     vi.unstubAllGlobals();
   }
 });
+
+it('uses the live WanYou catalog (available only) to fit a canvas take with a local first frame', async () => {
+  const model = 'seedance2.5-720s';
+  useVideoService('wanyou', model);
+  await addTake('wanyou-take');
+  await fs.mkdir(join(root, 'media'), { recursive: true });
+  await fs.writeFile(join(root, 'media/start-wy.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64'));
+  const ledgerFile = join(root, 'assets.json');
+  const ledger = JSON.parse(await fs.readFile(ledgerFile, 'utf8'));
+  ledger.assets.push({ id: 'starting-image-wy', kind: 'image', path: 'media/start-wy.png', label: 'Start', origin: 'upload' });
+  await fs.writeFile(ledgerFile, JSON.stringify(ledger));
+  const fetchCatalog = vi.fn(async (url: string, init?: RequestInit) => {
+    expect(url).toBe('https://lxmone.xyz/api/v1/docs/model-catalog');
+    expect(new Headers(init?.headers).get('authorization')).toBeNull();
+    return Response.json({
+      models: [
+        { id: model, name: 'Seedance 2.5 720p', purpose: 'video', available: true },
+        { id: 'retired-model-demo', name: 'Retired', purpose: 'video', available: false },
+        { id: 'gpt-image-2', name: 'GPT Image 2', purpose: 'image', available: true },
+      ],
+    });
+  });
+  vi.stubGlobal('fetch', fetchCatalog);
+  let submitted: Record<string, unknown> | undefined;
+  fixture.take = async params => { submitted = params; throw new Error('Fixture stops before any paid request'); };
+  const jobs = new CanvasJobs(root, () => {}, () => {});
+  try {
+    const input = { asset: 'wanyou-take', inputs: { added: ['starting-image-wy'], method: 'frames' } };
+    const opts = await jobs.options(input, false);
+    expect(opts).toMatchObject({ current: model, choices: [{ id: model, frames: 'first' }] });
+    expect((opts.choices as Array<{ id: string }>).map(c => c.id)).toEqual([model]);
+    expect(await jobs.quote(input, false)).toMatchObject({ ok: true, own_key: true });
+    expect(submitted).toBeUndefined();
+    expect(await jobs.generate(input, false)).toMatchObject({ ok: true });
+    await until(() => submitted !== undefined);
+    expect(submitted).toMatchObject({ model, first_frame_url: expect.stringMatching(/^data:image\/jpeg;base64,/) });
+  } finally {
+    await jobs.close();
+    resetFixture();
+    vi.unstubAllGlobals();
+  }
+});

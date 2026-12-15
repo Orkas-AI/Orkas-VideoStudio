@@ -253,3 +253,72 @@ describe('OpenRouter video delivery', () => {
     expect(JSON.parse(await readFile(output + '.video-task.json', 'utf8'))).toMatchObject({ phase: 'accepted', task_id: 'job-2' });
   });
 });
+
+describe('WanYou (lxmone.xyz) video delivery', () => {
+  const config = { video: { provider: 'wanyou' as const, api_key: 'fixture' } };
+  const endpoint = 'https://lxmone.xyz/v1/videos';
+
+  it.each([true, false])('polls, resumes without re-submitting, and separates CDN vs authenticated /content download (direct CDN: %s)', async directCdn => {
+    const { generateVideo } = await import('../src/video/video.js');
+    const output = join(directory, `wanyou-${directCdn}.mp4`);
+    const poll = endpoint + '/wy-job-1';
+    const content = endpoint + '/wy-job-1/content';
+    const cdn = 'https://cdn.example.invalid/wy-output.mp4';
+    let submits = 0;
+    let restored = false;
+    const fetchProvider = vi.fn(async (url: string, init: RequestInit) => {
+      const auth = new Headers(init.headers).get('authorization');
+      if (url === endpoint && init.method === 'POST') {
+        submits++;
+        expect(auth).toBe('Bearer fixture');
+        expect(JSON.parse(String(init.body))).toMatchObject({
+          model: 'seedance-2.0-fast',
+          first_frame: 'https://media.invalid/start.png',
+          last_frame: 'https://media.invalid/end.png',
+        });
+        return Response.json({ id: 'wy-job-1', status: 'queued' }, { status: 200 });
+      }
+      if (url === poll) {
+        expect(auth).toBe('Bearer fixture');
+        if (!restored) throw new Error('Fixture interrupts poll');
+        return Response.json({
+          id: 'wy-job-1',
+          status: 'completed',
+          ...(directCdn ? { metadata: { direct_url: cdn } } : {}),
+        });
+      }
+      if (directCdn) {
+        expect(url).toBe(cdn);
+        expect(auth).toBeNull();
+      } else {
+        expect(url).toBe(content);
+        expect(auth).toBe('Bearer fixture');
+      }
+      return new Response(new Uint8Array(mp4));
+    });
+    vi.stubGlobal('fetch', fetchProvider);
+    const request = {
+      prompt: 'Smooth orbital camera movement',
+      output,
+      first_frame_url: 'https://media.invalid/start.png',
+      last_frame_url: 'https://media.invalid/end.png',
+    };
+    await expect(generateVideo(request, config, { pollIntervalMs: 1 })).rejects.toMatchObject({ task_id: 'wy-job-1' });
+    restored = true;
+    await expect(generateVideo(request, config, { resumeTaskId: 'wy-job-1' })).resolves.toMatchObject({ output, task_id: 'wy-job-1' });
+    expect(submits).toBe(1);
+    expect(await readFile(output)).toEqual(mp4);
+  });
+
+  it('rejects lookalike WanYou base URLs before sending any request', async () => {
+    const output = join(directory, 'wanyou-bad-origin.mp4');
+    const fetchProvider = vi.fn();
+    vi.stubGlobal('fetch', fetchProvider);
+    await expect(generateNativeVideo(
+      { prompt: 'A quiet room', output },
+      { provider: 'wanyou', api_key: 'fixture', base_url: 'https://lxmone.xyz.evil.invalid/v1' },
+      { pollIntervalMs: 1 },
+    )).rejects.toThrow(/official WanYou API address/);
+    expect(fetchProvider).not.toHaveBeenCalled();
+  });
+});

@@ -13,10 +13,11 @@ import {
   buildOpenAIImageRequest,
   buildGeminiImageRequest,
   buildOpenRouterImageRequest,
+  buildWanyouImageRequest,
   compileImagePromptContract,
   normalizeImageReferenceBindings,
 } from '../src/image/image';
-import { generateVideo, buildAtlasCreateRequest, buildMuapiCreateRequest, buildSeedanceCreateRequest, buildOpenRouterCreateRequest, OPENROUTER_LIMITS, validateDownloadedVideo } from '../src/video/video';
+import { generateVideo, buildAtlasCreateRequest, buildMuapiCreateRequest, buildSeedanceCreateRequest, buildOpenRouterCreateRequest, buildWanyouCreateRequest, OPENROUTER_LIMITS, WANYOU_LIMITS, validateDownloadedVideo } from '../src/video/video';
 
 const VALID_PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
@@ -1238,6 +1239,80 @@ it('sends OpenRouter image references as typed objects and downloads the image w
   } finally { vi.unstubAllGlobals(); }
 });
 
+it('builds WanYou (lxmone.xyz) image & video requests across Seedance 2.5, MiniMax H3, and Protocol B', () => {
+  const img = buildWanyouImageRequest({ api_key: 'wyk' }, { prompt: 'A glass bottle', output: 'o.png' });
+  expect(img.url).toBe('https://lxmone.xyz/v1/images/generations');
+  expect(img.body).toMatchObject({ model: 'gpt-image-2', size: '1024x1024', response_format: 'url' });
+
+  const s25 = buildWanyouCreateRequest(
+    { provider: 'wanyou', api_key: 'wyk' },
+    {
+      prompt: 'Slow cinematic orbit',
+      output: 'o.mp4',
+      model: 'seedance2.5-720s',
+      ratio: '9:16',
+      duration: 5,
+      first_frame_url: `data:image/png;base64,${VALID_PNG.toString('base64')}`,
+    },
+  );
+  expect(s25.url).toBe('https://lxmone.xyz/v1/videos');
+  expect(s25.body).toMatchObject({
+    model: 'seedance2.5-720s',
+    prompt: '@image1 Slow cinematic orbit',
+    size: '9:16',
+    duration: 5,
+    assets: [{ category: 'image', data_base64: VALID_PNG.toString('base64') }],
+  });
+
+  const h3 = buildWanyouCreateRequest(
+    { provider: 'wanyou', api_key: 'wyk' },
+    { prompt: 'Studio light sweep', output: 'o.mp4', model: 'minimax-h3-8s', duration: 8, generate_audio: true },
+  );
+  expect(h3.url).toBe('https://lxmone.xyz/v1/videos');
+  expect(h3.body).toMatchObject({ model: 'minimax-h3-8s', seconds: 8, generate_audio: true });
+
+  const pb = buildWanyouCreateRequest(
+    { provider: 'wanyou', api_key: 'wyk' },
+    { prompt: 'Macro pan', output: 'o.mp4', model: 'seedance-2-0-fast-hc', duration: 5 },
+  );
+  expect(pb.url).toBe('https://lxmone.xyz/v1/videos/generations');
+  expect(pb.body).toMatchObject({ model: 'seedance-2-0-fast-hc', duration_seconds: 5 });
+
+  expect(() => buildWanyouCreateRequest({ api_key: 'wyk' }, { prompt: 'x', output: 'o.mp4', model: 'seedance2.5-720s' })).toThrow(/at least one reference image/);
+  expect(() => buildWanyouCreateRequest({ api_key: 'wyk', base_url: 'https://lxmone.xyz.evil.invalid/v1' }, { prompt: 'x', output: 'o.mp4' })).toThrow(/official WanYou API address/);
+  expect(WANYOU_LIMITS).toMatchObject({ provider: 'wanyou', durations: { min: 4, max: 30 }, operations: ['generate'] });
+});
+
+it('sends WanYou image references via multipart /v1/images/edits and downloads output without Bearer auth', async () => {
+  const reference = join(dir, 'wanyou-reference.png');
+  const output = join(dir, 'wanyou-output.png');
+  writeFileSync(reference, VALID_PNG);
+  const fetchProvider = vi.fn(async (url: string, init: RequestInit) => {
+    const auth = new Headers(init.headers).get('authorization');
+    if (url === 'https://lxmone.xyz/v1/images/edits') {
+      expect(auth).toBe('Bearer fixture');
+      expect(init.redirect).toBe('error');
+      expect(init.body).toBeInstanceOf(FormData);
+      const form = init.body as FormData;
+      expect(form.get('model')).toBe('gpt-image-2');
+      expect(form.getAll('image[]')).toHaveLength(1);
+      return Response.json({ data: [{ url: 'https://cdn.example.invalid/wy-edited.png' }] });
+    }
+    expect(url).toBe('https://cdn.example.invalid/wy-edited.png');
+    expect(auth).toBeNull();
+    return new Response(new Uint8Array(VALID_PNG));
+  });
+  vi.stubGlobal('fetch', fetchProvider);
+  try {
+    await generateImage(
+      { prompt: 'Place on oak table', output, reference_images: [reference] },
+      { image: { provider: 'wanyou', api_key: 'fixture' } },
+    );
+    expect(readFileSync(output)).toEqual(VALID_PNG);
+    expect(fetchProvider).toHaveBeenCalledTimes(2);
+  } finally { vi.unstubAllGlobals(); }
+});
+
 describe('config env overlay', () => {
   it('reads image/video provider config from env', () => {
     const prev = { ...process.env };
@@ -1294,6 +1369,48 @@ describe('config env overlay', () => {
       expect(c.video).toMatchObject({ provider: 'openrouter', api_key: 'or-key' });
     } finally {
       for (const k of ['OVS_CONFIG_DIR', 'OVS_IMAGE_PROVIDER', 'OVS_VIDEO_PROVIDER', 'OVS_IMAGE_API_KEY', 'OVS_VIDEO_API_KEY', 'OPENROUTER_API_KEY']) {
+        if (prev[k] === undefined) delete process.env[k];
+        else process.env[k] = prev[k];
+      }
+    }
+  });
+
+  it('does not select WanYou from LXMONE_API_KEY without an explicit provider', () => {
+    const prev = { ...process.env };
+    process.env.OVS_CONFIG_DIR = dir;
+    delete process.env.OVS_IMAGE_PROVIDER;
+    delete process.env.OVS_VIDEO_PROVIDER;
+    delete process.env.OVS_IMAGE_API_KEY;
+    delete process.env.OVS_VIDEO_API_KEY;
+    process.env.LXMONE_API_KEY = 'wy-key';
+    try {
+      const c = loadConfig();
+      expect(c.image?.provider).toBeUndefined();
+      expect(c.image?.api_key).toBeUndefined();
+      expect(c.video?.provider).toBeUndefined();
+      expect(c.video?.api_key).toBeUndefined();
+    } finally {
+      for (const k of ['OVS_CONFIG_DIR', 'OVS_IMAGE_PROVIDER', 'OVS_VIDEO_PROVIDER', 'OVS_IMAGE_API_KEY', 'OVS_VIDEO_API_KEY', 'LXMONE_API_KEY']) {
+        if (prev[k] === undefined) delete process.env[k];
+        else process.env[k] = prev[k];
+      }
+    }
+  });
+
+  it('resolves LXMONE_API_KEY only for an explicit wanyou selection, case-insensitively', () => {
+    const prev = { ...process.env };
+    process.env.OVS_CONFIG_DIR = dir;
+    process.env.OVS_IMAGE_PROVIDER = 'WanYou';
+    process.env.OVS_VIDEO_PROVIDER = 'wanyou';
+    delete process.env.OVS_IMAGE_API_KEY;
+    delete process.env.OVS_VIDEO_API_KEY;
+    process.env.LXMONE_API_KEY = 'wy-key';
+    try {
+      const c = loadConfig();
+      expect(c.image).toMatchObject({ provider: 'wanyou', api_key: 'wy-key' });
+      expect(c.video).toMatchObject({ provider: 'wanyou', api_key: 'wy-key' });
+    } finally {
+      for (const k of ['OVS_CONFIG_DIR', 'OVS_IMAGE_PROVIDER', 'OVS_VIDEO_PROVIDER', 'OVS_IMAGE_API_KEY', 'OVS_VIDEO_API_KEY', 'LXMONE_API_KEY']) {
         if (prev[k] === undefined) delete process.env[k];
         else process.env[k] = prev[k];
       }

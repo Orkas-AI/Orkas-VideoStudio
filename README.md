@@ -423,8 +423,8 @@ or with environment variables. Environment variables override the file.
 | Capability | `provider` values | Environment |
 |---|---|---|
 | Speech (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| Image (`ovs image`) | `openai` (any OpenAI-compatible endpoint, including Seedream), `gemini`, `minimax`, `openrouter`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Image (`ovs image`) | `openai` (any OpenAI-compatible endpoint, including Seedream), `gemini`, `minimax`, `openrouter`, `orkas`, `wanyou` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas`, `wanyou` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 To use the Orkas API, select `orkas` in `image.provider` or `video.provider` and set `ORKAS_API_KEY`. For video, request a quote with `ovs video --quote`. After approving the cost, generate with the same model and settings and `--quote-id`.
 
@@ -478,6 +478,17 @@ Some providers need a few more settings:
   download with Bearer auth. Every request sends `HTTP-Referer` / `X-Title` attribution so
   OpenRouter can report usage back to this project. The default base URL is
   `https://openrouter.ai/api/v1`.
+- **[WanYou API](https://lxmone.xyz)** must be selected explicitly with
+  `image.provider: "wanyou"` and/or `video.provider: "wanyou"`. When selected,
+  `LXMONE_API_KEY` takes precedence over `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`;
+  the key never selects WanYou by itself. Images use `POST {base}/images/generations`
+  (default `gpt-image-2`) or multipart `POST {base}/images/edits` (`image[]`) when
+  reference images are supplied. Videos use `POST {base}/videos` (default `seedance-2.0-fast`,
+  plus `seedance2.5-720s` native `assets` with `@image1`, `wan3.0-video`, `minimax-h3-*`,
+  and `-hc` `/v1/videos/generations`), polling `{base}/videos/{id}` and discovering live
+  available models from `GET https://lxmone.xyz/api/v1/docs/model-catalog`. Direct CDN
+  outputs download without forwarding Bearer auth; `/v1/videos/{id}/content` fallback uses
+  Bearer auth strictly on `https://lxmone.xyz/v1`.
 
 Provider model catalogs describe each provider's API contract. They don't guarantee live
 availability or pricing.
