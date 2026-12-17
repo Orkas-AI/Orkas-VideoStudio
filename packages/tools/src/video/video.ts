@@ -1,5 +1,7 @@
 import { OPENROUTER_DURATION, openRouterVideoModels } from '../openrouter.js';
 export { buildOpenRouterCreateRequest } from '../openrouter.js';
+import { IMAGINEART_DURATION, imagineArtVideoModels } from '../imagineart.js';
+export { buildImagineArtCreateRequest } from '../imagineart.js';
 import { estimateOrkasVideo, orkasVideoModels } from './orkas.js';
 import { recordedReferences, writeGenerationRecord } from '../generation-record.js';
 import { generateNativeVideo } from './native.js';
@@ -316,6 +318,7 @@ const VIDEO_PROVIDER_ADAPTERS: Record<VideoProvider, VideoProviderAdapter> = {
 };
 
 export const OPENROUTER_LIMITS: VideoProviderLimits = { provider: 'openrouter', ratios: PLAN_RATIOS, durations: OPENROUTER_DURATION, operations: ['generate'] };
+export const IMAGINEART_LIMITS: VideoProviderLimits = { provider: 'imagineart', ratios: [...PLAN_RATIOS, 'adaptive'], durations: IMAGINEART_DURATION, operations: ['generate'] };
 
 function resolveVideoProvider(provider: VideoProviderConfig['provider']): VideoProvider {
   if (provider === undefined) return 'doubao';
@@ -329,6 +332,7 @@ function resolveVideoProvider(provider: VideoProviderConfig['provider']): VideoP
  */
 export function videoProviderLimits(cfg?: VideoProviderConfig): VideoProviderLimits {
   if (cfg?.provider === 'openrouter') return OPENROUTER_LIMITS;
+  if (cfg?.provider === 'imagineart') return IMAGINEART_LIMITS;
   if (cfg?.provider === 'orkas') return { provider: 'orkas', ratios: [...PLAN_RATIOS, 'adaptive'], durations: { min: 1, max: 30 }, operations: ['generate'] };
   if (cfg?.provider && VIDEO_MODEL_SPECS[cfg.provider] && (cfg.provider !== 'doubao' || Boolean(cfg.model && videoModelSpec('doubao', cfg.model)))) {
     const spec = videoModelSpec(cfg.provider, cfg.model ?? VIDEO_MODEL_SPECS[cfg.provider][0].id);
@@ -388,9 +392,9 @@ export function validateDownloadedVideo(buffer: Buffer): void {
 export async function generateVideo(params: VideoParams, config: OvsConfig = loadConfig(), opts: GenerateVideoOpts = {}): Promise<VideoResult> {
   const cfg = config.video;
   if (!cfg?.api_key) {
-    throw new Error('No video provider configured. Set video.provider and video.api_key (doubao, atlas, muapi, or openrouter), or use OVS_VIDEO_API_KEY; MuAPI also supports MUAPI_API_KEY and OpenRouter supports OPENROUTER_API_KEY.');
+    throw new Error('No video provider configured. Set video.provider and video.api_key (doubao, atlas, muapi, openrouter, or imagineart), or use OVS_VIDEO_API_KEY; MuAPI also supports MUAPI_API_KEY, OpenRouter supports OPENROUTER_API_KEY and ImagineArt supports IMAGINE_API_KEY.');
   }
-  if (cfg.provider === 'orkas' || cfg.provider === 'openrouter') return generateNativeVideo(params, cfg, opts);
+  if (cfg.provider === 'orkas' || cfg.provider === 'openrouter' || cfg.provider === 'imagineart') return generateNativeVideo(params, cfg, opts);
   if ((cfg.provider && VIDEO_MODEL_SPECS[cfg.provider] && cfg.provider !== 'doubao') || params.first_frame_url || params.last_frame_url || (params.model ?? cfg.model ?? '').includes('seedance-2-5')) return generateNativeVideo(params, cfg, opts);
   const now = opts.now ?? Date.now;
   const interval = opts.pollIntervalMs ?? POLL_INTERVAL_MS;
@@ -468,6 +472,7 @@ export async function estimateVideo(params: Omit<VideoParams, 'output'>, config:
 export function models(config: OvsConfig = loadConfig()) {
   if (config.video?.provider === 'orkas') return orkasVideoModels(config.video);
   if (config.video?.provider === 'openrouter') return openRouterVideoModels(config.video);
+  if (config.video?.provider === 'imagineart') return imagineArtVideoModels(config.video);
   const provider = config.video?.provider ?? 'doubao';
   return { provider, model: config.video?.model ?? VIDEO_MODEL_SPECS[provider]?.[0]?.id ?? null, models: VIDEO_MODEL_SPECS[provider] ?? [], legacy_limits: VIDEO_MODEL_SPECS[provider] ? undefined : videoProviderLimits(config.video) };
 }

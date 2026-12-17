@@ -287,8 +287,8 @@ ovs studio --production ./lamp-ad --agent claude    # canvas with its own Claude
 | 能力 | `provider` 取值 | 环境变量 |
 |---|---|---|
 | 语音（`ovs speak`） | `openai`、`openai-compatible`、`doubao`、`minimax`、`aliyun`（Qwen / CosyVoice）、`google`、`elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| 图片（`ovs image`） | `openai`（任何 OpenAI 兼容端点，包括 Seedream）、`gemini`、`minimax`、`openrouter`、`orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| 视频（`ovs video`） | `doubao`（Seedance）、`minimax`、`vidu`、`kling`、`google`（Veo）、`google-cloud`（Veo）、`runway`、`aliyun`（Wan）、`atlas`、`muapi`、`openrouter`、`orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| 图片（`ovs image`） | `openai`（任何 OpenAI 兼容端点，包括 Seedream）、`gemini`、`minimax`、`openrouter`、`imagineart`、`orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| 视频（`ovs video`） | `doubao`（Seedance）、`minimax`、`vidu`、`kling`、`google`（Veo）、`google-cloud`（Veo）、`runway`、`aliyun`（Wan）、`atlas`、`muapi`、`openrouter`、`imagineart`、`orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 使用 Orkas API 时，将 `image.provider` 或 `video.provider` 设为 `orkas`，并设置 `ORKAS_API_KEY`。视频先用 `ovs video --quote` 估价，确认费用后使用相同模型和参数，并传入 `--quote-id`。
 
@@ -311,6 +311,7 @@ ovs video-params --request '{"duration":5,"ratio":"9:16"}' # what that request w
 - **视频参考素材**以公开的图片或视频 URL 传入。支持的数量以及是否支持首尾帧因模型而异。
 - **[MuAPI](https://muapi.ai)** 必须通过 `video.provider: "muapi"` 显式选择。选中后，`MUAPI_API_KEY` 优先于 `OVS_VIDEO_API_KEY`；单凭这个 Key 永远不会自动选中 MuAPI。`video.model` / `OVS_VIDEO_MODEL` 支持已验证的 Kling v2.1 端点 `kling-v2.1-master-t2v`、`kling-v2.1-master-i2v`、`kling-v2.1-standard-i2v` 和 `kling-v2.1-pro-i2v`。其他模型标识会被直接拒绝，而不会带着不匹配的请求体发送出去。文生视频默认使用 `kling-v2.1-master-t2v`，带首帧 `image_url` 时默认使用 `kling-v2.1-master-i2v`。时长为 5 或 10 秒，画幅比例为 `16:9`、`9:16` 或 `1:1`。与服务商无关的 `resolution`、`generate_audio` 和 `quality` 输入仍与已签名的方案兼容：Kling 会忽略分辨率和音频，质量参数会被校验但不会发送。在支持对应的 MuAPI schema 之前，编辑和额外参考相关的控制项会被拒绝。默认 base URL 包含 `/api/v1`，自定义的 base URL 也必须包含它。提交与轮询的约定以及各模型的专属参数，参见 [MuAPI API 参考](https://muapi.ai/docs/api-reference)。
 - **[OpenRouter](https://openrouter.ai)** 必须通过 `image.provider: "openrouter"` 和/或 `video.provider: "openrouter"` 显式选择。选中后，`OPENROUTER_API_KEY` 优先于 `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`；单凭这个 Key 永远不会自动选中 OpenRouter。图像请求会发送到 `POST {base}/images`（默认模型为 `black-forest-labs/flux.2-klein-4b`，使用 `input_references` 处理本地 data URI 和远程参考图像），视频请求会发送到 `POST {base}/videos`（默认模型为 `x-ai/grok-imagine-video-1.5-lite`，时长 1–15 秒，支持 `frame_images`、`input_references`、`generate_audio`、`seed`）。视频创建会返回区域性的 `polling_url`（不可用时回退到 `{base}/videos/{id}`）；带签名的结果 URL 无需认证即可下载，`unsigned_urls` 则需通过 Bearer 认证下载。每个请求都会发送 `HTTP-Referer` / `X-Title` 归属信息，以便 OpenRouter 向本项目报告使用情况。默认 base URL 为 `https://openrouter.ai/api/v1`。
+- **[ImagineArt](https://platform.imagine.art)** 必须通过 `image.provider: "imagineart"` 和/或 `video.provider: "imagineart"` 显式选择。选中后，`IMAGINE_API_KEY` 优先于 `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`；单凭这个 Key 永远不会自动选中 ImagineArt。生成是异步的：图像请求发送到 `POST {base}/image/generate`（默认模型为 `imagineart-2.0`，带参考图像时为 `imagineart-2.0-edit`），视频请求发送到 `POST {base}/video/generate`（默认为 `seedance-2.0`，传入首尾帧或参考图时选择其 `-frames` / `-references` 变体），然后轮询 `GET {base}/generations/{id}/status`。请求根据实时目录 `GET {base}/models` 构建，因此每个模型只会收到它声明的输入。本地参考图像会先作为 ImagineArt 资产上传，因为它的 URL 输入必须是公开的 https。base URL 为 `https://api.imagine.art/v1`。
 
 服务商模型目录描述的是各服务商的 API 约定，并不保证实时可用性或价格。
 

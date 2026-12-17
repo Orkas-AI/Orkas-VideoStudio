@@ -253,3 +253,67 @@ describe('OpenRouter video delivery', () => {
     expect(JSON.parse(await readFile(output + '.video-task.json', 'utf8'))).toMatchObject({ phase: 'accepted', task_id: 'job-2' });
   });
 });
+
+describe('ImagineArt video delivery', () => {
+  const config = { video: { provider: 'imagineart' as const, api_key: 'fixture' } };
+  const catalog = { status: 'success', pagination: { has_more: false, next_cursor: null }, data: [
+    { id: 'seedance-2.0', type: 'video', inputs: [
+      { name: 'prompt', kind: 'string', required: true, max_length: 2000 },
+      { name: 'resolution', kind: 'enum', values: ['480P', '720P', '1080P'] },
+      { name: 'duration', kind: 'int', min: 4, max: 15 },
+      { name: 'aspect_ratio', kind: 'enum', values: ['16:9', '9:16'] },
+    ] },
+  ] };
+
+  it('collects the existing accepted task after an interrupted poll, downloading without the API key', async () => {
+    const { generateVideo } = await import('../src/video/video.js');
+    const output = join(directory, 'imagineart-resume.mp4');
+    let submits = 0;
+    let restored = false;
+    const fetchProvider = vi.fn(async (url: string, init: RequestInit) => {
+      const auth = new Headers(init.headers).get('authorization');
+      if (url.startsWith('https://api.imagine.art/v1/models')) return Response.json(catalog);
+      if (url === 'https://api.imagine.art/v1/video/generate') {
+        submits++;
+        expect(auth).toBe('Bearer <redacted>');
+        expect(JSON.parse(String(init.body))).toEqual({ model: 'seedance-2.0', input: {
+          prompt: 'A paper boat', duration: 5, resolution: '720P', aspect_ratio: '16:9',
+        } });
+        return Response.json({ status: 'success', data: { id: 'gen-9', status: 'pending' } }, { status: 202 });
+      }
+      if (url === 'https://api.imagine.art/v1/generations/gen-9/status') {
+        expect(auth).toBe('Bearer <redacted>');
+        if (!restored) throw new Error('Fixture interrupts the status request');
+        return Response.json({ status: 'success', data: { id: 'gen-9', status: 'completed', videos: [{ url: 'https://cdn.example.invalid/boat.mp4' }] } });
+      }
+      expect(url).toBe('https://cdn.example.invalid/boat.mp4');
+      expect(auth).toBeNull();
+      return new Response(new Uint8Array(mp4));
+    });
+    vi.stubGlobal('fetch', fetchProvider);
+    const request = { prompt: 'A paper boat', output, duration: 5, ratio: '16:9' as const, resolution: '720p' as const };
+    await expect(generateVideo(request, config, { pollIntervalMs: 1 })).rejects.toMatchObject({ task_id: 'gen-9' });
+    expect(JSON.parse(await readFile(output + '.video-task.json', 'utf8'))).toMatchObject({
+      provider: 'imagineart', phase: 'accepted', task_id: 'gen-9',
+      api: 'https://api.imagine.art/v1/video/generate', model: 'seedance-2.0',
+    });
+    restored = true;
+    await expect(generateVideo(request, config, { resumeTaskId: 'gen-9' })).resolves.toMatchObject({ output, task_id: 'gen-9' });
+    expect(submits).toBe(1);
+    expect(await readFile(output)).toEqual(mp4);
+  });
+
+  it('stops on a failed task and preserves its final receipt', async () => {
+    const output = join(directory, 'imagineart-failed.mp4');
+    const fetchProvider = vi.fn(async (url: string) => url.startsWith('https://api.imagine.art/v1/models')
+      ? Response.json(catalog)
+      : url === 'https://api.imagine.art/v1/video/generate'
+        ? Response.json({ status: 'success', data: { id: 'gen-10', status: 'pending' } }, { status: 202 })
+        : Response.json({ status: 'success', data: { id: 'gen-10', status: 'failed' } }));
+    vi.stubGlobal('fetch', fetchProvider);
+    await expect(generateNativeVideo({ prompt: 'An empty studio', output }, config.video, { pollIntervalMs: 1 }))
+      .rejects.toMatchObject({ task_id: 'gen-10' });
+    expect(JSON.parse(await readFile(output + '.video-task.json', 'utf8')))
+      .toMatchObject({ provider: 'imagineart', phase: 'terminal', status: 'failed' });
+  });
+});
