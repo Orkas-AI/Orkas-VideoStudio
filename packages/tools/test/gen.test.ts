@@ -16,7 +16,8 @@ import {
   compileImagePromptContract,
   normalizeImageReferenceBindings,
 } from '../src/image/image';
-import { generateVideo, buildAtlasCreateRequest, buildMuapiCreateRequest, buildSeedanceCreateRequest, buildOpenRouterCreateRequest, OPENROUTER_LIMITS, validateDownloadedVideo } from '../src/video/video';
+import { generateVideo, buildAtlasCreateRequest, buildMuapiCreateRequest, buildSeedanceCreateRequest, buildOpenRouterCreateRequest, OPENROUTER_LIMITS, buildImagineArtCreateRequest, IMAGINEART_LIMITS, validateDownloadedVideo } from '../src/video/video';
+import { buildImagineArtImageRequest, type ImagineArtModel } from '../src/imagineart';
 
 const VALID_PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
@@ -118,6 +119,99 @@ describe('request builders', () => {
     expect(() => buildOpenRouterCreateRequest({ api_key: 'ork' }, { prompt: 'x', output: 'o.mp4', operation: 'edit' })).toThrow(/generate operation/);
     expect(() => buildOpenRouterCreateRequest({ api_key: 'ork' }, { prompt: 'x', output: 'o.mp4', reference_video_urls: ['https://x/v.mp4'] })).toThrow(/reference videos/);
     expect(OPENROUTER_LIMITS).toMatchObject({ provider: 'openrouter', durations: { min: 1, max: 15 }, operations: ['generate'] });
+  });
+
+  // A trimmed slice of the live catalog: the shapes that differ per model
+  // (resolution casing, enum-string durations, frames/references on
+  // separate ids, generate_audio only where declared) are the point.
+  const imagineArtCatalog: ImagineArtModel[] = [
+    { id: 'imagineart-2.0', type: 'image', inputs: [
+      { name: 'prompt', kind: 'string', required: true, max_length: 2000 },
+      { name: 'aspect_ratio', kind: 'enum', values: ['1:1', '9:16', '16:9'] },
+    ] },
+    { id: 'imagineart-2.0-edit', type: 'image', inputs: [
+      { name: 'prompt', kind: 'string', required: true, max_length: 2000 },
+      { name: 'image_urls', kind: 'url_list', required: true, max_items: 3 },
+      { name: 'aspect_ratio', kind: 'enum', values: ['auto', '1:1', '9:16', '16:9'] },
+    ] },
+    { id: 'seedance-2.0', type: 'video', inputs: [
+      { name: 'prompt', kind: 'string', required: true, max_length: 2000 },
+      { name: 'resolution', kind: 'enum', values: ['480P', '720P', '1080P'] },
+      { name: 'duration', kind: 'int', min: 4, max: 15 },
+      { name: 'aspect_ratio', kind: 'enum', values: ['16:9', '9:16', '1:1', 'adaptive'] },
+    ] },
+    { id: 'seedance-2.0-frames', type: 'video', inputs: [
+      { name: 'image_url', kind: 'url', required: true },
+      { name: 'prompt', kind: 'string', required: true, max_length: 2000 },
+      { name: 'resolution', kind: 'enum', values: ['480P', '720P', '1080P'] },
+      { name: 'duration', kind: 'int', min: 4, max: 15 },
+      { name: 'aspect_ratio', kind: 'enum', values: ['16:9', '9:16', '1:1', 'adaptive'] },
+      { name: 'end_image_url', kind: 'url' },
+    ] },
+    { id: 'seedance-2.0-references', type: 'video', inputs: [
+      { name: 'prompt', kind: 'string', required: true, max_length: 2000 },
+      { name: 'resolution', kind: 'enum', values: ['480P', '720P', '1080P'] },
+      { name: 'duration', kind: 'int', min: 4, max: 15 },
+      { name: 'aspect_ratio', kind: 'enum', values: ['16:9', '9:16', '1:1', 'adaptive'] },
+      { name: 'reference_image_urls', kind: 'url_list', required: true, max_items: 9 },
+      { name: 'generate_audio', kind: 'bool' },
+    ] },
+    { id: 'kling-2.6-pro', type: 'video', inputs: [
+      { name: 'prompt', kind: 'string', required: true, max_length: 2000 },
+      { name: 'duration', kind: 'enum', values: ['5', '10'] },
+      { name: 'aspect_ratio', kind: 'enum', values: ['16:9', '9:16', '1:1'] },
+      { name: 'generate_audio', kind: 'bool' },
+    ] },
+  ];
+  const noUrls = { referenceImages: [], referenceVideos: [] };
+
+  it('builds ImagineArt requests from the catalog schema for the selected model', () => {
+    const cfg = { provider: 'imagineart' as const, api_key: 'iak' };
+    // Default text-to-video: Seedance, catalog resolution casing, and no
+    // generate_audio field, because this model does not declare one and
+    // undeclared fields are a 400.
+    const t2v = buildImagineArtCreateRequest(cfg,
+      { prompt: 'a cat', output: 'o.mp4', duration: 5, ratio: '9:16', resolution: '720p', generate_audio: true },
+      noUrls, imagineArtCatalog);
+    expect(t2v.url).toBe('https://api.imagine.art/v1/video/generate');
+    expect(t2v.headers.authorization).toBe('Bearer iak');
+    expect(t2v.body).toEqual({ model: 'seedance-2.0', input: { prompt: 'a cat', duration: 5, resolution: '720P', aspect_ratio: '9:16' } });
+    // Frames and references default to their own model ids.
+    const frames = buildImagineArtCreateRequest(cfg, { prompt: 'move', output: 'o.mp4', duration: 4 },
+      { first: 'https://x/a.png', last: 'https://x/b.png', ...noUrls }, imagineArtCatalog);
+    expect(frames.body).toMatchObject({ model: 'seedance-2.0-frames', input: { image_url: 'https://x/a.png', end_image_url: 'https://x/b.png' } });
+    const references = buildImagineArtCreateRequest(cfg, { prompt: 'move', output: 'o.mp4', generate_audio: false },
+      { referenceImages: ['https://x/a.png'], referenceVideos: [] }, imagineArtCatalog);
+    expect(references.body).toMatchObject({ model: 'seedance-2.0-references', input: { reference_image_urls: ['https://x/a.png'], generate_audio: false } });
+    // Enum durations go out as the strings the catalog declares.
+    const kling = buildImagineArtCreateRequest(cfg, { prompt: 'k', output: 'o.mp4', model: 'kling-2.6-pro', duration: 10 },
+      noUrls, imagineArtCatalog);
+    expect(kling.body).toMatchObject({ model: 'kling-2.6-pro', input: { duration: '10' } });
+    expect(() => buildImagineArtCreateRequest(cfg, { prompt: 'k', output: 'o.mp4', model: 'kling-2.6-pro', duration: 7 },
+      noUrls, imagineArtCatalog)).toThrow(/durations 5, 10/);
+    expect(() => buildImagineArtCreateRequest(cfg, { prompt: 'k', output: 'o.mp4', duration: 20 },
+      noUrls, imagineArtCatalog)).toThrow(/4-15/);
+    // An explicit model that cannot take the requested inputs fails closed.
+    expect(() => buildImagineArtCreateRequest(cfg, { prompt: 'k', output: 'o.mp4', model: 'seedance-2.0' },
+      { first: 'https://x/a.png', ...noUrls }, imagineArtCatalog)).toThrow(/no first frame/);
+    expect(() => buildImagineArtCreateRequest(cfg, { prompt: 'k', output: 'o.mp4', model: 'seedance-2.0-frames' },
+      noUrls, imagineArtCatalog)).toThrow(/needs a first-frame/);
+    expect(() => buildImagineArtCreateRequest(cfg, { prompt: 'k', output: 'o.mp4', seed: 1 },
+      noUrls, imagineArtCatalog)).toThrow(/no seed/);
+    expect(() => buildImagineArtCreateRequest({ api_key: 'iak', base_url: 'https://api.imagine.art.evil.example/v1' },
+      { prompt: 'k', output: 'o.mp4' }, noUrls, imagineArtCatalog)).toThrow(/official ImagineArt/);
+    expect(IMAGINEART_LIMITS).toMatchObject({ provider: 'imagineart', durations: { min: 2, max: 45 }, operations: ['generate'] });
+  });
+
+  it('builds ImagineArt image requests, defaulting references to the edit model', () => {
+    const cfg = { provider: 'imagineart' as const, api_key: 'iak' };
+    const plain = buildImagineArtImageRequest(cfg, { size: '1792x1024' }, 'a cat', [], imagineArtCatalog);
+    expect(plain.url).toBe('https://api.imagine.art/v1/image/generate');
+    expect(plain.body).toEqual({ model: 'imagineart-2.0', input: { prompt: 'a cat', aspect_ratio: '16:9' } });
+    const edit = buildImagineArtImageRequest(cfg, { size: '1024x1792' }, 'restyle', ['https://x/a.png'], imagineArtCatalog);
+    expect(edit.body).toMatchObject({ model: 'imagineart-2.0-edit', input: { image_urls: ['https://x/a.png'], aspect_ratio: '9:16' } });
+    expect(() => buildImagineArtImageRequest(cfg, { model: 'imagineart-2.0' }, 'restyle', ['https://x/a.png'], imagineArtCatalog))
+      .toThrow(/no reference images/);
   });
 
   it('compiles a provider-neutral image reference and negative prompt contract', () => {
@@ -1238,6 +1332,65 @@ it('sends OpenRouter image references as typed objects and downloads the image w
   } finally { vi.unstubAllGlobals(); }
 });
 
+
+it('uploads a local ImagineArt reference, polls the task and downloads without the API key', async () => {
+  const reference = join(dir, 'imagineart-reference.png');
+  const output = join(dir, 'imagineart-output.png');
+  writeFileSync(reference, VALID_PNG);
+  const catalog = { status: 'success', pagination: { has_more: false, next_cursor: null }, data: [
+    { id: 'imagineart-2.0-edit', type: 'image', inputs: [
+      { name: 'prompt', kind: 'string', required: true, max_length: 2000 },
+      { name: 'image_urls', kind: 'url_list', required: true, max_items: 3 },
+      { name: 'aspect_ratio', kind: 'enum', values: ['auto', '1:1', '16:9'] },
+    ] },
+  ] };
+  let polls = 0;
+  const fetchProvider = vi.fn(async (url: string, init: RequestInit) => {
+    const auth = new Headers(init.headers).get('authorization');
+    if (url === 'https://api.imagine.art/v1/assets/files/uploads') {
+      expect(auth).toBe('Bearer fixture');
+      expect(JSON.parse(String(init.body))).toEqual({ content_type: 'image/png', content_length: VALID_PNG.byteLength });
+      return Response.json({ status: 'success', data: { id: 'asset-1', upload_url: 'https://storage.example.invalid/put' } });
+    }
+    if (url === 'https://storage.example.invalid/put') {
+      expect(init.method).toBe('PUT');
+      expect(auth).toBeNull();
+      return new Response(null, { status: 200 });
+    }
+    if (url === 'https://api.imagine.art/v1/assets/files/asset-1/status') {
+      return Response.json({ status: 'success', data: { id: 'asset-1', status: 'finished' } });
+    }
+    if (url.startsWith('https://api.imagine.art/v1/models')) {
+      expect(auth).toBe('Bearer fixture');
+      return Response.json(catalog);
+    }
+    if (url === 'https://api.imagine.art/v1/image/generate') {
+      expect(auth).toBe('Bearer fixture');
+      expect(init.redirect).toBe('error');
+      expect(JSON.parse(String(init.body))).toEqual({ model: 'imagineart-2.0-edit', input: {
+        prompt: 'A red cube', image_urls: ['https://asset.imagine.art/processed/asset-1'],
+      } });
+      return Response.json({ status: 'success', data: { id: 'gen-1', status: 'pending' } }, { status: 202 });
+    }
+    if (url === 'https://api.imagine.art/v1/generations/gen-1/status') {
+      polls++;
+      return Response.json({ status: 'success', data: polls < 2
+        ? { id: 'gen-1', status: 'processing' }
+        : { id: 'gen-1', status: 'completed', images: [{ url: 'https://cdn.example.invalid/result.png' }] } });
+    }
+    expect(url).toBe('https://cdn.example.invalid/result.png');
+    expect(auth).toBeNull();
+    return new Response(new Uint8Array(VALID_PNG));
+  });
+  vi.stubGlobal('fetch', fetchProvider);
+  try {
+    await generateImage({ prompt: 'A red cube', output, reference_images: [reference] },
+      { image: { provider: 'imagineart', api_key: 'fixture' } });
+    expect(readFileSync(output)).toEqual(VALID_PNG);
+    expect(existsSync(output + '.image-task.json')).toBe(false);
+  } finally { vi.unstubAllGlobals(); }
+});
+
 describe('config env overlay', () => {
   it('reads image/video provider config from env', () => {
     const prev = { ...process.env };
@@ -1294,6 +1447,48 @@ describe('config env overlay', () => {
       expect(c.video).toMatchObject({ provider: 'openrouter', api_key: 'or-key' });
     } finally {
       for (const k of ['OVS_CONFIG_DIR', 'OVS_IMAGE_PROVIDER', 'OVS_VIDEO_PROVIDER', 'OVS_IMAGE_API_KEY', 'OVS_VIDEO_API_KEY', 'OPENROUTER_API_KEY']) {
+        if (prev[k] === undefined) delete process.env[k];
+        else process.env[k] = prev[k];
+      }
+    }
+  });
+
+  it('does not select ImagineArt from IMAGINE_API_KEY without an explicit provider', () => {
+    const prev = { ...process.env };
+    process.env.OVS_CONFIG_DIR = dir;
+    delete process.env.OVS_IMAGE_PROVIDER;
+    delete process.env.OVS_VIDEO_PROVIDER;
+    delete process.env.OVS_IMAGE_API_KEY;
+    delete process.env.OVS_VIDEO_API_KEY;
+    process.env.IMAGINE_API_KEY = 'ia-key';
+    try {
+      const c = loadConfig();
+      expect(c.image?.provider).toBeUndefined();
+      expect(c.image?.api_key).toBeUndefined();
+      expect(c.video?.provider).toBeUndefined();
+      expect(c.video?.api_key).toBeUndefined();
+    } finally {
+      for (const k of ['OVS_CONFIG_DIR', 'OVS_IMAGE_PROVIDER', 'OVS_VIDEO_PROVIDER', 'OVS_IMAGE_API_KEY', 'OVS_VIDEO_API_KEY', 'IMAGINE_API_KEY']) {
+        if (prev[k] === undefined) delete process.env[k];
+        else process.env[k] = prev[k];
+      }
+    }
+  });
+
+  it('resolves IMAGINE_API_KEY only for an explicit imagineart selection, case-insensitively', () => {
+    const prev = { ...process.env };
+    process.env.OVS_CONFIG_DIR = dir;
+    process.env.OVS_IMAGE_PROVIDER = 'ImagineArt';
+    process.env.OVS_VIDEO_PROVIDER = 'imagineart';
+    delete process.env.OVS_IMAGE_API_KEY;
+    delete process.env.OVS_VIDEO_API_KEY;
+    process.env.IMAGINE_API_KEY = 'ia-key';
+    try {
+      const c = loadConfig();
+      expect(c.image).toMatchObject({ provider: 'imagineart', api_key: 'ia-key' });
+      expect(c.video).toMatchObject({ provider: 'imagineart', api_key: 'ia-key' });
+    } finally {
+      for (const k of ['OVS_CONFIG_DIR', 'OVS_IMAGE_PROVIDER', 'OVS_VIDEO_PROVIDER', 'OVS_IMAGE_API_KEY', 'OVS_VIDEO_API_KEY', 'IMAGINE_API_KEY']) {
         if (prev[k] === undefined) delete process.env[k];
         else process.env[k] = prev[k];
       }

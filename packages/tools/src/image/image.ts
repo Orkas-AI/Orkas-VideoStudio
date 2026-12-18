@@ -3,6 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { downloadOrkasAsset, orkasEndpoint, orkasJson } from '../orkas-api.js';
 import { downloadOpenRouterAsset, openRouterEndpoint, openRouterImageReference } from '../openrouter.js';
+import { buildImagineArtImageRequest, downloadImagineArtAsset, imagineArtCatalog, imagineArtEndpoint, imagineArtImageModel, imagineArtJson, imagineArtPublicUrl, uploadImagineArtAsset, IMAGINEART_DEFAULT_IMAGE_EDIT_MODEL, IMAGINEART_DEFAULT_IMAGE_MODEL } from '../imagineart.js';
 import { writeGenerationRecord } from '../generation-record.js';
 import { closeSync, fstatSync, lstatSync, openSync, readFileSync, readSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -10,6 +11,7 @@ import { loadConfig, ensureParentDir, fetchAndReadWithTimeout, fetchWithTimeout,
 import type { OvsConfig, ImageProviderConfig } from '@orkas/video-studio-core';
 
 export const ORKAS_IMAGE_REFERENCE_LIMIT = 4;
+export const IMAGINEART_IMAGE_REFERENCE_LIMIT = 3;
 const IMAGE_TIMEOUT_MS = 120_000;
 const H3_TIMEOUT_MS = 600_000;
 const H3_DEFAULT_MODEL = 'MiniMax-H3-Image';
@@ -381,6 +383,8 @@ async function generateClaimedImage(params: ImageParams, cfg: ImageProviderConfi
   let buf: Buffer;
   if (provider === 'orkas') {
     buf = await generateOrkasImage(params, cfg, signal);
+  } else if (provider === 'imagineart') {
+    buf = await generateImagineArtImage(params, cfg, signal);
   } else if (provider === 'gemini') {
     const req = buildGeminiImageRequest(cfg, params);
     const references = [
@@ -438,10 +442,11 @@ async function generateClaimedImage(params: ImageParams, cfg: ImageProviderConfi
     );
   }
   await writeGenerationRecord(params.output, { kind: 'image', prompt: params.prompt,
-    model: `${provider}/${params.model ?? cfg.model ?? (provider === 'gemini' ? 'gemini-2.0-flash-preview-image-generation' : provider === 'openrouter' ? OPENROUTER_DEFAULT_MODEL : provider === 'orkas' ? 'default' : 'gpt-image-1')}`,
+    model: `${provider}/${params.model ?? cfg.model ?? (provider === 'gemini' ? 'gemini-2.0-flash-preview-image-generation' : provider === 'openrouter' ? OPENROUTER_DEFAULT_MODEL : provider === 'imagineart' ? ((params.reference_images?.length || params.reference_image_urls?.length) ? IMAGINEART_DEFAULT_IMAGE_EDIT_MODEL : IMAGINEART_DEFAULT_IMAGE_MODEL) : provider === 'orkas' ? 'default' : 'gpt-image-1')}`,
     request: { size: params.size ?? '1024x1024', negative_prompt: params.negative_prompt, reference_bindings: params.reference_bindings, ...(params.reference_image_urls?.length ? { reference_image_urls: params.reference_image_urls } : {}) },
     reference_files: params.reference_images?.map(file => ({ path: resolve(file), role: 'reference' })) });
   if (provider === 'orkas') rmSync(orkasImageReceipt(params.output), { force: true });
+  if (provider === 'imagineart') rmSync(imagineArtImageReceipt(params.output), { force: true });
   return { output: resolve(params.output), bytes: buf.byteLength, ...metadata };
 }
 
@@ -547,4 +552,85 @@ async function generateOrkasImage(params: ImageParams, config: ImageProviderConf
     }
   }
   throw new Error('The Orkas image task is still pending. Run the same request to collect its result.');
+}
+
+function imagineArtImageReceipt(output: string) { return resolve(output) + '.image-task.json'; }
+
+/**
+ * ImagineArt images are asynchronous like Orkas tasks, so they keep the
+ * same receipt discipline: the signature and task id sit beside the output
+ * before polling, an interrupted run collects the accepted task instead of
+ * paying twice, and a failed task clears the receipt (credits refunded).
+ * Local references are uploaded as assets first, because ImagineArt URL
+ * inputs must be public https.
+ */
+async function generateImagineArtImage(params: ImageParams, config: ImageProviderConfig, signal?: AbortSignal): Promise<Buffer> {
+  const endpoint = imagineArtEndpoint(config);
+  const prompt = normalizedPrompt(params);
+  const local = params.reference_images ?? [], remote = params.reference_image_urls ?? [];
+  const model = imagineArtImageModel(config, params, local.length + remote.length);
+  const signature = createHash('sha256').update(endpoint.base).update(model).update(prompt)
+    .update(JSON.stringify({ size: params.size, local, remote })).digest('hex');
+  const receipt = imagineArtImageReceipt(params.output);
+  let previous: { signature?: string; id?: string } | undefined;
+  try {
+    if (lstatSync(receipt).size > 4096) throw new Error('Invalid ImagineArt image task receipt.');
+    previous = JSON.parse(readFileSync(receipt, 'utf8'));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+  }
+  let id = previous?.id;
+  if (previous && (previous.signature !== signature ||
+      (id !== undefined && (typeof id !== 'string' || !id || id.length > 128)))) {
+    throw new Error('Inspect the existing ImagineArt image task receipt before submitting another generation to this file.');
+  }
+  if (!id) {
+    signal?.throwIfAborted();
+    const imageUrls: string[] = [];
+    for (const path of local) {
+      const bytes = readReferenceImage(path, 24 * 1024 * 1024);
+      imageUrls.push(await uploadImagineArtAsset(endpoint, bytes, validateGeneratedImage(bytes).mime_type, signal));
+    }
+    for (const raw of remote) imageUrls.push(imagineArtPublicUrl(raw, 'reference image'));
+    const catalog = await imagineArtCatalog(endpoint, signal);
+    const req = buildImagineArtImageRequest(config, params, prompt, imageUrls, catalog);
+    let created;
+    try {
+      created = await imagineArtJson(endpoint, '/image/generate', { body: req.body, signal });
+    } catch (error) {
+      // A rejected submission was never charged; anything else may have been.
+      if (error instanceof ProviderHttpError && [400, 401, 402, 403, 410, 413, 422, 429, 451].includes(error.status)) {
+        rmSync(receipt, { force: true });
+      }
+      throw error;
+    }
+    if (typeof created.id !== 'string' || !created.id || created.id.length > 128) {
+      throw new Error('ImagineArt did not return an image task ID; do not automatically resubmit.');
+    }
+    id = created.id;
+    const temporary = receipt + '.' + randomUUID();
+    try {
+      writeFileSync(temporary, JSON.stringify({ signature, id }), { flag: 'wx', mode: 0o600 });
+      renameSync(temporary, receipt);
+    } finally { rmSync(temporary, { force: true }); }
+  }
+  const deadline = Date.now() + 10 * 60_000;
+  while (Date.now() < deadline) {
+    const result = await imagineArtJson(endpoint, '/generations/' + encodeURIComponent(id) + '/status', { signal });
+    switch (result.status) {
+      case 'completed': {
+        const item = Array.isArray(result.images) ? result.images[0] as Record<string, unknown> : undefined;
+        if (typeof item?.url === 'string') return downloadImagineArtAsset(item.url, signal, 32 * 1024 * 1024);
+        throw new Error('The ImagineArt image task returned no image.');
+      }
+      case 'pending': case 'processing':
+        await delay(Math.min(3_000, Math.max(1, deadline - Date.now())), undefined, { signal });
+        break;
+      case 'failed':
+        rmSync(receipt, { force: true });
+        throw new Error('ImagineArt could not complete the image task; its credits are refunded.');
+      default: throw new Error('The ImagineArt image task could not be completed. Inspect its receipt before trying again.');
+    }
+  }
+  throw new Error('The ImagineArt image task is still pending. Run the same request to collect its result.');
 }

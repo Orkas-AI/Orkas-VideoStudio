@@ -423,8 +423,8 @@ or with environment variables. Environment variables override the file.
 | Capability | `provider` values | Environment |
 |---|---|---|
 | Speech (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| Image (`ovs image`) | `openai` (any OpenAI-compatible endpoint, including Seedream), `gemini`, `minimax`, `openrouter`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Image (`ovs image`) | `openai` (any OpenAI-compatible endpoint, including Seedream), `gemini`, `minimax`, `openrouter`, `imagineart`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `imagineart`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 To use the Orkas API, select `orkas` in `image.provider` or `video.provider` and set `ORKAS_API_KEY`. For video, request a quote with `ovs video --quote`. After approving the cost, generate with the same model and settings and `--quote-id`.
 
@@ -478,6 +478,17 @@ Some providers need a few more settings:
   download with Bearer auth. Every request sends `HTTP-Referer` / `X-Title` attribution so
   OpenRouter can report usage back to this project. The default base URL is
   `https://openrouter.ai/api/v1`.
+- **[ImagineArt](https://platform.imagine.art)** must be selected explicitly with
+  `image.provider: "imagineart"` and/or `video.provider: "imagineart"`. When selected,
+  `IMAGINE_API_KEY` takes precedence over `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`; the
+  key never selects ImagineArt by itself. Generation is asynchronous: images go to
+  `POST {base}/image/generate` (default model `imagineart-2.0`, or `imagineart-2.0-edit`
+  with reference images) and video to `POST {base}/video/generate` (default
+  `seedance-2.0`, with its `-frames` / `-references` variants picked when you pass frames
+  or references), then poll `GET {base}/generations/{id}/status`. Requests are built from
+  the live `GET {base}/models` catalog, so each model only receives the inputs it
+  declares. Local reference images are uploaded as ImagineArt assets first, because its
+  URL inputs must be public https. The base URL is `https://api.imagine.art/v1`.
 
 Provider model catalogs describe each provider's API contract. They don't guarantee live
 availability or pricing.
@@ -612,8 +623,8 @@ in the same timeline as motion graphics and generated shots.
 ### Which video, image and speech models can it use?
 
 For video: Seedance, Kling, Veo (through Google or Google Cloud), Runway, Wan, MiniMax and
-Vidu, plus Atlas, MuAPI and OpenRouter. For images: Gemini, OpenAI or any OpenAI-compatible
-endpoint (including Seedream), and OpenRouter. For speech: OpenAI, Doubao, MiniMax, Alibaba
+Vidu, plus Atlas, MuAPI, OpenRouter and ImagineArt. For images: Gemini, OpenAI or any OpenAI-compatible
+endpoint (including Seedream), OpenRouter and ImagineArt. For speech: OpenAI, Doubao, MiniMax, Alibaba
 (Qwen and CosyVoice), Google, ElevenLabs and OpenAI-compatible endpoints. All of them run on
 your own keys. See [BYO generation providers](#byo-generation-providers).
 
