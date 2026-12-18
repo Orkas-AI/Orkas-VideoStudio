@@ -275,14 +275,14 @@ describe('ImagineArt video delivery', () => {
       if (url.startsWith('https://api.imagine.art/v1/models')) return Response.json(catalog);
       if (url === 'https://api.imagine.art/v1/video/generate') {
         submits++;
-        expect(auth).toBe('Bearer <redacted>');
+        expect(auth).toBe('Bearer fixture');
         expect(JSON.parse(String(init.body))).toEqual({ model: 'seedance-2.0', input: {
           prompt: 'A paper boat', duration: 5, resolution: '720P', aspect_ratio: '16:9',
         } });
         return Response.json({ status: 'success', data: { id: 'gen-9', status: 'pending' } }, { status: 202 });
       }
       if (url === 'https://api.imagine.art/v1/generations/gen-9/status') {
-        expect(auth).toBe('Bearer <redacted>');
+        expect(auth).toBe('Bearer fixture');
         if (!restored) throw new Error('Fixture interrupts the status request');
         return Response.json({ status: 'success', data: { id: 'gen-9', status: 'completed', videos: [{ url: 'https://cdn.example.invalid/boat.mp4' }] } });
       }

@@ -174,7 +174,7 @@ describe('request builders', () => {
       { prompt: 'a cat', output: 'o.mp4', duration: 5, ratio: '9:16', resolution: '720p', generate_audio: true },
       noUrls, imagineArtCatalog);
     expect(t2v.url).toBe('https://api.imagine.art/v1/video/generate');
-    expect(t2v.headers.authorization).toBe('Bearer <redacted>');
+    expect(t2v.headers.authorization).toBe('Bearer iak');
     expect(t2v.body).toEqual({ model: 'seedance-2.0', input: { prompt: 'a cat', duration: 5, resolution: '720P', aspect_ratio: '9:16' } });
     // Frames and references default to their own model ids.
     const frames = buildImagineArtCreateRequest(cfg, { prompt: 'move', output: 'o.mp4', duration: 4 },
@@ -1348,7 +1348,7 @@ it('uploads a local ImagineArt reference, polls the task and downloads without t
   const fetchProvider = vi.fn(async (url: string, init: RequestInit) => {
     const auth = new Headers(init.headers).get('authorization');
     if (url === 'https://api.imagine.art/v1/assets/files/uploads') {
-      expect(auth).toBe('Bearer <redacted>');
+      expect(auth).toBe('Bearer fixture');
       expect(JSON.parse(String(init.body))).toEqual({ content_type: 'image/png', content_length: VALID_PNG.byteLength });
       return Response.json({ status: 'success', data: { id: 'asset-1', upload_url: 'https://storage.example.invalid/put' } });
     }
@@ -1361,11 +1361,11 @@ it('uploads a local ImagineArt reference, polls the task and downloads without t
       return Response.json({ status: 'success', data: { id: 'asset-1', status: 'finished' } });
     }
     if (url.startsWith('https://api.imagine.art/v1/models')) {
-      expect(auth).toBe('Bearer <redacted>');
+      expect(auth).toBe('Bearer fixture');
       return Response.json(catalog);
     }
     if (url === 'https://api.imagine.art/v1/image/generate') {
-      expect(auth).toBe('Bearer <redacted>');
+      expect(auth).toBe('Bearer fixture');
       expect(init.redirect).toBe('error');
       expect(JSON.parse(String(init.body))).toEqual({ model: 'imagineart-2.0-edit', input: {
         prompt: 'A red cube', image_urls: ['https://asset.imagine.art/processed/asset-1'],
