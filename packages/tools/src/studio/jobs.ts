@@ -312,14 +312,14 @@ export class CanvasJobs {
           const params = { prompt: source.prompt, output, model: source.choice || config.video?.model,
             ratio: source.ratio as VideoParams['ratio'], duration: source.duration, resolution: source.resolution as VideoParams['resolution'], generate_audio: source.audio,
             ...(source.method === 'frames' ? { first_frame_url: urls[0], last_frame_url: urls[1] } : { reference_image_urls: urls.filter((_, i) => kinds[i] === 'image'), reference_video_urls: urls.filter((_, i) => kinds[i] === 'video') }) };
-          if (config.video?.provider && (config.video.provider === 'openrouter' || VIDEO_MODEL_SPECS[config.video.provider])) await generateNativeVideo(params, config.video, { signal, resumeTaskId: recovery?.task });
+          if (config.video?.provider && (config.video.provider === 'openrouter' || config.video.provider === 'pixelrouter' || VIDEO_MODEL_SPECS[config.video.provider])) await generateNativeVideo(params, config.video, { signal, resumeTaskId: recovery?.task });
           else await generateVideo(params, config, { signal });
         }
       } } catch (error) {
-        if (source.kind === 'video' && profile?.provider && (orkasVideo || profile.provider === 'openrouter' || VIDEO_MODEL_SPECS[profile.provider])) {
+        if (source.kind === 'video' && profile?.provider && (orkasVideo || profile.provider === 'pixelrouter' || profile.provider === 'openrouter' || VIDEO_MODEL_SPECS[profile.provider])) {
           const receipt = await readTimelineJson(`${output}.video-task.json`, null) as { phase?: string } | null;
           if (!receipt || receipt.phase === 'preflight') { await fs.rm(claim, { force: true }); if (receipt) await fs.rm(`${output}.video-task.json`, { force: true }); }
-          if ((orkasVideo || profile.provider === 'openrouter') && receipt?.phase === 'terminal') await fs.rm(claim, { force: true });
+          if ((orkasVideo || profile.provider === 'pixelrouter' || profile.provider === 'openrouter') && receipt?.phase === 'terminal') await fs.rm(claim, { force: true });
         } else if (source.kind === 'image' && profile?.provider === 'orkas' &&
           !await fs.lstat(`${output}.image-task.json`).then(() => true, error => {
             if (error.code === 'ENOENT') return false;

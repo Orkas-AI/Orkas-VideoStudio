@@ -1,3 +1,4 @@
+import { pixelRouterImage } from '../pixelrouter.js';
 import { request } from 'undici';
 import { createHash, randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -379,7 +380,9 @@ function outputExists(output: string): boolean {
 
 async function generateClaimedImage(params: ImageParams, cfg: ImageProviderConfig, provider: string, existedAtStart: boolean, signal?: AbortSignal): Promise<ImageResult> {
   let buf: Buffer;
-  if (provider === 'orkas') {
+  if (provider === 'pixelrouter') {
+    buf = await pixelRouterImage(params, cfg, normalizedPrompt(params), signal);
+  } else if (provider === 'orkas') {
     buf = await generateOrkasImage(params, cfg, signal);
   } else if (provider === 'gemini') {
     const req = buildGeminiImageRequest(cfg, params);
@@ -438,7 +441,7 @@ async function generateClaimedImage(params: ImageParams, cfg: ImageProviderConfi
     );
   }
   await writeGenerationRecord(params.output, { kind: 'image', prompt: params.prompt,
-    model: `${provider}/${params.model ?? cfg.model ?? (provider === 'gemini' ? 'gemini-2.0-flash-preview-image-generation' : provider === 'openrouter' ? OPENROUTER_DEFAULT_MODEL : provider === 'orkas' ? 'default' : 'gpt-image-1')}`,
+    model: `${provider}/${params.model ?? cfg.model ?? (provider === 'gemini' ? 'gemini-2.0-flash-preview-image-generation' : provider === 'pixelrouter' ? 'auto' : provider === 'openrouter' ? OPENROUTER_DEFAULT_MODEL : provider === 'orkas' ? 'default' : 'gpt-image-1')}`,
     request: { size: params.size ?? '1024x1024', negative_prompt: params.negative_prompt, reference_bindings: params.reference_bindings, ...(params.reference_image_urls?.length ? { reference_image_urls: params.reference_image_urls } : {}) },
     reference_files: params.reference_images?.map(file => ({ path: resolve(file), role: 'reference' })) });
   if (provider === 'orkas') rmSync(orkasImageReceipt(params.output), { force: true });

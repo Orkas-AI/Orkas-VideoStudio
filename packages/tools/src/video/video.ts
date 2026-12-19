@@ -328,6 +328,7 @@ function resolveVideoProvider(provider: VideoProviderConfig['provider']): VideoP
  * will accept, for provider-aware plan checks. Throws on an unknown provider.
  */
 export function videoProviderLimits(cfg?: VideoProviderConfig): VideoProviderLimits {
+  if (cfg?.provider === 'pixelrouter') return { provider: 'pixelrouter', ratios: PLAN_RATIOS, durations: { min: 1, max: 60 }, operations: ['generate'] };
   if (cfg?.provider === 'openrouter') return OPENROUTER_LIMITS;
   if (cfg?.provider === 'orkas') return { provider: 'orkas', ratios: [...PLAN_RATIOS, 'adaptive'], durations: { min: 1, max: 30 }, operations: ['generate'] };
   if (cfg?.provider && VIDEO_MODEL_SPECS[cfg.provider] && (cfg.provider !== 'doubao' || Boolean(cfg.model && videoModelSpec('doubao', cfg.model)))) {
@@ -390,7 +391,7 @@ export async function generateVideo(params: VideoParams, config: OvsConfig = loa
   if (!cfg?.api_key) {
     throw new Error('No video provider configured. Set video.provider and video.api_key (doubao, atlas, muapi, or openrouter), or use OVS_VIDEO_API_KEY; MuAPI also supports MUAPI_API_KEY and OpenRouter supports OPENROUTER_API_KEY.');
   }
-  if (cfg.provider === 'orkas' || cfg.provider === 'openrouter') return generateNativeVideo(params, cfg, opts);
+  if (cfg.provider === 'orkas' || cfg.provider === 'openrouter' || cfg.provider === 'pixelrouter') return generateNativeVideo(params, cfg, opts);
   if ((cfg.provider && VIDEO_MODEL_SPECS[cfg.provider] && cfg.provider !== 'doubao') || params.first_frame_url || params.last_frame_url || (params.model ?? cfg.model ?? '').includes('seedance-2-5')) return generateNativeVideo(params, cfg, opts);
   const now = opts.now ?? Date.now;
   const interval = opts.pollIntervalMs ?? POLL_INTERVAL_MS;
@@ -466,6 +467,7 @@ export async function estimateVideo(params: Omit<VideoParams, 'output'>, config:
 
 /** Read-only provider capabilities for callers preparing a bounded native request. */
 export function models(config: OvsConfig = loadConfig()) {
+  if (config.video?.provider === 'pixelrouter') return { provider: 'pixelrouter', model: config.video.model ?? 'auto', models: [], legacy_limits: videoProviderLimits(config.video) };
   if (config.video?.provider === 'orkas') return orkasVideoModels(config.video);
   if (config.video?.provider === 'openrouter') return openRouterVideoModels(config.video);
   const provider = config.video?.provider ?? 'doubao';
