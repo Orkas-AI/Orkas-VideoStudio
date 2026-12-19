@@ -728,3 +728,19 @@ MIT — see [`LICENSE`](./LICENSE). Rendering uses the Apache-2.0 licensed
 media checks use your system `ffmpeg`, and transcription is delegated to
 HyperFrames / whisper.cpp. [`PLAN.md`](./PLAN.md) explains how third-party runtimes are
 located, along with the licensing notes.
+
+### Optional Pixel Router credentials for image and video tools
+
+Set only the providers you want to use. A live key pays for generation.
+
+```sh
+export OVS_IMAGE_PROVIDER=pixelrouter OVS_VIDEO_PROVIDER=pixelrouter
+export OVS_IMAGE_MODEL=bytedance/seedream-5-5 OVS_VIDEO_MODEL=meta/muse-video-2
+# Supply PIXELROUTER_API_KEY in the environment.
+```
+
+Omit the model overrides for Auto. The tools cap each image at $0.10 and video
+at $0.80. Use HTTPS references, a supported aspect ratio and whole seconds.
+Image dimensions specify a ratio. Local files are never uploaded automatically.
+Use model-default audio or mute the result. If collection stops, keep the
+native video receipt and resume with its task ID before starting a new job.

@@ -18,13 +18,13 @@ export interface TtsProviderConfig {
   format?: string;
 }
 export interface ImageProviderConfig {
-  provider?: 'openai' | 'gemini' | 'doubao' | 'minimax' | 'openrouter' | 'orkas';
+  provider?: 'openai' | 'gemini' | 'doubao' | 'minimax' | 'openrouter' | 'pixelrouter' | 'orkas';
   base_url?: string;
   api_key?: string;
   model?: string;
 }
 export interface VideoProviderConfig {
-  provider?: 'doubao' | 'atlas' | 'muapi' | 'minimax' | 'vidu' | 'kling' | 'google' | 'google-cloud' | 'runway' | 'aliyun' | 'openrouter' | 'orkas';
+  provider?: 'doubao' | 'atlas' | 'muapi' | 'minimax' | 'vidu' | 'kling' | 'google' | 'google-cloud' | 'runway' | 'aliyun' | 'openrouter' | 'pixelrouter' | 'orkas';
   workspace_id?: string;
   region?: string;
   base_url?: string;
@@ -94,7 +94,9 @@ export function loadConfig(): OvsConfig {
   // an unrelated key in the shell must never turn a provider-less config into
   // a billable OpenRouter request. When OpenRouter is explicitly selected its
   // vendor key wins over the generic OVS_IMAGE_API_KEY.
-  const imageApiKey = effectiveImageProvider === 'openrouter'
+  const imageApiKey = effectiveImageProvider === 'pixelrouter'
+    ? process.env.PIXELROUTER_API_KEY || process.env.OVS_IMAGE_API_KEY
+    : effectiveImageProvider === 'openrouter'
     ? process.env.OPENROUTER_API_KEY || process.env.OVS_IMAGE_API_KEY
     : effectiveImageProvider === 'orkas'
       ? process.env.ORKAS_API_KEY || process.env.OVS_IMAGE_API_KEY
@@ -115,6 +117,8 @@ export function loadConfig(): OvsConfig {
   // wins over the generic key so a stale OVS_VIDEO_API_KEY cannot silently 401.
   const videoApiKey = effectiveVideoProvider === 'muapi'
     ? process.env.MUAPI_API_KEY || process.env.OVS_VIDEO_API_KEY
+    : effectiveVideoProvider === 'pixelrouter'
+      ? process.env.PIXELROUTER_API_KEY || process.env.OVS_VIDEO_API_KEY
     : effectiveVideoProvider === 'openrouter'
       ? process.env.OPENROUTER_API_KEY || process.env.OVS_VIDEO_API_KEY
       : effectiveVideoProvider === 'orkas'
