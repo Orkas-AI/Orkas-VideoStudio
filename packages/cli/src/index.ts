@@ -794,7 +794,7 @@ const videoCmd = defineCommand({
     out: { type: 'string', description: 'Output path for generation or recovery.' },
     quote: { type: 'boolean', description: 'Get an Orkas video quote without generating.' },
     'quote-id': { type: 'string', description: 'Approved quote ID for an Orkas video request.' },
-    'resume-task-id': { type: 'string', description: 'Collect a previously accepted native video task for this output.' },
+    'resume-task-id': { type: 'string', description: 'Collect a previously accepted video task for this output.' },
     model: { type: 'string' },
     'first-frame-url': { type: 'string' },
     'last-frame-url': { type: 'string' },
