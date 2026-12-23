@@ -314,7 +314,7 @@ Konfigurieren Sie Anbieter in `~/.config/orkas-video-studio/config.json` (oder `
 |---|---|---|
 | Sprachausgabe (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
 | Bild (`ovs image`) | `openai` (jeder OpenAI-kompatible Endpunkt, einschließlich Seedream), `gemini`, `minimax`, `openrouter`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas`, `loopling` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 Für die öffentliche Orkas-API wählen Sie `orkas` in `image.provider` oder `video.provider` und setzen `ORKAS_API_KEY`. Rufen Sie für Videos zuerst mit `ovs video --quote` eine Kostenschätzung ab. Erzeugen Sie das Video nach der Freigabe mit demselben Modell, denselben Einstellungen und `--quote-id`.
 
@@ -335,7 +335,7 @@ Einige Anbieter brauchen ein paar zusätzliche Einstellungen:
 - **Reine Klon-Stimmen** benötigen die Stimmen-ID, die Sie beim Anbieter registriert haben.
 - **WebSocket-Sprachausgabe** läuft nur dann über `tts.proxy_url`, wenn Sie das konfigurieren.
 - **Videoreferenzen** werden als öffentliche Bild- oder Video-URLs übergeben. Die unterstützte Anzahl und die Unterstützung für ersten/letzten Frame variieren je nach Modell.
-- **[MuAPI](https://muapi.ai)** (Video) und **[OpenRouter](https://openrouter.ai)** (Bild und Video) werden nur verwendet, wenn Sie `muapi` oder `openrouter` als Anbieter auswählen; ein Schlüssel allein wählt sie nie aus. Schlüssel, Standardmodelle und Grenzen stehen in den [Anbieterdetails](./docs/providers.md) (auf Englisch).
+- **[MuAPI](https://muapi.ai)** (Video), **[OpenRouter](https://openrouter.ai)** (Bild und Video) und **[loopling](https://loopling.ai/developers)** (Video) werden nur verwendet, wenn Sie `muapi`, `openrouter` oder `loopling` als Anbieter auswählen; ein Schlüssel allein wählt sie nie aus. Schlüssel, Standardmodelle und Grenzen stehen in den [Anbieterdetails](./docs/providers.md) (auf Englisch).
 
 Die Modellkataloge der Anbieter beschreiben den API-Vertrag des jeweiligen Anbieters. Sie garantieren weder die aktuelle Verfügbarkeit noch die Preise.
 
@@ -421,7 +421,7 @@ Ja. Es kürzt Clips und fügt sie zusammen, formatiert sie auf 9:16, 1:1 oder 16
 
 ### Welche Video-, Bild- und Sprachmodelle kann ich damit nutzen?
 
-Für Video: Seedance, Kling, Veo (über Google oder Google Cloud), Runway, Wan, MiniMax und Vidu sowie Atlas, MuAPI und OpenRouter. Für Bilder: Gemini sowie OpenAI oder jeder OpenAI-kompatible Endpunkt, einschließlich Seedream, und OpenRouter. Für Sprache: OpenAI, Doubao, MiniMax, Alibaba (Qwen und CosyVoice), Google, ElevenLabs und OpenAI-kompatible Endpunkte. Alle laufen über Ihre eigenen Schlüssel. Siehe [Eigene Generierungsanbieter (BYO)](#eigene-generierungsanbieter-byo).
+Für Video: Seedance, Kling, Veo (über Google oder Google Cloud), Runway, Wan, MiniMax und Vidu sowie Atlas, MuAPI, OpenRouter und loopling. Für Bilder: Gemini sowie OpenAI oder jeder OpenAI-kompatible Endpunkt, einschließlich Seedream, und OpenRouter. Für Sprache: OpenAI, Doubao, MiniMax, Alibaba (Qwen und CosyVoice), Google, ElevenLabs und OpenAI-kompatible Endpunkte. Alle laufen über Ihre eigenen Schlüssel. Siehe [Eigene Generierungsanbieter (BYO)](#eigene-generierungsanbieter-byo).
 
 ### Wie installiere ich OrkasVideoStudio?
 

@@ -62,6 +62,13 @@ describe('checkPlanVideoProvider', () => {
     expect(durIssues.map((i) => i.path)).toContain('segments[0].spec.generation_duration_sec');
   });
 
+  it('accepts loopling generation inside the range its models cover and rejects edit', () => {
+    const LOOPLING: OvsConfig = { video: { provider: 'loopling', api_key: 'lpl-key' } };
+    expect(checkPlanVideoProvider(generatePlan({ ratio: '21:9', generation_duration_sec: 15 }), LOOPLING)).toEqual([]);
+    expect(paths(checkPlanVideoProvider(generatePlan({ operation: 'edit', generation_duration_sec: 61 }), LOOPLING)))
+      .toEqual(['segments[0].spec.generation_duration_sec', 'segments[0].spec.operation']);
+  });
+
   it('ignores image generation and plans without video generation', () => {
     expect(checkPlanVideoProvider(generatePlan({ media_kind: 'image', ratio: '4:3' }), MUAPI)).toEqual([]);
     const compose = { segments: [{ id: 'c', order: 1, layer: 'primary', source: 'compose', spec: { kind: 'title-card' } }] };

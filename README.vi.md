@@ -314,7 +314,7 @@ Cấu hình nhà cung cấp trong `~/.config/orkas-video-studio/config.json` (ho
 |---|---|---|
 | Giọng nói (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
 | Hình ảnh (`ovs image`) | `openai` (mọi endpoint tương thích OpenAI, bao gồm Seedream), `gemini`, `minimax`, `openrouter`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas`, `loopling` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 Để dùng API công khai của Orkas, chọn `orkas` trong `image.provider` hoặc `video.provider` và đặt `ORKAS_API_KEY`. Với video, lấy báo giá bằng `ovs video --quote`. Sau khi chi phí được duyệt, tạo video với cùng mô hình, cùng thiết lập và `--quote-id`.
 
@@ -335,7 +335,7 @@ Một số nhà cung cấp cần thêm vài cài đặt:
 - **Giọng chỉ dùng qua nhân bản (clone)** cần id giọng mà bạn đã đăng ký với nhà cung cấp.
 - **Giọng nói qua WebSocket** chỉ đi qua `tts.proxy_url` khi bạn cấu hình nó.
 - **Tham chiếu video** được truyền dưới dạng URL ảnh hoặc video công khai. Số lượng được hỗ trợ và việc hỗ trợ khung đầu/cuối khác nhau tùy mô hình.
-- **[MuAPI](https://muapi.ai)** (video) và **[OpenRouter](https://openrouter.ai)** (hình ảnh và video) chỉ được dùng khi bạn chọn `muapi` hoặc `openrouter` làm nhà cung cấp; chỉ có khóa thôi thì không bao giờ tự chọn chúng. Khóa, mô hình mặc định và giới hạn nằm trong [chi tiết nhà cung cấp](./docs/providers.md) (tiếng Anh).
+- **[MuAPI](https://muapi.ai)** (video), **[OpenRouter](https://openrouter.ai)** (hình ảnh và video) và **[loopling](https://loopling.ai/developers)** (video) chỉ được dùng khi bạn chọn `muapi`, `openrouter` hoặc `loopling` làm nhà cung cấp; chỉ có khóa thôi thì không bao giờ tự chọn chúng. Khóa, mô hình mặc định và giới hạn nằm trong [chi tiết nhà cung cấp](./docs/providers.md) (tiếng Anh).
 
 Danh mục mô hình của nhà cung cấp mô tả quy ước API của từng nhà cung cấp. Chúng không đảm bảo tình trạng khả dụng hay giá cả tại thời điểm thực tế.
 
@@ -421,7 +421,7 @@ Có. Công cụ này cắt và nối clip, đổi khung hình sang 9:16, 1:1 ho�
 
 ### Có thể dùng những mô hình video, hình ảnh và giọng nói nào?
 
-Với video: Seedance, Kling, Veo (qua Google hoặc Google Cloud), Runway, Wan, MiniMax và Vidu, cùng Atlas, MuAPI và OpenRouter. Với hình ảnh: Gemini, và OpenAI hoặc mọi endpoint tương thích OpenAI, bao gồm Seedream, và OpenRouter. Với giọng nói: OpenAI, Doubao, MiniMax, Alibaba (Qwen và CosyVoice), Google, ElevenLabs và các endpoint tương thích OpenAI. Tất cả đều chạy bằng khóa của riêng bạn. Xem [Nhà cung cấp tạo nội dung của riêng bạn (BYO)](#nhà-cung-cấp-tạo-nội-dung-của-riêng-bạn-byo).
+Với video: Seedance, Kling, Veo (qua Google hoặc Google Cloud), Runway, Wan, MiniMax và Vidu, cùng Atlas, MuAPI, OpenRouter và loopling. Với hình ảnh: Gemini, và OpenAI hoặc mọi endpoint tương thích OpenAI, bao gồm Seedream, và OpenRouter. Với giọng nói: OpenAI, Doubao, MiniMax, Alibaba (Qwen và CosyVoice), Google, ElevenLabs và các endpoint tương thích OpenAI. Tất cả đều chạy bằng khóa của riêng bạn. Xem [Nhà cung cấp tạo nội dung của riêng bạn (BYO)](#nhà-cung-cấp-tạo-nội-dung-của-riêng-bạn-byo).
 
 ### Cài đặt như thế nào?
 

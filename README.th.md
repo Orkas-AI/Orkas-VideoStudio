@@ -314,7 +314,7 @@ ovs studio --production ./lamp-ad --agent claude    # canvas with its own Claude
 |---|---|---|
 | เสียงพูด (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
 | ภาพ (`ovs image`) | `openai` (เอนด์พอยต์ใดก็ได้ที่เข้ากันได้กับ OpenAI รวมถึง Seedream), `gemini`, `minimax`, `openrouter`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| วิดีโอ (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| วิดีโอ (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas`, `loopling` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 หากต้องการใช้ API สาธารณะของ Orkas ให้เลือก `orkas` ใน `image.provider` หรือ `video.provider` แล้วตั้งค่า `ORKAS_API_KEY` สำหรับวิดีโอให้ขอประมาณการด้วย `ovs video --quote` หลังจากอนุมัติค่าใช้จ่ายแล้ว ให้สร้างด้วยโมเดลและการตั้งค่าเดิมพร้อม `--quote-id`
 
@@ -335,7 +335,7 @@ ovs video-params --request '{"duration":5,"ratio":"9:16"}' # what that request w
 - **เสียงที่ใช้ได้เฉพาะแบบโคลน** ต้องใช้ voice id ที่คุณลงทะเบียนไว้กับผู้ให้บริการ
 - **เสียงพูดผ่าน WebSocket** จะส่งผ่าน `tts.proxy_url` เฉพาะเมื่อคุณตั้งค่าไว้เท่านั้น
 - **ภาพหรือวิดีโออ้างอิง** ส่งเป็น URL สาธารณะของภาพหรือวิดีโอ จำนวนที่รองรับและการรองรับเฟรมแรก/เฟรมสุดท้ายแตกต่างกันไปตามโมเดล
-- **[MuAPI](https://muapi.ai)** (วิดีโอ) และ **[OpenRouter](https://openrouter.ai)** (ภาพและวิดีโอ) จะถูกใช้เฉพาะเมื่อคุณเลือก `muapi` หรือ `openrouter` เป็นผู้ให้บริการ การมีคีย์เพียงอย่างเดียวจะไม่ทำให้ระบบเลือกใช้ ดูคีย์ที่ต้องใช้ โมเดลเริ่มต้น และข้อจำกัดได้ใน[รายละเอียดผู้ให้บริการ](./docs/providers.md) (ภาษาอังกฤษ)
+- **[MuAPI](https://muapi.ai)** (วิดีโอ), **[OpenRouter](https://openrouter.ai)** (ภาพและวิดีโอ) และ **[loopling](https://loopling.ai/developers)** (วิดีโอ) จะถูกใช้เฉพาะเมื่อคุณเลือก `muapi`, `openrouter` หรือ `loopling` เป็นผู้ให้บริการ การมีคีย์เพียงอย่างเดียวจะไม่ทำให้ระบบเลือกใช้ ดูคีย์ที่ต้องใช้ โมเดลเริ่มต้น และข้อจำกัดได้ใน[รายละเอียดผู้ให้บริการ](./docs/providers.md) (ภาษาอังกฤษ)
 
 แคตตาล็อกโมเดลของผู้ให้บริการอธิบายสัญญา API ของผู้ให้บริการแต่ละราย แต่ไม่ได้รับประกันว่าใช้งานได้จริงในขณะนั้นหรือราคาปัจจุบัน
 
@@ -421,7 +421,7 @@ OrkasVideoStudio ใช้ได้ฟรีและใช้สัญญาอ
 
 ### ใช้โมเดลวิดีโอ ภาพ และเสียงพูดตัวไหนได้บ้าง?
 
-สำหรับวิดีโอ: Seedance, Kling, Veo (ผ่าน Google หรือ Google Cloud), Runway, Wan, MiniMax, Vidu และ OpenRouter รวมถึง Atlas และ MuAPI สำหรับภาพ: Gemini, OpenRouter และ OpenAI หรือเอนด์พอยต์ใดก็ได้ที่เข้ากันได้กับ OpenAI รวมถึง Seedream สำหรับเสียงพูด: OpenAI, Doubao, MiniMax, Alibaba (Qwen และ CosyVoice), Google, ElevenLabs และเอนด์พอยต์ที่เข้ากันได้กับ OpenAI ทั้งหมดนี้ทำงานด้วยคีย์ของคุณเอง ดู[ใช้ผู้ให้บริการสร้างสื่อของคุณเอง](#ใช้ผู้ให้บริการสร้างสื่อของคุณเอง)
+สำหรับวิดีโอ: Seedance, Kling, Veo (ผ่าน Google หรือ Google Cloud), Runway, Wan, MiniMax, Vidu และ OpenRouter รวมถึง Atlas, MuAPI และ loopling สำหรับภาพ: Gemini, OpenRouter และ OpenAI หรือเอนด์พอยต์ใดก็ได้ที่เข้ากันได้กับ OpenAI รวมถึง Seedream สำหรับเสียงพูด: OpenAI, Doubao, MiniMax, Alibaba (Qwen และ CosyVoice), Google, ElevenLabs และเอนด์พอยต์ที่เข้ากันได้กับ OpenAI ทั้งหมดนี้ทำงานด้วยคีย์ของคุณเอง ดู[ใช้ผู้ให้บริการสร้างสื่อของคุณเอง](#ใช้ผู้ให้บริการสร้างสื่อของคุณเอง)
 
 ### ติดตั้งอย่างไร?
 
