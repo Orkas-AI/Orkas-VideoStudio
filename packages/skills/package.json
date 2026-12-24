@@ -1,6 +1,6 @@
 {
   "name": "@orkas/video-studio-skills",
-  "version": "2026.12.10",
+  "version": "2026.12.24",
   "private": false,
   "files": [
     "*/SKILL.md",
