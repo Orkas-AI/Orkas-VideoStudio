@@ -4,9 +4,11 @@ A video is a manifest plus, when it has designed text or motion, a page. Edit bo
 
 ## manifest.json
 
+Use version 4 for a new [storyboard](direction.md). Existing version 3 cuts remain readable. The optional scene `design` holds direction, locks and pending work. The actual page and media determine the export. Bind assets and update the page to reflect any changed direction before rendering. For original page motion, write `SPEC.md` after review using [motion design](motion-design.md). Skip this for simple edits. For 3D, use local `assets/vendor/three/` modules and deterministic timeline seeking. Avoid external network imports.
+
 ```json
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "id": "main",
   "label": "Lamp ad, night reading",
   "canvas": { "platform": "tiktok", "width": 1080, "height": 1920, "fps": 30, "language": "zh-CN" },

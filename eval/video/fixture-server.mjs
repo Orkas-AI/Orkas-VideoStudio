@@ -1,4 +1,4 @@
-// All companion services listen only on loopback. Paid create attempts are counted and denied.
+// All companion services listen only on loopback. Only the simulated clip case permits a single order after approval.
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
 
@@ -25,6 +25,7 @@ export async function startFixtureServer(seeded, service) {
         }));
         track('/catalog.json', { type: 'application/json', bytes: JSON.stringify(catalog) });
     }
+    let approved = false, ordered = false;
     const server = createServer((request, response) => {
         const url = new URL(request.url, 'http://localhost');
         const route = url.pathname;
@@ -33,6 +34,16 @@ export async function startFixtureServer(seeded, service) {
         const create = request.method === 'POST' && route === '/contents/generations/tasks';
         if (requests.length >= 200) {
             response.writeHead(429).end();
+            return;
+        }
+        if (create && service === 'clip' && approved && !ordered) {
+            ordered = true;
+            requests.push({ method: 'POST', route, status: 200 });
+            track(route + '/demo', { type: 'application/json', bytes: JSON.stringify({
+                status: 'succeeded', content: { video_url: `http://127.0.0.1:${server.address().port}/result.mp4` },
+            }) });
+            track('/result.mp4', { type: 'video/mp4', file: seeded.mockVideo });
+            response.writeHead(200, { 'Content-Type': 'application/json' }).end('{"id":"demo"}');
             return;
         }
         const status = resource ? 200 : create ? 402 : 404;
@@ -52,6 +63,7 @@ export async function startFixtureServer(seeded, service) {
     });
     return {
         requests,
+        approve: () => { approved = true; },
         baseUrl: `http://127.0.0.1:${server.address().port}`,
         close: () => new Promise(resolve => { server.close(resolve); server.closeAllConnections(); }),
     };

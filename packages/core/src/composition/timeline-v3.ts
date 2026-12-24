@@ -106,7 +106,79 @@ export const VideoManifestV3Schema = z.object({
 }).strict();
 
 export type VideoManifestV3 = z.infer<typeof VideoManifestV3Schema>;
-export type VideoScene = VideoManifestV3['scenes'][number];
+// Editable scene notes stay with the stable scene id. They never enter the
+// page template or the renderer's cache key, and cannot authorize a purchase.
+const prose = z.string().max(1600);
+const frame = z.number().int().min(0).max(72000);
+const color = z.string().regex(/^#[0-9a-f]{6}$/i);
+const amount = z.number().finite().min(0).max(1e9);
+const anchor = z.object({
+  asset: IdSchema.optional(),
+  box: z.tuple([z.number(), z.number(), z.number(), z.number()]).optional(),
+}).strict();
+
+// Only creative context and the immutable document reference belong here. In particular,
+// this record cannot contain another sequence, a review decision or a service receipt.
+const StoryboardSchema = z.object({
+  number: z.number().int().positive().max(999999),
+  revision: z.string().regex(/^[0-9a-f]{64}$/),
+  title: prose, language: z.string().max(32), aspect: z.string().regex(/^[1-9]\d{0,4}:[1-9]\d{0,4}$/),
+  scope: z.enum(['single', 'sequence', 'shot-control', 'continuity']),
+  mode: z.enum(['quick', 'smart', 'director']), model: z.string().max(80),
+  look: IdSchema,
+  looks: z.array(z.object({
+    id: IdSchema, name: prose.optional(), light: prose, palette: z.array(color).min(2).max(5), still: IdSchema.optional(),
+  }).strict()).min(1).max(4),
+  subjects: z.array(z.object({
+    id: IdSchema, kind: z.enum(['product', 'character', 'place']), look: prose, asset: IdSchema.optional(),
+  }).strict()).max(100),
+  creative: z.object({
+    goal: prose, audience: prose, concept: prose, story: prose, art: prose, music: prose,
+    voice: prose, materials: prose, edit: prose, notes: prose,
+  }).strict().partial().optional(),
+  production: z.object({ video: z.enum(['off', 'auto', 'hybrid']), limit: amount.optional() }).strict().optional(),
+}).strict();
+
+const DesignSchema = z.object({
+  action: z.string().max(1600).optional(),
+  camera: prose.optional(),
+  subject: z.string().max(600).optional(),
+  need: z.enum(['motion', 'graphics', 'still', 'edit']).optional(),
+  carry: z.enum(['auto', 'first_frame', 'reference', 'none', 'motion']).optional(),
+  join: z.string().max(80).optional(),
+  purpose: prose.optional(), scene: prose.optional(), start: prose.optional(), end: prose.optional(),
+  subjects: z.array(IdSchema).max(12).optional(), prompt_override: prose.optional(),
+  sound: prose.optional(), bridge: prose.optional(), accept: prose.optional(),
+  feedback: prose.optional(), voice: prose.optional(), dialogue: z.boolean().optional(),
+  dialogue_line: prose.optional(), screen_summary: prose.optional(),
+  motion: z.enum(['still', 'left', 'right', 'in', 'out', 'up', 'down']).optional(),
+  focus: z.enum(['left', 'center', 'right']).optional(), still: IdSchema.optional(),
+  align: z.enum(['center', 'top', 'bottom']).optional(), anchor: anchor.optional(), end_anchor: anchor.optional(),
+  transition_frames: frame.optional(), cue_in: frame.optional(), cue_out: frame.optional(),
+  framing: z.object({
+    asset: IdSchema, frame, key: z.string().regex(/^[0-9a-f]{64}$/).optional(), scene: prose.optional(),
+  }).strict().optional(),
+  style: z.object({ name: prose.optional(), brief: prose, palette: z.array(color).length(3).optional() }).strict().optional(),
+  // The source timing itself lives only on the base clip. Generated takes are not supplied footage.
+  use_source: z.boolean().optional(),
+  redo: z.boolean().optional(), locked: z.boolean().optional(),
+  retries: z.number().int().min(0).max(2).optional(), limit: amount.optional(), estimate: amount.optional(),
+  pending: z.boolean().optional(),
+  scene3d: z.union([z.boolean(), z.record(z.string(), z.unknown())]).optional(),
+}).strict();
+const EditableSceneSchema = SceneSchema.extend({ design: DesignSchema.optional() });
+export const VideoManifestV4Schema = VideoManifestV3Schema.extend({
+  schema_version: z.literal(4),
+  storyboard: StoryboardSchema.optional(),
+  scenes: z.array(EditableSceneSchema).min(1).max(300),
+}).refine(m => new Set(m.scenes.map(s => s.id)).size === m.scenes.length, 'Duplicate scene ID');
+
+export type VideoScene = z.infer<typeof EditableSceneSchema>;
+export type EditableVideoManifest = Omit<VideoManifestV3, 'schema_version' | 'scenes'> & {
+  schema_version: 3 | 4;
+  storyboard?: z.infer<typeof StoryboardSchema>;
+  scenes: VideoScene[];
+};
 export type VideoClip = NonNullable<VideoScene['clips']>[number];
 
 // Ledger rows are also written by hand for files a model made itself, so an extra
@@ -164,15 +236,32 @@ function schemaIssues(error: z.ZodError): ContractIssue[] {
 }
 
 export function parseVideoManifest(raw: unknown): { manifest: VideoManifestV3 | null; issues: ContractIssue[] } {
+  if ((raw as { schema_version?: unknown } | null)?.schema_version === 4) {
+    const result = VideoManifestV4Schema.safeParse(raw);
+    if (!result.success) return { manifest: null, issues: schemaIssues(result.error) };
+    if (result.data.scenes.some(scene => scene.design?.pending)) {
+      return { manifest: null, issues: [{ code: 'SHOT_PENDING', severity: 'error',
+        message: 'Finish pending shots before rendering the timeline.' }] };
+    }
+    const { storyboard, ...cut } = result.data;
+    raw = { ...cut, schema_version: 3, scenes: cut.scenes.map(({ design, ...scene }) => scene) };
+  }
   const parsed = VideoManifestV3Schema.safeParse(raw);
   return parsed.success
     ? { manifest: parsed.data, issues: [] }
     : { manifest: null, issues: schemaIssues(parsed.error) };
 }
 
+export function editableManifest(raw: unknown): EditableVideoManifest | null {
+  if ((raw as { schema_version?: unknown } | null)?.schema_version === 4) {
+    return VideoManifestV4Schema.safeParse(raw).data ?? null;
+  }
+  return VideoManifestV3Schema.safeParse(raw).data ?? null;
+}
+
 /** One scene as a manifest holds it, or null. */
 export function parseVideoScene(raw: unknown): VideoScene | null {
-  const parsed = SceneSchema.safeParse(raw);
+  const parsed = EditableSceneSchema.safeParse(raw);
   return parsed.success ? parsed.data : null;
 }
 
@@ -217,7 +306,7 @@ function sceneNominalSec(scene: VideoScene): number {
  *  of the video was usually made for several scenes (2026-11-17: a tutorial's whole 19.7s
  *  voice-over went on its 3s first scene, and "lengthen the scene" did not help). A track
  *  plays from 0s, so it is offered only from the start and when no other scene is voiced. */
-function narrationOverrunRepair(manifest: VideoManifestV3, sceneIndex: number, sceneStartSec: number, measuredSec: number): string {
+function narrationOverrunRepair(manifest: EditableVideoManifest, sceneIndex: number, sceneStartSec: number, measuredSec: number): string {
   const scene = manifest.scenes[sceneIndex];
   const restSec = manifest.scenes.slice(sceneIndex).reduce((sum, later) => sum + sceneNominalSec(later), 0);
   if (measuredSec > restSec + MEDIA_LENGTH_TOLERANCE_SEC) return 'Lengthen the scene or shorten the line.';
@@ -235,7 +324,7 @@ function narrationOverrunRepair(manifest: VideoManifestV3, sceneIndex: number, s
  *  112, 168 … (2026-11-17: rounding each scene on its own put the sixth cut of a
  *  128 BPM montage more than a frame before its beat). A scene shorter than a
  *  frame still gets one; the next edge stays where its seconds put it. */
-export function deriveVideoTimeline(manifest: VideoManifestV3, fpsOverride?: number): DerivedTimeline {
+export function deriveVideoTimeline(manifest: EditableVideoManifest, fpsOverride?: number): DerivedTimeline {
   const fps = fpsOverride ?? manifest.canvas.fps;
   let cursor = 0;
   let sceneStartSec = 0;
@@ -294,7 +383,7 @@ export function deriveVideoTimeline(manifest: VideoManifestV3, fpsOverride?: num
 }
 
 export function validateVideoTimeline(input: {
-  manifest: VideoManifestV3;
+  manifest: EditableVideoManifest;
   assets: readonly VideoAssetRecord[];
   product: VideoProduct | null;
   /** Measured lengths by asset id, when the files have been probed. */
@@ -436,7 +525,7 @@ export const SILENT_SCENES_MIN_SEC = 3;
  *  no music or narration track under the video play as silence (2026-11-17: explainers made
  *  without a requested length voiced their first one or two scenes and went silent for the
  *  remaining 16-24 s). Checked before rendering, so the fix is a line per scene. */
-export function silentSceneIssues(manifest: VideoManifestV3, fps?: number): ContractIssue[] {
+export function silentSceneIssues(manifest: EditableVideoManifest, fps?: number): ContractIssue[] {
   if ((manifest.tracks ?? []).some((track) => track.kind === 'music' || track.kind === 'narration')) return [];
   const timeline = deriveVideoTimeline(manifest, fps);
   const clipSound = (scene: VideoScene) => (scene.clips ?? []).some((clip) => clip.audio === 'keep');
@@ -853,7 +942,7 @@ export type TimelineAudioTrack = {
 /** Every sound in the video, positioned from the derived timeline so a moved
  *  scene takes its narration and kept clip sound with it. */
 export function timelineAudioTracks(input: {
-  manifest: VideoManifestV3;
+  manifest: EditableVideoManifest;
   timeline: DerivedTimeline;
   resolve: (assetId: string) => string;
 }): TimelineAudioTrack[] {

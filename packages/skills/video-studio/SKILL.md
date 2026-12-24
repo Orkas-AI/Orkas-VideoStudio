@@ -13,7 +13,11 @@ Read the supplied material and [video-craft](../video-craft/SKILL.md), choosing 
 
 ## Finished video
 
-Work through to one finished, postable file. Do not present a plan or preview for approval unless requested: the user reacts to the finished video, and changing a short one is cheap. A finished video over about 2 minutes is the exception, whether you make it or edit the user's footage: first finish one representative part of 30 to 60 seconds with everything the whole will have (look, captions, music, inserted pictures, pace), ship it, say in one line how the rest follows, and make the whole once the user agrees. If it must follow a script you write word for word, show that script first instead. A script the user gave is theirs: make it as written, without showing it back. Internal checks and sampled frames still apply.
+Work through to one finished, postable file. For a new video, save the [editable storyboard](references/direction.md) and run `ovs timeline storyboard --production <folder>` before making media or rendering. For a new cut over 60 seconds or 15 shots, or whenever the user asks to review first (`--user-review`), show the current web storyboard and wait for approval there or in chat. Do not present a plan or preview for approval for shorter cuts within both limits unless requested. An edit to an approved or delivered video, or a local edit using only existing footage, needs no repeat review unless requested. Storyboard acceptance never authorizes spending.
+
+A local change to an existing long cut needs no new sample. A finished video over about 2 minutes is the exception, whether you make it or edit the user's footage: first finish one representative part of 30 to 60 seconds with everything the whole will have (look, captions, music, inserted pictures, pace), ship it, explain what the sample leaves out, why you are showing one part and how to continue, and make the whole once the user agrees. If it must follow a script you write word for word, show that script first instead. A script the user gave is theirs: make it as written, without showing it back. Internal checks and sampled frames still apply.
+
+For a recording, use one continuous stretch and keep the same editorial cuts as the full version. Do not omit speech to squeeze more into the sample.
 
 Before shipping the representative part, retain its editable production: the
 manifest and page for a timeline, or the [direct-edit recipe](../stage-edit/SKILL.md#long-video-sample-continuation).

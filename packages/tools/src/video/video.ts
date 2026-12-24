@@ -399,7 +399,7 @@ export async function generateVideo(params: VideoParams, config: OvsConfig = loa
     throw new Error('Provide a valid nonempty video task ID to resume.');
   }
   if (cfg.provider === 'orkas' || cfg.provider === 'openrouter' || cfg.provider === 'imagineart') return generateNativeVideo(params, cfg, opts);
-  if ((cfg.provider && VIDEO_MODEL_SPECS[cfg.provider] && cfg.provider !== 'doubao') || params.first_frame_url || params.last_frame_url || (params.model ?? cfg.model ?? '').includes('seedance-2-5')) return generateNativeVideo(params, cfg, opts);
+  if ((cfg.provider && VIDEO_MODEL_SPECS[cfg.provider] && cfg.provider !== 'doubao') || params.first_frame_url || params.last_frame_url || videoModelSpec('doubao', params.model ?? cfg.model ?? '')?.seedanceExplicitEdit) return generateNativeVideo(params, cfg, opts);
   const now = opts.now ?? Date.now;
   const interval = opts.pollIntervalMs ?? POLL_INTERVAL_MS;
 

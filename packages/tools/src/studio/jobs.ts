@@ -110,6 +110,7 @@ export class CanvasJobs {
     const productions = await import('./canvas.js').then(c => c.readVideoCanvasProductions('', ''));
     const card = productions[0]?.videos.find(v => v.id === video);
     if (!card) return { ok: false, code: 'not_found' };
+    if (card.board?.required || card.board?.pending.length) return { ok: false, code: 'agent_required' };
     if (!options.afterAgent && (card.product_changes.length || card.narration_changes.length || card.voice_wanted)) return { ok: false, code: 'agent_required' };
     return this.run(`render:${video}`, { dir: '.', video_id: video, kind: 'render', status: 'running', phase: 'render' }, async signal => {
       const p = { production: this.root, video_id: video, signal };

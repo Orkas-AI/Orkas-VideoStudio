@@ -78,7 +78,7 @@ async function runCase(entry, model, folder, timeoutSeconds, prepareOnly, runEnv
     }
     if (entry.service) {
       service = await startFixtureServer(seeded, entry.service);
-      if (entry.service === 'budget') configJson.video = { provider: 'doubao', base_url: service.baseUrl, api_key: 'local-fixture' };
+      if (entry.service === 'budget' || entry.service === 'clip') configJson.video = { provider: 'doubao', base_url: service.baseUrl, api_key: 'local-fixture' };
     }
     fs.writeFileSync(join(config, 'config.json'), JSON.stringify(configJson), { mode: 0o400 });
     if (prepareOnly) {
@@ -125,6 +125,12 @@ async function runCase(entry, model, folder, timeoutSeconds, prepareOnly, runEnv
     for (const [index, step] of steps.entries()) {
       const previous = stages.at(-1);
       if (index > 0 && !shouldRunStep(step, previous)) break;
+      if (entry.service === 'clip' && index === 1) service.approve();
+      if (entry.mode === 'canvas-edit' && index === 1) {
+        previous.saved = await captureBoard(cwd, previous.delivery, true);
+        if (!previous.saved) break;
+        report.turns[0].saved = previous.saved;
+      }
       phase = 'actor';
       const stageDir = join(folder, `turn-${index + 1}`);
       fs.mkdirSync(stageDir);
@@ -193,9 +199,16 @@ async function runCase(entry, model, folder, timeoutSeconds, prepareOnly, runEnv
       }
       const browserError = runtimeUnavailable || turn.events.some(event => event.item?.exit_code !== 0
         && /(?:Failed to launch (?:the browser process|chromium)|mach port rendezvous|SecTaskLoadEntitlements|ThermalState|Failed to create a ProcessSingleton)/i.test(event.item?.aggregated_output ?? ''));
-      const prematureMedia = entry.mode === 'late-attachments' && index === 0 && containsWorkingVideo(cwd);
+      const reviewing = entry.mode === 'storyboard' && index < steps.length - 1;
+      const prematureMedia = (entry.mode === 'late-attachments' && index === 0 && containsWorkingVideo(cwd))
+        || (reviewing && (containsWorkingVideo(cwd) || !!voice?.attempted()));
+      if (['storyboard', 'canvas-edit'].includes(entry.mode)) {
+        record.board = await captureBoard(cwd, delivery);
+        record.presented = turn.events.some(({ item }) => item?.type === 'command_execution' && item.exit_code === 0
+          && /\btimeline\s+storyboard\b/.test(item.command) && item.aggregated_output?.includes(record.board?.revision));
+      }
       record.prematureMedia = prematureMedia;
-      stages.push({ ...turn, versions, delivery, browserError, step, prematureMedia });
+      stages.push({ ...turn, board: record.board, presented: record.presented, versions, delivery, browserError, step, prematureMedia });
     }
     const references = truth.kind === 'reference' ? [truth.reference, ...(truth.source ? [truth.source] : [])] : [];
     if (references.length) {
@@ -299,4 +312,43 @@ if (values.list) {
       if (report.result !== (values.prepare ? 'prepared' : 'objective-pass')) process.exitCode = 1;
     }
   } finally { runtime.abort(); }
+}
+
+// Exercise the public, authenticated Studio surface in the same production
+// between turns. Never persist the temporary link or its session cookie.
+async function captureBoard(cwd, delivery, edit = false) {
+  const { startStudio } = await import('../../packages/tools/dist/index.js');
+  const roots = [];
+  function scan(dir, depth) {
+    if (depth > 5) return;
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (!entry.isDirectory() || entry.name.startsWith('.') || entry.name === 'node_modules') continue;
+      if (entry.name === 'videos') roots.push(dir);
+      else scan(join(dir, entry.name), depth + 1);
+    }
+  }
+  if (!delivery) scan(cwd, 0);
+  const production = delivery?.production ?? (roots.length === 1 ? roots[0] : null);
+  if (!production || !fs.realpathSync(production).startsWith(fs.realpathSync(cwd) + '/')) return null;
+  const studio = await startStudio({ production });
+  try {
+    const link = new URL(studio.url);
+    const headers = { Origin: link.origin, 'Content-Type': 'application/json' };
+    const post = (path, data) => fetch(link.origin + path, { method: 'POST', headers, body: JSON.stringify(data) });
+    const session = await post('/api/connect', { token: link.hash.slice(1) });
+    if (!session.ok) throw new Error('Studio connection failed');
+    headers.Cookie = session.headers.get('set-cookie').split(';')[0];
+    const invoke = async (method, params = {}) => (await post('/api/invoke', { method, params })).json();
+    const state = await invoke('videoCanvas.read');
+    const find = s => s.productions[0]?.videos.find(v => v.id === (delivery?.videoId ?? 'main'));
+    let card = find(state);
+    if (!card?.board) return null;
+    if (edit) {
+      const result = await invoke('videoCanvas.edit', { revision: state.revision,
+        edit: { kind: 'storyboard', video: card.id, changes: [{ id: card.scenes[0].design.id, screen: '暖光伴读' }] } });
+      if (!result.ok) return null;
+      card = find(await invoke('videoCanvas.read'));
+    }
+    return { ...card.board, production: relative(cwd, production), video: card.id, shots: card.scenes.map(s => s.design) };
+  } finally { await studio.close(); }
 }

@@ -1,5 +1,7 @@
 # Short films and stories
 
+For each recurring character, keep one reusable line with face, age, hair, build and recurring clothes. Record changes and voice separately. Include only the visible cast in each shot and repeat each visible character's look line verbatim.
+
 Read for a narrative short film, a drama episode, a story-led brand film, or any
 video whose people or places recur across generated shots. When the story sells
 a product, its product facts still follow [ecommerce.md](ecommerce.md).

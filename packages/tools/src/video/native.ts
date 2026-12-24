@@ -7,7 +7,7 @@ import { recordedReferences, writeGenerationRecord } from '../generation-record.
 import * as fs from 'node:fs/promises';
 import { createHash, randomUUID } from 'node:crypto';
 import { dirname, resolve } from 'node:path';
-import { arkVideoModelId, fitVideoParameters, isSeedance25Model, supportsNativeVideoEdit, videoModelSpec, videoFrameSupport, VIDEO_MODEL_SPECS, WAN_REGIONS, videoOutputConversion, fetchAndReadWithTimeout, readResponseBytes, ProviderHttpError, RequestTimeoutError, resolveFfmpegTools, runOk, type VideoProviderConfig } from '@orkas/video-studio-core';
+import { arkVideoModelId, fitVideoParameters, supportsNativeVideoEdit, videoModelSpec, videoFrameSupport, VIDEO_MODEL_SPECS, WAN_REGIONS, videoOutputConversion, fetchAndReadWithTimeout, readResponseBytes, ProviderHttpError, RequestTimeoutError, resolveFfmpegTools, runOk, type VideoProviderConfig } from '@orkas/video-studio-core';
 import type { VideoParams, GenerateVideoOpts, VideoResult } from './video.js';
 import { validateDownloadedVideo } from './video.js';
 import { probeMedia } from '../edit/edit.js';
@@ -48,6 +48,8 @@ export async function nativeVideoRequest(cfg: VideoProviderConfig, p: VideoParam
   const first = p.first_frame_url, last = p.last_frame_url;
   const images = p.reference_image_urls ?? (p.image_url ? [p.image_url] : []), videos = p.reference_video_urls ?? [];
   if (last && !first) throw new Error('last_frame requires a first_frame.');
+  if (spec.happyWan && first && p.resolution === '4k') throw new Error('HappyWan does not support 4k with frames.');
+  if (spec.happyWan && p.seed !== undefined) throw new Error('HappyWan does not support seed.');
   const support = videoFrameSupport(provider, model);
   if (first && (support.frames === 'none' || (last && support.frames !== 'first_last'))) throw new Error('This model does not support the requested first/last frames.');
   if (first && (images.length || videos.length) && !support.withReferences) throw new Error('This model cannot combine frames and generic references.');
@@ -76,7 +78,7 @@ export async function nativeVideoRequest(cfg: VideoProviderConfig, p: VideoParam
     body: {
       model: arkVideoModelId(model), content, duration: n.duration, ratio: n.ratio, resolution: n.resolution,
       generate_audio: n.generateAudio, watermark: false,
-      ...(isSeedance25Model(model) && p.operation === 'edit' ? { omni_reference_task_type: 'edit' } : {}),
+      ...(spec.seedanceExplicitEdit && p.operation === 'edit' ? { omni_reference_task_type: 'edit' } : {}),
       ...(n.seed !== undefined ? { seed: n.seed } : {}),
     },
     query: (id: string) => ({ url: base + '/contents/generations/tasks/' + encodeURIComponent(id) }),
@@ -101,7 +103,9 @@ export async function nativeVideoRequest(cfg: VideoProviderConfig, p: VideoParam
   if (provider === 'aliyun') {
     headers['X-DashScope-Async'] = 'enable';
     const media = [...(first ? [{ type: 'first_frame', url: first }] : []), ...(last ? [{ type: 'last_frame', url: last }] : []), ...images.map(url => ({ type: 'reference_image', url })), ...videos.map(url => ({ type: 'reference_video', url }))];
-    Object.assign(request, { url: base + '/services/aigc/video-generation/video-synthesis', body: { model, input: { prompt: p.prompt, ...(media.length ? { media } : {}) }, parameters: { resolution: n.resolution.toUpperCase(), ratio: n.ratio, duration: n.duration, audio: n.generateAudio, ...(n.seed !== undefined ? { seed: n.seed } : {}) } }, query: (id: string) => ({ url: base + '/tasks/' + encodeURIComponent(id) }), state: (d: Json) => ({ state: d.output?.task_status, url: d.output?.video_url }) });
+    Object.assign(request, { url: base + '/services/aigc/video-generation/video-synthesis', body: { model, input: { prompt: p.prompt, ...(media.length ? { media } : {}) }, parameters: { resolution: n.resolution.toUpperCase(), ratio: n.ratio, duration: n.duration, audio: n.generateAudio,
+      ...(spec.happyWan ? { watermark: false, reference_task_type: p.operation === 'edit' ? 'edit' : images.length || videos.length ? 'reference' : 'auto' } : {}),
+      ...(n.seed !== undefined ? { seed: n.seed } : {}) } }, query: (id: string) => ({ url: base + '/tasks/' + encodeURIComponent(id) }), state: (d: Json) => ({ state: d.output?.task_status, url: d.output?.video_url }) });
   }
   if (provider === 'google-cloud') {
     const credentials = createVideoCloudCredentials(cfg.api_key, signal); request.token = credentials.token;

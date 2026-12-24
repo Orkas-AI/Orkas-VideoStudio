@@ -1,5 +1,7 @@
 # Presenter and creator-style videos
 
+Separate a short, concrete look line from staging. Repeat the same line in the approved key image and each talking clip. Inspect face and lip motion against the actual spoken line.
+
 Read when a person talks to camera about a product or business: a generated
 presenter (口播, 数字人带货), a creator-style review, unboxing, try-on or
 tutorial. Lines, look lines, key images and lip-synced sound follow

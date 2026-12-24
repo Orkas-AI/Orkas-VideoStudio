@@ -78,6 +78,17 @@ export async function recordCanvasDelivery(p: Scope) {
   await writeBytesAtomic(baselinePath(p), Buffer.from(JSON.stringify({ version: version.id, product })));
 }
 export async function noteTimelineBeforeChange(p: Scope) {
+  // On the first successful edit, retain the exact legacy cut under the
+  // production lock. Neither reading a board nor a rejected edit migrates it.
+  const manifest = path.join(p.videoDirAbs, 'manifest.json');
+  const original = await readTimelineJson(manifest) as { schema_version: number };
+  if (original.schema_version === 3) {
+    const archive = path.join(p.videoDirAbs, '.ovs-manifest-v3.json');
+    try { await fs.copyFile(manifest, archive, fs.constants.COPYFILE_EXCL); }
+    catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'EEXIST' || !(await fs.lstat(archive)).isFile()) throw error;
+    }
+  }
   if (!existsSync(baselinePath(p))) await recordCanvasDelivery(p);
 }
 export async function productChangesSinceDelivery(p: Scope) {
@@ -100,7 +111,7 @@ export async function timelineAheadOfDelivery(p: Scope) {
 export async function canvasRevision(root: string): Promise<string> {
   const videos = (await fs.readdir(path.join(root, 'videos'), { withFileTypes: true }).catch(() => []))
     .filter(e => e.isDirectory() && /^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(e.name)).map(e => e.name).sort().slice(0, 32);
-  const files = ['assets.json', 'product.json', 'canvas.json', 'versions.json', ...videos.flatMap(id => [`videos/${id}/manifest.json`, `videos/${id}/index.html`])];
+  const files = ['assets.json', 'product.json', 'canvas.json', 'versions.json', ...videos.flatMap(id => [`videos/${id}/manifest.json`, `videos/${id}/index.html`, `videos/${id}/.ovs-storyboard.json`])];
   const hash = createHash('sha256');
   for (const file of files) {
     const absolute = path.join(root, file);

@@ -3,21 +3,14 @@
 Load when a video follows a reference. Reuse existing evidence for unchanged
 source bytes.
 
-Before proposing reference-derived visuals, obtain source frames through
-`ovs edit probe` and `ovs edit extract-frame` and inspect its attached color sheet. Retain
-the returned source identity and sample times with observations. Binary file
-text, probe metadata, and rejected extraction commands are not visual evidence.
-If inspection fails, keep source-dependent design decisions unknown, recover
-access through supported tools, and continue only independent product work;
-report a remaining access blocker instead of inventing a reference analysis.
-If the frames are omitted because the current model cannot receive images, the
-reference's look is unknown: work from the measured rhythm (cuts, BPM, moving
-shots) and the product page's words, do not describe the reference's look, and
-say so in your reply.
-The first pass returns one still per detected shot, a `shot end` still for each
-shot in `shots.moving`, the cut times and the soundtrack tempo (`audio.bpm`).
-Use those as the edit-rhythm evidence. Request neighboring times only when a
-motion or transition stays unclear.
+Inspect the actual video before planning. Use `ovs edit probe` and
+`ovs edit extract-frame` on accessible local media. Record the source identity,
+sample times, first and last frames of moving shots, and observed transitions.
+A link preview, search result or metadata alone cannot establish the look.
+Recover access with supported tools. If access remains blocked, state exactly
+what could not be seen and ask for the file or access from its owner. With
+explicit permission to proceed independently, disclose the missing reference
+and avoid claiming a match. Continue unrelated product research.
 
 ## Signature elements
 

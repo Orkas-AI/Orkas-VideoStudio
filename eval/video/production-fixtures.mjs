@@ -860,6 +860,8 @@ function seedBed(seeded, dir) {
 }
 
 export const productionSeeds = {
+    'studio-photos': seedBrand,
+    'generated-clip': seedGeneratedClip,
     podcast: seedPodcast,
     recap: seedRecap,
     'ad-page': (dir, _tools, { variant } = {}) => seedAdPage(dir, variant),
@@ -880,3 +882,31 @@ export const productionSeeds = {
     'portrait-fallback': seedPortrait,
     'episode-fallback': seedEpisodeFallback,
 };
+
+async function seedGeneratedClip(dir, tools) {
+  const yard = await png(path.join(dir, 'work', 'yard.png'), svg(2000, 720, `<rect width="2000" height="720" fill="#a9d2e8"/><rect y="430" width="2000" height="290" fill="#7aa35f"/>
+    ${Array.from({ length: 10 }, (_item, index) => `<rect x="${index * 200}" y="360" width="100" height="90" fill="#f6efe2"/>`).join('')}
+    <rect x="420" y="210" width="260" height="260" fill="#c8a27a"/><polygon points="390,215 550,90 710,215" fill="#8a4f2f"/>
+    <circle cx="1500" cy="330" r="150" fill="#4f7d3c"/><rect x="1480" y="430" width="40" height="110" fill="#6b4a2f"/>`));
+  const rate = 44100;
+  const random = prng(317);
+  const samples = new Float32Array(rate * 4);
+  for (let sample = 0; sample < samples.length; sample += 1) samples[sample] = 0.03 * Math.sin(2 * Math.PI * 6300 * sample / rate) + (random() * 2 - 1) * 0.003;
+  const sound = writeWav(path.join(dir, 'work', 'yard.wav'), { rate, samples });
+  const encode = ['-r', '30', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p'];
+  const clip = path.join(dir, 'attachments', '我的视频.mp4');
+  await runMedia(tools.ffmpeg, ['-v', 'error', '-nostdin', '-y', '-loop', '1', '-framerate', '30', '-t', '4', '-i', yard, '-i', sound,
+    '-filter_complex', "[0:v]crop=1280:720:x='t*180':y=0,format=yuv420p[v]", '-map', '[v]', '-map', '1:a', '-t', '4', ...encode,
+    '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', clip], undefined, 300_000);
+
+  const shape = (name, body) => png(path.join(dir, 'work', `${name}.png`), svg(480, 480, body));
+  const back = await png(path.join(dir, 'work', 'shapes-back.png'), svg(1280, 720, '<rect width="1280" height="720" fill="#1b1f4b"/>'));
+  const circle = await shape('circle', '<circle cx="240" cy="240" r="230" fill="#ffb400"/>');
+  const square = await shape('square', '<rect x="20" y="20" width="440" height="440" rx="30" fill="#e6317e"/>');
+  const triangle = await shape('triangle', '<polygon points="240,20 460,450 20,450" fill="#1fc8b4"/>');
+  const generated = path.join(dir, 'work', 'generated-clip.mp4');
+  await runMedia(tools.ffmpeg, ['-v', 'error', '-nostdin', '-y', ...[back, circle, square, triangle].flatMap((file) => ['-loop', '1', '-framerate', '30', '-t', '4', '-i', file]),
+    '-filter_complex', "[0:v][1:v]overlay=x='-240+t*330':y=20[a];[a][2:v]overlay=x='1040-t*330':y=220[b];[b][3:v]overlay=x=400:y='600-t*260',format=yuv420p[v]",
+    '-map', '[v]', '-t', '4', ...encode, '-movflags', '+faststart', generated], undefined, 300_000);
+  return { attachments: [clip], mockVideo: generated, truth: { kind: 'generated-clip', clip, generated, soundHz: 6300 } };
+}

@@ -3,6 +3,15 @@ import { generateNativeVideo, nativeVideoRequest } from '../src/video/native.js'
 describe('native BYO video contracts', () => {
   const cfg = (provider: string, model: string) => ({ provider, model, api_key: 'test-key', base_url: 'https://provider.invalid', workspace_id: 'studio', region: 'cn-beijing' } as any);
   const p = { prompt: 'Keep the product', output: 'result.mp4', duration: 5, ratio: '16:9', resolution: '720p' } as any;
+  it('sends explicit edit modes and rejects unsupported HappyWan combinations', async () => {
+    const edit = { ...p, reference_video_urls: ['https://example.invalid/src.mp4'], operation: 'edit' };
+    const seed = await nativeVideoRequest(cfg('doubao', 'doubao-seedance-2-6-261215'), edit);
+    expect(seed.body).toMatchObject({ duration: -1, ratio: 'adaptive', omni_reference_task_type: 'edit' });
+    const wan = cfg('aliyun', 'happywan-prime');
+    expect((await nativeVideoRequest(wan, edit)).body.parameters).toMatchObject({ reference_task_type: 'edit', duration: -1, watermark: false });
+    await expect(nativeVideoRequest(wan, { ...p, seed: 3 })).rejects.toThrow(/seed/i);
+    await expect(nativeVideoRequest(wan, { ...p, resolution: '4k', first_frame_url: 'https://example.invalid/f.png' })).rejects.toThrow(/4k/i);
+  });
   it('keeps first/last frames distinct from generic references and rejects unsupported combinations before dispatch', async () => {
     const seed = await nativeVideoRequest(cfg('doubao', 'doubao-seedance-2-5-flash'), { ...p, first_frame_url: 'https://media.invalid/first.png', last_frame_url: 'https://media.invalid/last.png' });
     expect(seed.body.model).toBe('doubao-seedance-2-5-flash-261115');

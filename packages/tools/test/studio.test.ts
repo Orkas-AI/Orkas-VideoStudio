@@ -719,3 +719,52 @@ it('uses the ImagineArt catalog to fit a canvas take with a local first frame', 
     vi.unstubAllGlobals();
   }
 });
+
+describe('web storyboard', () => {
+  const file = () => join(root, 'videos/main/manifest.json');
+  const load = async () => JSON.parse(await fs.readFile(file(), 'utf8'));
+  it('promotes a saved edit, protects locked shots and rejects stale reviews without sending anything', async () => {
+    const { invoke } = await connect();
+    const read = () => invoke('videoCanvas.read');
+    const edit = (revision: string, changes: unknown[]) => invoke('videoCanvas.edit', {
+      revision, edit: { kind: 'storyboard', video: 'main', changes },
+    });
+    const before = await read();
+    expect((await load()).schema_version).toBe(3);
+    const result = await edit(before.revision, [{ id: 'two', action: 'Reveal', locked: true }]);
+    expect(result.ok).toBe(true);
+    const saved = await load();
+    expect(saved.schema_version).toBe(4);
+    expect(saved.scenes[1].design).toMatchObject({ action: 'Reveal', locked: true });
+    expect(await edit(result.revision, [{ id: 'one', frames: 60 }])).toMatchObject({ ok: false });
+    expect(await edit(result.revision, [{ id: 'two', locked: false, action: 'Override' }])).toMatchObject({ ok: false });
+    expect(await edit(result.revision, [{ id: 'one', approved: true }])).toMatchObject({ ok: false });
+    expect(await invoke('videoCanvas.edit', { revision: result.revision, edit: {
+      kind: 'remove_scene', scene: 'two', video: 'main',
+    } })).toMatchObject({ ok: false });
+    expect(await load()).toEqual(saved);
+    const card = (await read()).productions[0].videos[0];
+    expect(card.scenes[1].design.action).toBe('Reveal');
+    expect((await edit(result.revision, [{ id: 'one', camera: 'Wide' }])).ok).toBe(true);
+    expect(await invoke('videoCanvas.confirmBoard', { revision: result.revision, video: 'main',
+      base: card.board.revision })).toMatchObject({ ok: false, code: 'changed' });
+  });
+
+  it('keeps pending shots editable, confirms only the displayed revision and never treats approval as media', async () => {
+    const cut = await load();
+    cut.schema_version = 4;
+    cut.scenes[0].design = { pending: true, action: 'Close-up' };
+    cut.scenes[1].duration = 60;
+    await fs.writeFile(file(), JSON.stringify(cut));
+    const { invoke } = await connect();
+    const view = await invoke('videoCanvas.read');
+    const board = view.productions[0].videos[0].board;
+    expect(board).toMatchObject({ required: true, pending: ['one'] });
+    expect(await invoke('videoCanvas.render', { video: 'main' })).toMatchObject({ ok: false });
+    expect(await invoke('videoCanvas.confirmBoard', { revision: view.revision, video: 'main', base: board.revision })).toMatchObject({ ok: true });
+    expect((await invoke('videoCanvas.read')).productions[0].videos[0].board).toMatchObject({ approved: true, required: false });
+    expect(await invoke('videoCanvas.render', { video: 'main' })).toMatchObject({ ok: false });
+    expect(await load()).toEqual(cut);
+    expect(await fs.readdir(root)).not.toContain('versions.json');
+  });
+});

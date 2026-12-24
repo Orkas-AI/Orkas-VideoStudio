@@ -3,13 +3,14 @@ import * as fs from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
-import { deriveVideoTimeline, extractCssImports, extractCssUrls, extractHtmlResourceRefs, parseHtmlStructure, parseVideoManifest, silentSceneIssues, spokenWords, timelineAudioTracks, VideoAssetLedgerSchema, type HeldStillsFinding, type VideoEdl, type VideoManifestV3 } from '@orkas/video-studio-core';
+import { editableManifest, deriveVideoTimeline, extractCssImports, extractCssUrls, extractHtmlResourceRefs, parseHtmlStructure, parseVideoManifest, silentSceneIssues, spokenWords, timelineAudioTracks, VideoAssetLedgerSchema, type HeldStillsFinding, type VideoEdl, type VideoManifestV3 } from '@orkas/video-studio-core';
+import { bundledThreeKit } from './scaffold.js';
 import { screenStepIssues } from './screens.js';
 import { render, check, snapshot, qaHasBlockingFailure } from '../render/render.js';
 import { verifyTimelineDelivery } from '../render/delivery.js';
 import { originalClipAudioWarnings, type KeptClipAudio } from '../render/narration-playback.js';
 import { compareWithReference, writeReferenceComparisonSheet } from '../render/reference-compare.js';
-import { prepareTimeline, readTimelineJson, timelineContained, timelineDigest, timelineVideoId, withTimelineLock, writeTimelineJson } from './timeline.js';
+import { readStoryboard, prepareTimeline, readTimelineJson, timelineContained, timelineDigest, timelineVideoId, withTimelineLock, writeTimelineJson } from './timeline.js';
 
 type Scope = { production: string; video_id?: string; signal?: AbortSignal };
 const VIDEO_ID = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
@@ -47,6 +48,11 @@ async function linkedInputs(project: string, html: string, signal?: AbortSignal)
     }
   };
   enqueueHtml(project, html);
+  // Import maps and transitive ES module imports have no HTML src attribute.
+  if (html.includes('assets/vendor/three/')) {
+    const { files } = await bundledThreeKit();
+    enqueue(project, Array.from(files, file => 'assets/vendor/three/' + file));
+  }
   for (const { base, ref } of queue) {
     signal?.throwIfAborted();
     if (queue.length > 10_000) throw new Error('The page references too many local resources.');
@@ -92,11 +98,13 @@ async function sourceHash(root: string, project: string, signal?: AbortSignal) {
 export async function timelineStatus(p: Scope) {
   const root = await fs.realpath(resolve(p.production));
   const project = timelineContained(root, await fs.realpath(videoFolder(root, p.video_id ?? 'main')));
-  const parsed = parseVideoManifest(await readTimelineJson(join(project, 'manifest.json')));
-  if (!parsed.manifest) return { ok: false, issues: parsed.issues };
-  const timeline = deriveVideoTimeline(parsed.manifest);
+  const raw = await readTimelineJson(join(project, 'manifest.json'));
+  const cut = editableManifest(raw);
+  if (!cut) return { ok: false, issues: parseVideoManifest(raw).issues };
+  const board = await readStoryboard(root, project, cut);
+  const timeline = deriveVideoTimeline(cut);
   const rendered = await readTimelineJson(join(project, '.ovs-render.json'), null) as Record<string, unknown> | null;
-  return { ok: true, project, timeline, rendered, stale: !rendered || rendered.source_sha256 !== await sourceHash(root, project, p.signal) };
+  return { ok: true, project, timeline, board, rendered, stale: !!board.pending.length || !rendered || rendered.source_sha256 !== await sourceHash(root, project, p.signal) };
 }
 async function preparedManifest(project: string): Promise<VideoManifestV3> {
   const parsed = parseVideoManifest(await readTimelineJson(join(project, 'manifest.json')));
@@ -176,12 +184,16 @@ async function copyRenderProject(project: string, destination: string, signal?: 
 export async function renderTimeline(p: Scope & { output: string; quality?: 'draft' | 'high'; onProgress?: (text: string) => void; requireSound?: boolean }) {
   const initialRoot = await fs.realpath(resolve(p.production));
   const initialProject = timelineContained(initialRoot, await fs.realpath(videoFolder(initialRoot, p.video_id ?? 'main')));
+  const gate = await productionIssue(initialRoot, initialProject);
+  if (gate) return { ok: false as const, issues: [gate], project: initialProject };
   const inputs = await inputHash(initialRoot, initialProject, p.signal);
   const prepared = await prepareTimeline(p);
   if (!prepared.ok) return prepared;
   const silent = soundIssues(await preparedManifest(prepared.project), p.requireSound);
   if (silent.length) return { ...prepared, ok: false, issues: [...prepared.issues, ...silent] };
   return withTimelineLock(p.production, async root => {
+    const changed = await productionIssue(root, prepared.project);
+    if (changed) return { ok: false as const, issues: [changed], project: prepared.project };
     if (inputs !== await inputHash(root, prepared.project, p.signal)) throw new Error('The project changed during preparation; prepare and render it again.');
     const state = await readTimelineJson(join(prepared.project, '.ovs-timeline.json')) as { html_sha256?: string };
     if (state.html_sha256 !== await timelineDigest(join(prepared.project, 'index.html'))) throw new Error('The page changed after preparation; prepare and render it again.');
@@ -317,6 +329,8 @@ export async function shipTimeline(p: ShipTimelineInput) {
     let renderedSignature: string | undefined;
     if (videoId) {
       project = timelineContained(root, await fs.realpath(videoFolder(root, videoId)));
+      const gate = await productionIssue(root, project);
+      if (gate) return { kind: 'done' as const, result: { ok: false, issues: [gate] } };
       const parsed = parseVideoManifest(await readTimelineJson(join(project, 'manifest.json')));
       if (!parsed.manifest) return { kind: 'done' as const, result: { ok: false, issues: parsed.issues } };
       const manifest = parsed.manifest, timeline = deriveVideoTimeline(manifest);
@@ -488,4 +502,15 @@ export async function shipTimeline(p: ShipTimelineInput) {
   const current = await p.reviewHeldStills!(first.finding);
   if (!current) return first.blocked;
   return withTimelineLock(p.production, () => first.confirm(current));
+}
+
+async function productionIssue(root: string, project: string) {
+  const raw = await readTimelineJson(join(project, 'manifest.json'));
+  const cut = editableManifest(raw);
+  if (!cut) return parseVideoManifest(raw).issues[0];
+  const board = await readStoryboard(root, project, cut);
+  if (board.required) return { code: 'E_STORYBOARD_REQUIRED', severity: 'error' as const,
+    message: 'Show the current storyboard and wait for the user to confirm this revision.' };
+  if (board.pending.length) return { code: 'SHOT_PENDING', severity: 'error' as const,
+    message: 'Finish pending shots before rendering the timeline.' };
 }

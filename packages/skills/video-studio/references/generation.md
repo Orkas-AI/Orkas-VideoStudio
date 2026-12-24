@@ -1,5 +1,7 @@
 # Native generation and spending authority
 
+Bind each request and returned take to its stable shot ID. Respect a user-selected model and a no-generation constraint. Check the configured catalog and the chosen model's input and frame limits before ordering. Seedance 2.6 and HappyWan native edits follow source duration and aspect. HappyWan has no seed parameter and framed requests top out at 1080p.
+
 This build uses user-owned provider access, not a hosted credit account. Credentials are not spending authority. Before a paid image, video or speech request, obtain explicit approval covering provider/access path, model or capability, purpose, bounded request and retry budget, and estimated cost (or explain why cost is unknown). Reuse standing approval within that recorded scope. A declined budget stops further spending for the request. Do not ask again for unchanged authorized work.
 
 List the required shots and reuse existing material. Use `ovs video-models`, `ovs video-params` and `ovs speech-capabilities` for configured capabilities, then pass the supported values explicitly. Example: `ovs video --prompt "Product action, no music, no on-screen text" --image-urls https://example.com/reference.jpg --ratio 9:16 --duration 5 --resolution 720p --generate-audio false --out lamp-ad/media/action.mp4`. Provider model support differs; use native `--first-frame-url`, `--last-frame-url` and `--seed` only as documented by `ovs video --help` and the selected model.

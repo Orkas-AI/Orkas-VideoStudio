@@ -1,5 +1,7 @@
 # Product source: story and real visuals
 
+For supplied software, inspect the view, styles, UI states and assets before planning. Separate observed facts from proposed interactions. Use real labels and screenshots for the corresponding version and keep private account data out of the export.
+
 Load for any video that promotes, launches, demos or explains a product, app,
 service, store or website with a reachable page or supplied media, including
 reference-led work. Do it first: capture is local and free.

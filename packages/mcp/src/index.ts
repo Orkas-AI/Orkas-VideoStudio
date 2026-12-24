@@ -122,6 +122,10 @@ server.tool(
 server.tool('composition_prepare', 'Create a HyperFrames scaffold from composition-manifest.json without overwriting authored HTML.', { project: z.string() }, ({ project }) => format(compositionTool.prepareComposition(project), project));
 server.tool('composition_reconcile', 'Apply manifest timing/audio metadata while preserving authored visual content.', { project: z.string() }, ({ project }) => format(compositionTool.reconcileComposition(project), project));
 
+server.tool('timeline_storyboard', 'Review shots in the browser. Confirm a displayed revision only after user approval.', {
+  production: z.string(), video_id: z.string().optional(), user_review: z.boolean().optional(),
+  confirm: z.string().regex(/^[a-f0-9]{64}$/).optional(),
+}, p => format(compositionTool.reviewStoryboard(p), p.production));
 server.tool('timeline_prepare', 'Timeline prepare.', { production: z.string(), video_id: z.string().optional().describe(compositionTool.TIMELINE_VIDEO_ID_DESCRIPTION) }, (p) => format(compositionTool.prepareTimeline(p), p.production));
 server.tool('timeline_status', 'Timeline status.', { production: z.string(), video_id: z.string().optional().describe(compositionTool.TIMELINE_VIDEO_ID_DESCRIPTION) }, (p) => format(compositionTool.timelineStatus(p)));
 server.tool('timeline_check', 'Timeline check.', { production: z.string(), video_id: z.string().optional().describe(compositionTool.TIMELINE_VIDEO_ID_DESCRIPTION) }, (p) => format(compositionTool.checkTimeline(p)));
@@ -151,6 +155,10 @@ server.tool(
   },
   (a) => format(edit.reframe(a, editProgress)),
 );
+server.tool('edit_cutaways', 'Insert timed stills over a recording, retaining speech.', {
+  input: z.string(), output: z.string(), srt: z.string().optional(), audio: z.string().optional(),
+  inserts: z.array(z.object({ path: z.string(), start: z.number(), end: z.number() })).min(1).max(64),
+}, p => format(edit.cutaways(p, editProgress)));
 server.tool('edit_burnsubs', 'Burn captions, optionally covering a measured band of old captions.', { input: z.string(), srt: z.string(), output: z.string(), cover: z.object({ top: z.number(), bottom: z.number() }).optional() }, ({ input, srt, output, cover }) => format(edit.burnsubs(input, srt, output, { ...editProgress, cover })));
 server.tool(
   'edit_captions',
