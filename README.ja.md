@@ -6,6 +6,12 @@
 
 **コーディングエージェントではなくアプリで使いたいですか？** OrkasVideoStudio は、macOS と Windows 向けの無料の AI チーム・デスクトップアプリ **[Orkas](https://orkas.ai/?source=gh-orkas-vs)** に内蔵された動画エージェントでもあります。チャットで動画の内容を伝えると、生成は Orkas の内蔵モデル（新規アカウントには 500 クレジットが無料で付与されます）または自分のキーで実行されます。**[Orkas をダウンロード →](https://orkas.ai/download/?source=gh-orkas-vs)** · [両者の関係 ↓](#orkas-との関係)
 
+- **デスクトップ版インストーラー** · Orkas (macOS · Windows) — [`.dmg` / `.exe` ↗](https://github.com/Orkas-AI/Orkas/releases)
+- **[VideoStudio のソースコード](#インストール)** — Claude Code または Codex で使用
+- **サンプルプロジェクト (ZIP)** — [海辺の列車](https://orkas.ai/blog/gpt-63-astra-video-tutorial/) · [香水の広告](https://orkas.ai/blog/gpt-63-astra-perfume-ad/) — 練習用の素材です。インストーラーではありません。
+
+再編集する場合は、CapCut のネイティブプロジェクトではなく、MP4 動画と別ファイルの SRT 字幕を指定してください。
+
 [English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Español](./README.es.md) · [Bahasa Indonesia](./README.id.md) · [Español (Latinoamérica)](./README.es-419.md) · [Русский](./README.ru.md) · [Português (Brasil)](./README.pt-BR.md) · [Türkçe](./README.tr.md) · [繁體中文](./README.zh-TW.md) · [Tiếng Việt](./README.vi.md) · [Deutsch](./README.de.md) · [ไทย](./README.th.md) · [Français](./README.fr.md) · [Italiano](./README.it.md) · [Português (Portugal)](./README.pt-PT.md) · [العربية](./README.ar.md)
 
 https://github.com/user-attachments/assets/3d60ad25-7f4d-4599-b842-e6e45cce9fdf

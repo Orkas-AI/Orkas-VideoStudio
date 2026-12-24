@@ -6,6 +6,12 @@
 
 **Thích dùng ứng dụng hơn tác tử lập trình?** OrkasVideoStudio cũng là tác tử video tích hợp sẵn trong **[Orkas](https://orkas.ai/?source=gh-orkas-vs)**, ứng dụng desktop đội ngũ AI miễn phí cho macOS và Windows. Hãy mô tả video trong cuộc trò chuyện; việc tạo nội dung chạy trên các mô hình tích hợp sẵn của Orkas (tài khoản mới nhận 500 tín dụng miễn phí) hoặc trên khóa của riêng bạn. **[Tải Orkas →](https://orkas.ai/download/?source=gh-orkas-vs)** · [Quan hệ giữa hai sản phẩm ↓](#quan-hệ-với-orkas)
 
+- **Bộ cài ứng dụng máy tính** · Orkas (macOS · Windows) — [`.dmg` / `.exe` ↗](https://github.com/Orkas-AI/Orkas/releases)
+- **[Mã nguồn VideoStudio](#cài-đặt)** — dùng với Claude Code hoặc Codex
+- **Dự án mẫu (ZIP)** — [Tàu hỏa ven biển](https://orkas.ai/blog/gpt-63-astra-video-tutorial/) · [Quảng cáo nước hoa](https://orkas.ai/blog/gpt-63-astra-perfume-ad/) — Đây là tệp thực hành, không phải bộ cài.
+
+Để chỉnh sửa tiếp, hãy yêu cầu video MP4 và tệp phụ đề SRT riêng, không phải dự án gốc của CapCut.
+
 [English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Español](./README.es.md) · [Bahasa Indonesia](./README.id.md) · [Español (Latinoamérica)](./README.es-419.md) · [Русский](./README.ru.md) · [Português (Brasil)](./README.pt-BR.md) · [Türkçe](./README.tr.md) · [繁體中文](./README.zh-TW.md) · [Tiếng Việt](./README.vi.md) · [Deutsch](./README.de.md) · [ไทย](./README.th.md) · [Français](./README.fr.md) · [Italiano](./README.it.md) · [Português (Portugal)](./README.pt-PT.md) · [العربية](./README.ar.md)
 
 https://github.com/user-attachments/assets/3d60ad25-7f4d-4599-b842-e6e45cce9fdf

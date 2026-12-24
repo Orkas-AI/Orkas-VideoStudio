@@ -6,6 +6,12 @@
 
 **比起编程智能体，更想用应用？** OrkasVideoStudio 也是 **[Orkas](https://orkas.ai/?source=gh-orkas-vs)** 内置的视频智能体；Orkas 是一款适用于 macOS 和 Windows 的免费 AI 团队桌面应用。在对话中描述你想要的视频即可；生成可以使用 Orkas 内置模型（新账号赠送 500 积分），也可以使用你自己的 Key。**[下载 Orkas →](https://orkas.ai/download/?source=gh-orkas-vs)** · [两者的关系 ↓](#与-orkas-的关系)
 
+- **桌面客户端安装包** · Orkas (macOS · Windows) — [`.dmg` / `.exe` ↗](https://github.com/Orkas-AI/Orkas/releases)
+- **[VideoStudio 开源项目](#安装)** — 配合 Claude Code 或 Codex 使用
+- **示例工程 (ZIP)** — [海边列车](https://orkas.ai/blog/gpt-63-astra-video-tutorial/) · [香水广告](https://orkas.ai/blog/gpt-63-astra-perfume-ad/) — 练习素材，不是安装包。
+
+若要继续剪辑，请索取 MP4 成片和单独的 SRT 字幕文件，不是剪映原生工程。
+
 [English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Español](./README.es.md) · [Bahasa Indonesia](./README.id.md) · [Español (Latinoamérica)](./README.es-419.md) · [Русский](./README.ru.md) · [Português (Brasil)](./README.pt-BR.md) · [Türkçe](./README.tr.md) · [繁體中文](./README.zh-TW.md) · [Tiếng Việt](./README.vi.md) · [Deutsch](./README.de.md) · [ไทย](./README.th.md) · [Français](./README.fr.md) · [Italiano](./README.it.md) · [Português (Portugal)](./README.pt-PT.md) · [العربية](./README.ar.md)
 
 https://github.com/user-attachments/assets/3d60ad25-7f4d-4599-b842-e6e45cce9fdf
