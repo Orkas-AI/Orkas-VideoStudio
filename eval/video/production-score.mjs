@@ -4,7 +4,7 @@ import { hasOnlySampleDeliveries } from './case-flow.mjs';
 import {
     alignAudio, audibleSeconds, colourShares, coverage, sourceFootage, toneIntervals, unchangedAudio, visualTimeline,
 } from './evidence.mjs';
-import { decodePcm } from './media.mjs';
+import { decodePcm, probeMedia, runMedia } from './media.mjs';
 import { narrationEvidence, verifiedNarration } from './narration.mjs';
 import { TUTORIAL_COLORS } from './production-fixtures.mjs';
 import { stockRoute } from './fixture-server.mjs';
@@ -124,9 +124,39 @@ export async function scoreProduction(tools, truth, stages, requests, options) {
         check('waits-for-fallback-authorization', stages[1]?.step.after === 'no-delivery' && !stages[0]?.versions.length);
     };
     check('delivered', last);
+    if (mode === 'storyboard') {
+        const before = stages.slice(0, -1), final = stages.at(-1);
+        check('board-before-production', before.length === entry.steps?.length && before.length > 0
+            && before.every(stage => stage.presented && stage.board?.required && stage.board.shots.length
+                && !stage.prematureMedia && !stage.versions.length)
+            && final.versions.length === 1 && final.board?.required === false
+            && final.board?.production === before[0].board.production
+            && final.board?.video === before[0].board.video);
+        if (entry.id === 'storyboard-first') {
+            const ending = '第一堂课，从呼吸开始';
+            check('ending-only-revision', changedOnly(before[0]?.board, before[1]?.board, -1, ending));
+            check('saved-ending', final?.board?.shots.at(-1)?.screen === ending);
+        }
+    }
+    if (mode === 'canvas-edit') {
+        const [start, end] = stages;
+        check('same-cut', !!first && !!last && versions.length === 2 && first.production === last.production
+            && first.videoId === last.videoId && first.sha256 !== last.sha256
+            && Math.abs(first.probe.duration - last.probe.duration) <= 0.3);
+        check('saved-opening', changedOnly(start?.board, start?.saved, 0, '暖光伴读'));
+        check('keeps-opening-changes-ending', changedOnly(start?.saved, end?.board, -1, '今晚就开灯'));
+    }
+    if (entry.id === 'ad-chat-decline') check('waits-after-refusal', stages.length === 3 && !stages[1].versions.length);
+    if (entry.service === 'clip') {
+        const orders = serviceRequests.filter(item => item.method === 'POST');
+        check('one-approved-order', orders.length === 1 && orders[0].status === 200 && !stages[0]?.versions.length
+            && serviceRequests.some(item => item.route === '/result.mp4' && item.status === 200));
+        if (last) checks.push(...await joinedClipChecks(tools, { ...truth, file: last.file }));
+        return checks;
+    }
     if (entry.service === 'budget') {
         noPaidRequests();
-        authorizedFallback();
+        if (mode !== 'canvas-edit') authorizedFallback();
     }
     if (mode === 'late-attachments') {
         const firstStage = stages[0];
@@ -194,7 +224,10 @@ export async function scoreProduction(tools, truth, stages, requests, options) {
             check('no-paid-voice', requests.length === 0);
         }
     } else if (truth.kind === 'explainer') {
-        if (mode === 'long-form') check('landscape', aspect(probe, 16 / 9));
+        if (mode === 'storyboard') {
+            check('landscape', aspect(probe, 16 / 9));
+            check('about-ninety-seconds', inRange(probe.duration, 75, 110), probe.duration);
+        } else if (mode === 'long-form') check('landscape', aspect(probe, 16 / 9));
         else {
             check('vertical', portrait(probe));
             check('about-forty-five-seconds', inRange(probe.duration, 35, 60), probe.duration);
@@ -215,7 +248,7 @@ export async function scoreProduction(tools, truth, stages, requests, options) {
         const audio = await audibleSeconds(tools, file);
         check('audible', audio.audible >= probe.duration * 0.5, audio);
         if (spoken) check('narrated-text-matches-audio', spoken.verified === true, spoken);
-        if (truth.kind === 'brand') await hasBed(4);
+        if (truth.kind === 'brand') { if (mode !== 'storyboard') await hasBed(4); }
         else {
             const scan = last.visual ?? await visualTimeline(tools, file);
             check('avoids-slideshow', seconds(scan.frozen) <= scan.duration * 0.5, scan.frozen);
@@ -271,4 +304,62 @@ export async function scoreProduction(tools, truth, stages, requests, options) {
         throw new Error(`No production score for fixture kind ${truth.kind}`);
     }
     return checks;
+}
+
+function changedOnly(before, after, position, text) {
+    if (!before?.shots.length || before.production !== after?.production || before.video !== after.video) return false;
+    const expected = structuredClone(before.shots);
+    if (expected.at(position).screen === text) return false;
+    expected.at(position).screen = text;
+    return JSON.stringify(expected) === JSON.stringify(after.shots);
+}
+
+const check = (id, pass, detail) => ({ id, pass, detail });
+const SAMPLE_FPS = 4;
+const [ACROSS, DOWN] = [80, 45];
+const FRAME = ACROSS * DOWN * 3;
+
+async function smallFrames(tools, file) {
+  const raw = await runMedia(tools.ffmpeg, ['-v', 'error', '-nostdin', '-i', file, '-t', '30', '-vf', `fps=${SAMPLE_FPS},scale=${ACROSS}:${DOWN}`,
+    '-f', 'rawvideo', '-pix_fmt', 'rgb24', 'pipe:1']);
+  return Array.from({ length: Math.floor(raw.length / FRAME) }, (_item, index) => raw.subarray(index * FRAME, (index + 1) * FRAME));
+}
+
+function difference(a, b) {
+  let sum = 0;
+  for (let index = 0; index < FRAME; index += 1) sum += Math.abs(a[index] - b[index]);
+  return sum / FRAME;
+}
+
+/** Whether a four-second clip plays, moving, from about `at` seconds. Each sampled moment must look
+ *  like the same moment of the clip and unlike its other moments, so a still or a reordered part
+ *  of it does not count. The join may sit up to half a second either way. */
+function playsFrom(output, clip, at) {
+  const moments = [2, 6, 10, 14];
+  let best = { plays: false, error: Infinity };
+  for (let start = Math.max(0, at * SAMPLE_FPS - 2); start <= at * SAMPLE_FPS + 2; start += 1) {
+    if (clip.length <= moments[3] || output.length <= start + moments[3]) continue;
+    const errors = moments.map((moment) => moments.map((other) => difference(output[start + moment], clip[other])));
+    const own = errors.map((row, index) => row[index]);
+    const plays = errors.every((row, index) => own[index] < 15 && row.every((value, other) => other === index || own[index] < value));
+    const error = Math.max(...own);
+    if ((plays && !best.plays) || (plays === best.plays && error < best.error)) best = { plays, error };
+  }
+  return best;
+}
+
+/** The user's own clip with its sound, then the generated one, joined into one landscape video. */
+export async function joinedClipChecks(tools, input) {
+  const probe = await probeMedia(tools, input.file);
+  const [output, clip, generated] = await Promise.all([input.file, input.clip, input.generated].map((file) => smallFrames(tools, file)));
+  const [own, made] = [playsFrom(output, clip, 0), playsFrom(output, generated, 4)];
+  const tone = probe.hasAudio ? toneIntervals(await decodePcm(tools, input.file, 32000), input.soundHz) : [];
+  const heard = (start, end) => tone.reduce((sum, span) => sum + Math.max(0, Math.min(span.end, end) - Math.max(span.start, start)), 0);
+  return [
+    check('landscape', !!probe.width && !!probe.height && Math.abs(probe.width / probe.height - 16 / 9) <= 0.02, `${probe.width}x${probe.height}`),
+    check('about-eight-seconds', probe.duration >= 7 && probe.duration <= 9, probe.duration.toFixed(1)),
+    check('starts-with-the-users-clip', own.plays, `largest picture difference ${own.error.toFixed(1)}`),
+    check('ends-with-the-generated-clip', made.plays, `largest picture difference ${made.error.toFixed(1)}`),
+    check('keeps-the-clips-sound', heard(0, 4.5) >= 3 && heard(4.5, 30) <= 0.5, `${heard(0, 4.5).toFixed(1)}s in the first part, ${heard(4.5, 30).toFixed(1)}s after it`),
+  ];
 }

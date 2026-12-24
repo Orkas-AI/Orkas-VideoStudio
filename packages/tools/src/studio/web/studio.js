@@ -1,4 +1,4 @@
-/* Browser host for the unchanged PC canvas interaction contract. */
+/* Local browser host for the production canvas. */
 'use strict';
 let studioLanguage = localStorage.getItem('ovs-language') === 'en' ? 'en' : 'zh';
 let studioLocales = {}, studioRevision = '', studioQueue = Promise.resolve(), studioBusy = false;
@@ -11,6 +11,20 @@ const studioWords = {
  en: {send:'Send',stop:'Stop',idle:'Ready',running:'Agent is working',waiting:'Waiting for your answer',completed:'Completed',stopped:'Stopped',failed:'The operation failed. You can try again.',unbound:'Agent is not connected. Start ovs studio with --agent codex or --agent claude.',connecting:'Connecting…',offline:'Connection lost. Keep this service running and reload.',allow:'Allow',deny:'Deny',answer:'Submit answer',cancel:'Cancel',confirm:'Confirm',changed:'The production changed. Your input is kept; check the refreshed canvas before saving again.',busy:'Wait for the current task to finish.',agent_version:'Update your native Agent CLI before continuing.',agent_session:'The original session could not be resumed. Reopen with its valid session or explicitly choose --new-session.',agent_unavailable:'The Agent could not start. Check that its native CLI is installed and signed in.',in_progress:'An earlier generation request needs attention. Check its provider task before making a new paid request.',unsupported:'The configured service does not support these inputs.',you:'You',agent:'Agent',approval:'Permission requested',question:'Your answer is needed',connect:'Open the access link printed by ovs studio.',too_many:'Import at most 32 files at a time.'},
  'zh-CN': {send:'发送',stop:'停止',idle:'已就绪',running:'智能体正在处理',waiting:'等待你的答复',completed:'已完成',stopped:'已停止',failed:'操作未完成，可以重试。',unbound:'尚未连接智能体。请使用 --agent codex 或 --agent claude 启动画布。',connecting:'正在连接…',offline:'连接已断开。请保持服务运行，然后刷新页面。',allow:'允许',deny:'拒绝',answer:'提交答复',cancel:'取消',confirm:'确认',changed:'工程已更新。已保留你的输入，请核对刷新后的画布再保存。',busy:'请等待当前任务完成。',agent_version:'请更新本机智能体 CLI 后继续。',agent_session:'无法恢复原会话。请使用有效会话重新打开，或明确选择 --new-session。',agent_unavailable:'智能体未能启动。请检查本机 CLI 是否已安装并登录。',in_progress:'有一次生成请求需要处理。请先核对服务商任务，避免重复付费。',unsupported:'当前配置的服务不支持这些输入。',you:'你',agent:'智能体',approval:'需要操作许可',question:'需要你的答复',connect:'请打开 ovs studio 输出的访问链接。',too_many:'每次最多导入 32 个文件。'}
 };
+Object.assign(studioWords.handoff.zh, {
+ board:'分镜', review_board:'审阅分镜', accept_board:'确认这版分镜', approved_board:'已确认', pending:'待补素材',
+ pending_update:'请补齐这版分镜的素材并更新视频，付费前单独确认。', board_hint:'确认只针对当前分镜，付费生成需另行授权。',
+ action:'画面动作', camera:'镜头运动', sound:'声音设计', line:'台词或旁白', screen:'画面文字', frames:'帧数', locked:'锁定镜头',
+ feedback:'修改意见', board_error:'未能保存。请检查镜头锁定、时长和素材。', save_board:'保存分镜', download_board:'下载分镜',
+ board_request:'请按已保存的分镜继续制作，付费生成需另行确认。', discard_board:'放弃未保存的修改？', board_stale:'分镜已更新。请保留所需文字，关闭后重新打开。'
+});
+Object.assign(studioWords.handoff.en, {
+ board:'Storyboard', review_board:'Review storyboard', accept_board:'Approve this revision', approved_board:'Approved', pending:'Media needed',
+ pending_update:'Finish these shots and update the video. Ask separately before spending. ', board_hint:'Approval covers this storyboard only. Paid generation requires separate permission.',
+ action:'Action', camera:'Camera', sound:'Sound design', line:'Dialogue or narration', screen:'On-screen text', frames:'Frames', locked:'Lock shot',
+ feedback:'Feedback', board_error:'Could not save. Check shot locks, timing and media.', save_board:'Save storyboard', download_board:'Download storyboard',
+ board_request:'Continue from the saved storyboard. Ask separately before spending. ', discard_board:'Discard unsaved changes?', board_stale:'The storyboard changed. Keep any text you need, then close and reopen it.'
+});
 function studioT(key) { return studioWords.handoff[studioLanguage]?.[key] || (studioWords[studioLanguage === 'zh' ? 'zh-CN' : 'en'] || studioWords.en)[key] || studioWords.en[key] || studioWords.en.failed; }
 function getLang() { return studioLanguage; }
 function t(key, values = {}) {
@@ -41,12 +55,12 @@ async function studioPost(method,params={}) {
  const response=await fetch('/api/invoke',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({method,params}),signal:AbortSignal.timeout(60000)});
  if(!response.ok) throw new Error('offline'); return response.json();
 }
-const studioMutations=new Set(['videoCanvas.edit','videoCanvas.draft','videoCanvas.redo','videoCanvas.generateDraft','videoCanvas.layout','videoCanvas.agentUpdate']);
+const studioMutations=new Set(['videoCanvas.confirmBoard','videoCanvas.edit','videoCanvas.draft','videoCanvas.redo','videoCanvas.generateDraft','videoCanvas.layout','videoCanvas.agentUpdate']);
 async function studioInvoke(method,params={}) {
  if(method==='videoCanvas.agentUpdate') { await studioQueue; return studioPrepareHandoff(params.text); }
  if(method==='videoCanvas.saveCopy') { const available=await fetch('/media?file='+encodeURIComponent(params.file),{method:'HEAD',signal:AbortSignal.timeout(10000)});if(!available.ok)return {ok:false};const link=document.createElement('a'); link.href='/media?download=1&file='+encodeURIComponent(params.file); link.download=''; link.click(); return {ok:true}; }
  const perform=async()=>{
-  const result=await studioPost(method,{...params,...(studioMutations.has(method)?{revision:studioRevision}:{})});
+  const result=await studioPost(method,{...params,...(studioMutations.has(method)?{revision:params.revision ?? studioRevision}:{})});
   if(result.revision) studioRevision=result.revision;
   if(result.code==='changed' && studioMutations.has(method)) { uiToast(studioT('changed'),{timeoutMs:10000}); window.VideoCanvas?.refresh(); }
   return result;

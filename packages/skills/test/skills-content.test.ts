@@ -13,6 +13,8 @@ describe('portable current production guidance', () => {
     expect(main).toContain('Script or storyboard only');
     expect(main).toContain('Do not generate media');
     expect(main).toContain('2 minutes');
+    expect(main).toMatch(/over 60 seconds or (?:over )?15 shots/i);
+    expect(main).toContain('ovs timeline storyboard');
     // 2026-11-24: "a video that must follow an exact script shows the script first" stopped short
     // videos made from the user's own script; only a script the Agent writes for a long one is shown.
     expect(main).toContain('If it must follow a script you write word for word, show that script first instead. A script the user gave is theirs: make it as written, without showing it back.');

@@ -37,6 +37,9 @@ When no op covers it (rotate, speed change, GIF), run the bundled `ffmpeg` from 
 
 ## Which tool
 
+- For timed stills over a continuous recording, use `ovs edit cutaways talk.mp4 --inserts '[{"path":"diagram.png","start":3,"end":6}]' --out illustrated.mp4`. Keep the 1–64 ranges in order without overlap. Add `--srt talk.srt` to burn captions last or `--audio bed.wav` for an authorized background track. Check the returned `review_times` and the speech on either side of each insert.
+- If `trim-silence` or `remove-fillers` reports `changed: false`, continue with the input. No new output was written.
+
 - One step (trim 0:10–0:35, make it 9:16, compress): do it, then `ovs timeline ship` with a JSON `--expect` containing durationSec, aspect and audio.
 - Finding what to keep (remove dead air, fillers or retakes, pick the best take, pick highlights, cut 40 minutes to 2): read `stage-decide` first, however short the clip.
 - Designed text, price cards or motion: use the page render. For a long cut that needs only a designed title, render just the title with `ovs timeline render` and `concat` it on.

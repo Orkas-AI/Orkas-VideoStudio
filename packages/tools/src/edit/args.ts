@@ -278,7 +278,7 @@ export function buildBurnsubsArgs(input: string, srtPath: string, output: string
     if (!(Number.isFinite(top) && Number.isFinite(bottom) && top >= 0 && bottom <= 1 && bottom > top && bottom - top <= 0.5)) throw new Error('cover must be an ordered band of at most half the picture height.');
     const band = bottom - top;
     cover = `drawbox=x=0:y=ih*${top.toFixed(4)}:w=iw:h=ih*${band.toFixed(4)}:color=black@1:t=fill,`;
-    if (!authored) styles.push('Alignment=2', `MarginV=${Math.max(0, Math.round((1 - bottom) * 288 + Math.max(2, (band * 288 - 20) / 2)))}`);
+    if (!authored) styles.push('Alignment=2', `MarginV=${Math.max(0, Math.round((1 - bottom) * 288 + Math.max(3, (band * 288 - 20) / 2)))}`, 'BorderStyle=4', 'BackColour=&H00000000', 'Shadow=1');
   } else if (options?.portrait && !authored) styles.push(`MarginV=${VERTICAL_CAPTION_MARGIN_V}`);
   const style = styles.length ? `:force_style='${styles.join(',')}'` : '';
   return ['-y', '-i', input, '-vf', `${cover}subtitles=filename=${escaped}${style}`, ...(options?.preserveFrameTiming ? ['-fps_mode', 'passthrough'] : []), ...VIDEO_ENCODE, '-c:a', 'copy', ...FASTSTART, output];

@@ -1,7 +1,7 @@
 import * as path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { extractHtmlResourceRefs, parseHtmlStructure, type HtmlStartTag } from './html-structure.js';
-import { resolveSceneText, type ContractIssue, type VideoManifestV3, type VideoScene, type VideoAssetRecord, type VideoProduct } from './timeline-v3.js';
+import { resolveSceneText, type ContractIssue, type EditableVideoManifest, type VideoScene, type VideoAssetRecord, type VideoProduct } from './timeline-v3.js';
 const SOURCE = 'orkas-video-timeline';
 const WARNING_MESSAGE_MAX = 200;
 function escapeHtmlText(value: string): string {
@@ -123,7 +123,7 @@ function rewriteSceneSubtree(input: {
   return applyEdits(subtree, edits);
 }
 
-function defaultPage(manifest: VideoManifestV3): string {
+function defaultPage(manifest: EditableVideoManifest): string {
   const { width, height, language } = manifest.canvas;
   return `<!doctype html>
 <html lang="${escapeHtmlAttr(language || 'en')}">
@@ -138,7 +138,7 @@ function defaultPage(manifest: VideoManifestV3): string {
 `;
 }
 
-function hostStyle(manifest: VideoManifestV3): string {
+function hostStyle(manifest: EditableVideoManifest): string {
   const unit = Math.min(manifest.canvas.width, manifest.canvas.height);
   return `<style data-orkas-host>
 [data-orkas-hidden] { display: none !important; }
@@ -167,7 +167,7 @@ export type CompiledVideoPage = {
  */
 export function compileVideoPage(input: {
   html: string | null;
-  manifest: VideoManifestV3;
+  manifest: EditableVideoManifest;
   product: VideoProduct | null;
   /** File URL of the video directory, ending in a slash. */
   baseHref: string;
@@ -319,7 +319,7 @@ export function pagePictureRefs(input: {
 
 /** A scene that places ledger pictures by file keeps them off the canvas, which reads a
  *  scene's pictures from its clips. Markup shared by every scene has no clip to move into. */
-export function pagePictureIssues(manifest: VideoManifestV3, refs: PagePictureRefs): ContractIssue[] {
+export function pagePictureIssues(manifest: EditableVideoManifest, refs: PagePictureRefs): ContractIssue[] {
   return manifest.scenes.flatMap((scene) => {
     const ids = refs.scenes[scene.id] ?? [];
     if (!ids.length) return [];

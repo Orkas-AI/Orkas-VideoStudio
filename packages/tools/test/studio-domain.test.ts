@@ -504,7 +504,8 @@ describe('putting back a scene taken out', () => {
 
     expect(await removedOf()).toEqual([{ key: expect.stringMatching(/^[A-Za-z0-9][A-Za-z0-9_-]*$/), position: 2, duration_sec: 4, words: 'Warm light' }]);
     expect(await putBack()).toEqual({ ok: true, changed_videos: ['main'] });
-    expect(manifestOf()).toEqual(before);
+    expect(manifestOf()).toEqual({ ...before, schema_version: 4 });
+    expect(readJson('ad/videos/main/.ovs-manifest-v3.json')).toEqual(before);
     expect(await removedOf()).toEqual([]);
     // OVS render freshness requires a signed real render and is covered by the update E2E.
   });

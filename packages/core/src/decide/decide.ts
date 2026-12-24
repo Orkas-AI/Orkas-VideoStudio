@@ -579,16 +579,14 @@ function untranscribedPhrases(words: Word[], quiet: Span[]): Array<Word & { revi
   return candidates;
 }
 
-const CJK_CHAR = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
-const LEADING_PUNCT = /^[\p{P}\p{S}]/u;
+const CJK_CHAR = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+const CLOSING_PUNCT = /^[\p{Pe}\p{Pf}.,;:!?%…·、。，；：！？]/u;
 
 export function joinTokens(left: string, right: string): string {
-  if (!left) return right;
-  const a = left[left.length - 1];
-  const b = right[0];
-  // Chinese, Japanese and Korean run together, and punctuation attaches to the
-  // word before it; other words are spaced.
-  return CJK_CHAR.test(a) || CJK_CHAR.test(b) || LEADING_PUNCT.test(right) ? `${left}${right}` : `${left} ${right}`;
+  if (!left || !right) return left || right;
+  // Korean uses word spaces. Currency signs and opening punctuation start a word.
+  return CJK_CHAR.test(left.at(-1)!) || CJK_CHAR.test(right[0]) || CLOSING_PUNCT.test(right)
+    ? left + right : left + ' ' + right;
 }
 
 /**

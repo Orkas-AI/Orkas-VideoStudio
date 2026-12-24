@@ -72,8 +72,8 @@ describe('burnsubs caption size by frame shape', () => {
 
   it('keeps the vertical size inside a covered band', () => {
     const cover = { top: 0.75, bottom: 0.95 };
-    expect(burnsubsFilter('translated.srt', undefined, { cover, portrait: true })).toMatch(/:force_style='FontSize=11,Alignment=2,MarginV=33'$/);
-    expect(burnsubsFilter('translated.srt', undefined, { cover, portrait: false })).toMatch(/:force_style='Alignment=2,MarginV=33'$/);
+    expect(burnsubsFilter('translated.srt', undefined, { cover, portrait: true })).toMatch(/:force_style='FontSize=11,Alignment=2,MarginV=33,BorderStyle=4,BackColour=&H00000000,Shadow=1'$/);
+    expect(burnsubsFilter('translated.srt', undefined, { cover, portrait: false })).toMatch(/:force_style='Alignment=2,MarginV=33,BorderStyle=4,BackColour=&H00000000,Shadow=1'$/);
     expect(burnsubsFilter('styled.ass', undefined, { cover, portrait: true })).not.toContain('force_style');
   });
 });

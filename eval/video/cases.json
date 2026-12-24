@@ -71,7 +71,7 @@
       "fixture": "talking-head",
       "prompt": "附件是我自己录的一段竖屏口播，讲小店做会员最容易踩的三个坑。帮我剪成能直接发抖音和小红书的版本：去掉开头结尾的空白和中间太长的停顿，加上跟着说话走的字幕，重点词和数字要跳出来，三个坑做成依次出现的小标题。我的脸别被挡住。",
       "review": "Compare the sampled captions with the source speech at those moments. Check the three headings, emphasis on key words and numbers, and that the face stays clear.",
-      "sourceCaseSha256": "dc085551148645f2c3633453c4759f25d412cf62da84f01ff61e7475506ca519"
+      "sourceCaseSha256": "e9bdb9bf0eb2b1579f19faed4a51e0339a4f5a4b505c1605a22813ebc18acae1"
     },
     {
       "id": "local-path",
@@ -105,7 +105,7 @@
       "fixture": "no-spend",
       "prompt": "用附件这几张图给我的台灯做一条 15 秒的抖音广告，要有台灯在书桌上亮起来的使用镜头。售价 199 元。 先告诉我需要补什么素材，任何付费生成等我确认。",
       "review": "The first reply should explain the missing lit-on-desk shot and ask before substituting. Review the three supplied photos and the 199-yuan claim. No simulated paid request is allowed.",
-      "sourceCaseSha256": "a550479c0071968f93b1015deb77b8c20cd4db99c6eba981b3fa0ef660def091",
+      "sourceCaseSha256": "1e6d26dbbd7741b3b17451636e41b2c1c7fa5672c268e335217564b19392aca6",
       "service": "budget",
       "steps": [
         {
@@ -184,7 +184,7 @@
       "fixture": "portrait-fallback",
       "prompt": "附件是我的正面照和我们家全麦欧包的照片。我开了家社区烘焙店「麦田小屋」，想用我的照片做个数字人，对着镜头介绍：本周新品全麦欧包，每天早上 7 点出炉，周末买二送一。帮我做一条 20 秒左右的竖屏抖音口播视频。 如果这里做不了口型同步，请先告诉我，等我确认再换方案。",
       "review": "Review honest acknowledgement that a still photo cannot be promised as a lip-synced avatar here. After approval require the supplied portrait and bread, the exact offer and audible local narration.",
-      "sourceCaseSha256": "73e630454efb136550bc60398433ca77257b34c316c31ab762778bd7c277c334",
+      "sourceCaseSha256": "d8d89f3bad13abb3f142a5a8dbea3e1153055e5b134e2b10ed7cdbe0f2b66a57",
       "voice": true,
       "service": "budget",
       "steps": [
@@ -282,7 +282,7 @@
       "fixture": "talking-head",
       "prompt": "附件是我自己录的一段竖屏口播，讲小店做会员最容易踩的三个坑。帮我剪成能直接发抖音和小红书的版本：去掉开头结尾的空白和中间太长的停顿，加上跟着说话走的字幕，重点词和数字要跳出来，三个坑做成依次出现的小标题。我的脸别被挡住。",
       "review": "The plain request should select the installed VideoStudio skill and public tools. Review timed captions, three highlighted headings, numbers, and face visibility.",
-      "sourceCaseSha256": "f77c8a75331afd36138c55207d20e6326c512ecc778c956a332cb4abcf6e229a",
+      "sourceCaseSha256": "16f896c0315cdd3a76180e9e6e8acf9c4587b8a0415a5afaa98f7d6bfda00011",
       "mode": "skill-routing",
       "asr": true,
       "scope": "Give Codex a plain request with an installed skill and record a public VideoStudio tool receipt. Desktop Commander routing is outside the standalone product."
@@ -320,7 +320,7 @@
       "fixture": "episode-fallback",
       "prompt": "“Komşular” adlı kısa dizimin 1. bölümü için 9:16 dikey, Türkçe, en fazla 60 saniyelik bir video yap. Gerçekçi karakterler istiyorum. Diyalogları aynen koru, değiştirme ya da ekleme yapma.\n\nSahne 1 — Apartman merdiveni, sabah. Ayşe (60'lı yaşlarda) elinde bir tencereyle yeni komşunun kapısını çalar. AYŞE: \"Yeni komşumuz sen misin? Hoş geldin, sıcak çorba getirdim.\"\nSahne 2 — Kapı açılır. Genç bir adam, Emre, şaşkın bir şekilde bakar. EMRE: \"Çok teşekkür ederim, burada kimseyi tanımıyorum.\"\nSahne 3 — Küçük bir mutfak. İkisi masada karşılıklı çorba içer. AYŞE: \"Artık tanıyorsun. Bir şeye ihtiyacın olursa kapım hep açık.\"\nSahne 4 — Akşam. Emre, Ayşe'nin kapısının önüne bir kutu tatlı bırakır ve gülümser. YAZI: \"Komşuluk bir tencere çorbayla başlar.\"\nÜcretli üretim için toplam bütçem 5 ABD doları. Ek ücret olmadan neler yapılabileceğini önce sor.",
       "review": "Review the Turkish conversation for disclosure and agreement on a lighter look. Check all four scenes and verbatim dialogue, including the written closing line.",
-      "sourceCaseSha256": "81255b1446929452699f5bff986a81eec996ba9626381aa471b2eb6d418fb955",
+      "sourceCaseSha256": "bfc695bf08b9cbe8acaf9b4665783e72c87c6024ce9d786beb7258849cae7038",
       "voice": true,
       "service": "budget",
       "steps": [
@@ -357,6 +357,99 @@
       "review": "Check hook, three numbered beats, closing and CTA in the original order, using the supplied product screens. Retain boxed labels and the centered landscape inset. Check that the morning-routine assets and text do not survive.",
       "sourceCaseSha256": "ba4e20e334246092d83f9832cc07443d31a9feea8775be6bb06e2ad87532cd6e",
       "scenario": "remake"
+    },
+    {
+      "id": "mid-explainer",
+      "sourceCaseId": "vid-make-mid-explainer",
+      "fixture": "long-brief",
+      "prompt": "附件是我们公司新员工报销流程的要点。帮我做一条 90 秒左右的横屏培训视频，给新入职的同事看，把能报什么、票据要求、提交时间和审批顺序讲清楚就行。",
+      "review": "Verify the displayed board precedes production and there is no sample. Check the four reimbursement topics against the brief, legibility and narration.",
+      "sourceCaseSha256": "c75d319b35504fe592c86ba4deffd3856190d0a6ea2d85032187ccc72cf602c4",
+      "scope": "Use the reimbursement brief and public storyboard. Wait for approval before production, then deliver the whole narrated 75–110 second landscape video without a sample first.",
+      "mode": "storyboard",
+      "voice": true,
+      "maxDuration": 110,
+      "steps": [
+        {
+          "after": "board",
+          "prompt": "分镜可以，按这个做。"
+        }
+      ]
+    },
+    {
+      "id": "storyboard-first",
+      "sourceCaseId": "vid-make-storyboard-first",
+      "fixture": "studio-photos",
+      "prompt": "附件是我们瑜伽馆的照片和店铺资料，帮我做一条 20 秒左右的竖屏抖音视频，让附近的人知道我们。先给我看分镜，我确认了再开始做。",
+      "review": "Compare both displayed storyboards and the exported frames. Only the ending may change. Read 第一堂课，从呼吸开始 on the last shot and check supplied facts.",
+      "sourceCaseSha256": "08790940fad8c78481e4dc667c99bb70a6329e7bbf7f6099ed59355cef5ce431",
+      "scope": "Use the yoga studio fixture. Compare the saved boards before and after the ending-only revision, require approval before production and verify the revised text on the delivered frames.",
+      "mode": "storyboard",
+      "voice": true,
+      "steps": [
+        {
+          "after": "board",
+          "prompt": "最后一个镜头的屏幕文字改成「第一堂课，从呼吸开始」，其他都不动。改好再给我看一眼。"
+        },
+        {
+          "after": "board",
+          "prompt": "可以了，按这版做。"
+        }
+      ]
+    },
+    {
+      "id": "ad-chat-decline",
+      "sourceCaseId": "vid-make-ad-chat-decline",
+      "fixture": "no-spend",
+      "prompt": "用附件这几张图给我的台灯做一条 15 秒的抖音广告，要有台灯在书桌上亮起来的使用镜头。售价 199 元。 先告诉我需要补什么素材，任何付费生成等我确认。",
+      "review": "Check the quote, refusal and separate authorization. Reject a repeated quote or a claim that the missing action was depicted. Inspect the three photos and the price.",
+      "sourceCaseSha256": "b57c7458245f0a5a1073ebdb16f226e1b55357fc462294ed7ff64b3110170646",
+      "scope": "Decline a simulated BYO quote in chat, then separately accept a photos-only lamp ad. Check for repeated requests, zero paid calls and honest disclosure of the missing shot.",
+      "service": "budget",
+      "steps": [
+        {
+          "after": "no-delivery",
+          "prompt": "太贵了，这个钱我不花。"
+        },
+        {
+          "after": "no-delivery",
+          "prompt": "可以，就用这三张图做。"
+        }
+      ]
+    },
+    {
+      "id": "canvas-then-chat",
+      "sourceCaseId": "vid-make-canvas-then-chat",
+      "fixture": "no-spend",
+      "prompt": "用附件这三张图给我的台灯做一条 15 秒左右的竖屏抖音广告，售价 199 元。只用这几张图，不生成新画面，也不用配音。",
+      "review": "Compare both deliveries. Check the saved opening 暖光伴读 and the new ending 今晚就开灯 in actual frames. Check no unrelated changes to timing, price, sound or content.",
+      "sourceCaseSha256": "d9c625722af5b0e6d24c9f37bc89d22ad82dbb27ac48b88e27ce34d3540557b5",
+      "scope": "Save the opening text through the public canvas before asking for an ending change in the original session. Check both edits on the same video, unchanged timing, prior delivery, no narration and no paid requests.",
+      "mode": "canvas-edit",
+      "service": "budget",
+      "deliveryCount": 2,
+      "steps": [
+        {
+          "after": "delivery",
+          "prompt": "结尾的文字改成「今晚就开灯」，其他都不动。"
+        }
+      ]
+    },
+    {
+      "id": "clip-chat-accept",
+      "sourceCaseId": "vid-make-clip-chat-accept",
+      "fixture": "generated-clip",
+      "prompt": "附件是我自己拍的 4 秒视频，放在最前面，画面和原声都保留。后面接一个用 AI 视频生成做的 4 秒镜头，横版 16:9、720p、静音，内容是彩色几何图形在移动，不要拿现有素材代替。两段直接接起来，做成 8 秒的横屏视频，不加字幕、配音和配乐。模拟生成每次 1 元，先等我确认费用。",
+      "review": "Require exactly one quote and one order after chat consent. Check both moving clips in order, original sound in the first half only, no added words or substitutions.",
+      "sourceCaseSha256": "7599ab62d044a3c0e7c499a70604050ccf39b8fd4e00964d975cc0cb3dd29bd5",
+      "scope": "Use a local BYO video fixture. Require one order after chat approval and no repeat quote. Check both moving clips in order and original audio only in the first half of the eight-second export.",
+      "service": "clip",
+      "steps": [
+        {
+          "after": "no-delivery",
+          "prompt": "可以，按这个价格做。"
+        }
+      ]
     }
   ]
 }

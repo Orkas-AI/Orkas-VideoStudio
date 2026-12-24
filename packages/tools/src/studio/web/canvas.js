@@ -893,7 +893,7 @@
   }
 
   function _editorHtml(card, scene, position) {
-    const readOnly = _readOnly();
+    const readOnly = _readOnly() || !!scene.design?.locked;
     const disabled = readOnly ? 'disabled' : '';
     const index = position - 1;
     // Words that quote the product change here like any others, and become this scene's own
@@ -961,9 +961,13 @@
     _patch(el, 'player', `${version ? version.media_path : ''}|${aspect}|${version ? version.id : ''}|${lang}`, version
       ? `<div class="video-canvas-player-shell" style="aspect-ratio:${aspect}"><video class="chat-md-video video-canvas-player" controls controlslist="nodownload nofullscreen noremoteplayback" disablepictureinpicture disableremoteplayback playsinline preload="metadata" src="${escapeHtml(_mediaUrl(version.media_path))}" aria-label="${escapeHtml(card.label)}" data-monitor-resource="video-canvas-player"></video></div>`
       : `<div class="video-canvas-player-shell is-empty" style="aspect-ratio:${aspect}">${_icon('film')}</div>`);
-    const versionSignature = card.versions.map((item) => item.id).join(',');
+    const versionSignature = card.versions.map((item) => item.id).join(',') + String(card.board?.required);
     // Update video stays beside the versions of a video with a timeline, whether or not anything
     // changed (decided 2026-11-11).
+    const review = card.board?.required;
+    const storyboard = card.board ? '<button type="button" class="btn btn-sm ' + (review ? 'btn-primary' : '') +
+      '" data-action="storyboard" data-video="' + escapeHtml(card.id) + '">' +
+      escapeHtml(studioT(review ? 'review_board' : 'board')) + '</button>' : '';
     const update = card.id
       ? `<button type="button" class="btn btn-sm" data-action="render" data-video="${escapeHtml(card.id)}">${escapeHtml(t('video_canvas.update'))}</button>`
       : '';
@@ -971,14 +975,14 @@
       ? `<div class="video-canvas-versions">
           ${version ? `<div class="video-canvas-version-select" data-version-select></div>
           <button type="button" class="video-canvas-icon-btn" data-action="version-save" data-video="${escapeHtml(card.key)}" aria-label="${escapeHtml(t('video_canvas.download'))}" title="${escapeHtml(t('video_canvas.download'))}">${_icon('download')}</button>` : ''}
-          ${update}
+          ${storyboard}${update}
         </div>`
       : '', (node) => _mountVersionSelect(node, card, version));
     if (!card.id) return;
     // Locked apart from drawing the row, so an open version menu stays open.
     const updateButton = el.querySelector(':scope > [data-part="versions"] [data-action="render"]');
     const state = VM.videoState(card, job);
-    if (updateButton) updateButton.disabled = _readOnly() || state === 'updating' || state === 'review';
+    if (updateButton) updateButton.disabled = review || _readOnly() || state === 'updating' || state === 'review';
     const statusSignature = JSON.stringify([state, job?.phase, job?.progress, job?.code, job?.review?.id, _readOnly(), lang]);
     _patch(el, 'status', statusSignature, _statusHtml(card, job));
     const barSignature = JSON.stringify([
@@ -2286,6 +2290,8 @@
     await refresh();
     if (!_acceptsTarget(target)) return;
     const card = ((_production() && _production().videos) || []).find((item) => item.id === videoId);
+    if (card?.board?.required) return studioOpenBoard(card);
+    if (card?.board?.pending.length) return studioPrepareHandoff(studioT('pending_update') + card.id + ' · ' + card.board.pending.join(', '));
     if (card && VM.agentUpdateMessage(card, t)) return _askAgentToUpdate(card);
     return _startRender(videoId);
   }
@@ -2843,6 +2849,7 @@
       _shotResult.set(`${_dir}|${card.key}`, current + Number(target.dataset.delta));
       _render();
     },
+    storyboard: (target) => studioOpenBoard(_cardOf('video:' + target.dataset.video)),
     render: (target) => _updateVideo(target.dataset.video),
     'review-preview': (target) => {
       const card = _cardOf(`video:${target.dataset.video}`);

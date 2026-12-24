@@ -10,6 +10,8 @@ export interface VideoModelSpec {
   videos: number;
   silent: boolean;
   autoDuration?: boolean;
+  seedanceExplicitEdit?: boolean;
+  happyWan?: boolean;
   /** Frames the model's own API takes: none, a first frame, or a first and a last. */
   frames: VideoFrames;
   /** The API takes frames beside reference images and videos. */
@@ -29,10 +31,13 @@ const kling = { minDuration: 3, maxDuration: 30, resolutions: ['720p', '1080p'],
 const veo = { minDuration: 4, maxDuration: 8, resolutions: ['720p', '1080p'], ratios: ['16:9', '9:16'], images: 1, videos: 0, silent: true, frames: 'first_last' as const };
 const wan = { minDuration: 2, maxDuration: 30, resolutions: ['480p', '720p', '1080p'], ratios, images: 10, videos: 5, silent: true, autoDuration: true, frames: 'first_last' as const };
 
+const happyWan = { ...wan, happyWan: true, maxDuration: 45, images: 30, videos: 10 };
+
 export const VIDEO_MODEL_SPECS: Readonly<Record<string, readonly VideoModelSpec[]>> = {
   doubao: [
-    { ...seedance, id: 'doubao-seedance-2-5-260628', name: 'Seedance 2.5', maxDuration: 30, images: 30, videos: 10, autoDuration: true, framesFixRatio: true },
-    { ...seedance, id: 'doubao-seedance-2-5-flash', name: 'Seedance 2.5 Flash', maxDuration: 30, resolutions: ['480p', '720p'], images: 10, videos: 5, autoDuration: true, framesFixRatio: true },
+    { ...seedance, id: 'doubao-seedance-2-6-261215', name: 'Seedance 2.6', maxDuration: 30, resolutions: ['720p', '1080p', '4k'], images: 30, videos: 10, autoDuration: true, framesFixRatio: true, seedanceExplicitEdit: true },
+    { ...seedance, seedanceExplicitEdit: true, id: 'doubao-seedance-2-5-260628', name: 'Seedance 2.5', maxDuration: 30, images: 30, videos: 10, autoDuration: true, framesFixRatio: true },
+    { ...seedance, seedanceExplicitEdit: true, id: 'doubao-seedance-2-5-flash', name: 'Seedance 2.5 Flash', maxDuration: 30, resolutions: ['480p', '720p'], images: 10, videos: 5, autoDuration: true, framesFixRatio: true },
     { ...seedance, id: 'doubao-seedance-2-0-260128', name: 'Doubao Seedance 2.0' },
     { ...seedance, id: 'doubao-seedance-2-0-fast-260128', name: 'Doubao Seedance 2.0 Fast', resolutions: ['480p', '720p'] },
     { ...seedance, id: 'doubao-seedance-2-0-mini', name: 'Doubao Seedance 2.0 Mini', resolutions: ['480p', '720p'] },
@@ -59,6 +64,8 @@ export const VIDEO_MODEL_SPECS: Readonly<Record<string, readonly VideoModelSpec[
   ],
   runway: [{ id: 'gen4.5', name: 'Runway Gen-4.5', minDuration: 2, maxDuration: 10, resolutions: ['720p'], ratios: ['16:9', '9:16', '1:1', '4:3', '3:4', '21:9'], images: 1, videos: 0, silent: true, frames: 'first' }],
   aliyun: [
+    { ...happyWan, id: 'happywan', name: 'HappyWan' },
+    { ...happyWan, id: 'happywan-prime', name: 'HappyWan Prime', resolutions: [...wan.resolutions, '4k'] },
     { ...wan, id: 'wan3.0-video', name: 'Wan 3.0' },
     { ...wan, id: 'wan3.0-video-prime', name: 'Wan 3.0 Prime' },
   ],

@@ -14,13 +14,13 @@ import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readGenerationRecord } from '../generation-record.js';
-import { readTimelineJson } from '../composition/timeline.js';
+import { readStoryboard, readTimelineJson } from '../composition/timeline.js';
 
 import {
-  compileVideoPage, deriveVideoTimeline, pagePictureRefs, parseVideoManifest,
+  compileVideoPage, deriveVideoTimeline, pagePictureRefs, editableManifest, preservesLocks, reviseStoryboard, storyboardShots,
   parseVideoScene, resolveSceneText, spokenWords, validateVideoTimeline,
   VideoAssetLedgerSchema, VideoProductSchema, videoModelSpec,
-  type VideoAssetRecord, type VideoClip, type VideoManifestV3, type VideoProduct, type VideoScene,
+  type VideoAssetRecord, type VideoClip, type EditableVideoManifest, type VideoProduct, type VideoScene,
 } from '@orkas/video-studio-core';
 import {
   createLogger, writeBytesAtomic, bundledFfmpegPaths, fileEditLock, logErrorSummary, maskId,
@@ -133,6 +133,7 @@ export type VideoCanvasSceneText = {
 };
 
 export type VideoCanvasScene = {
+  design?: ReturnType<typeof storyboardShots>[number];
   id: string;
   start_sec: number;
   duration_sec: number;
@@ -178,6 +179,7 @@ export type VideoCanvasRemovedScene = {
 };
 
 export type VideoCanvasVideoCard = {
+  board?: Awaited<ReturnType<typeof readStoryboard>>;
   key: string;
   /** The folder under videos/. Empty for a video made with ffmpeg alone, which has no
    *  timeline to change. */
@@ -279,6 +281,7 @@ export type VideoCanvasProduction = {
 };
 
 export type VideoCanvasEdit =
+  | { kind: 'storyboard'; video: string; changes: unknown }
   | { kind: 'set_text'; video: string; scene: string; slot: string; value: string }
   | { kind: 'reorder'; video: string; order: string[] }
   | { kind: 'remove_scene'; video: string; scene: string }
@@ -399,9 +402,10 @@ async function readVersions(productionAbs: string): Promise<VideoVersion[]> {
   return (await readVersionFile(productionAbs)).versions;
 }
 
-async function readManifest(videoDirAbs: string): Promise<VideoManifestV3 | null> {
+async function readManifest(videoDirAbs: string): Promise<EditableVideoManifest | null> {
   try {
-    return parseVideoManifest(await readJson(path.join(videoDirAbs, 'manifest.json'))).manifest;
+    const cut = editableManifest(await readJson(path.join(videoDirAbs, 'manifest.json')));
+    return cut?.id === path.basename(videoDirAbs) ? cut : null;
   } catch {
     return null;
   }
@@ -673,7 +677,7 @@ function sameVoice(a: VideoCanvasVoice | null, b: VideoCanvasVoice | null): bool
 }
 
 /** The voice a video's narration has: its first scene voiced here. */
-function videoVoice(manifest: VideoManifestV3, rowOf: ReadonlyMap<string, VideoAssetRecord>): VideoCanvasVoice | null {
+function videoVoice(manifest: EditableVideoManifest, rowOf: ReadonlyMap<string, VideoAssetRecord>): VideoCanvasVoice | null {
   for (const scene of manifest.scenes) {
     const voice = narrationVoice(scene, rowOf);
     if (voice) return voice;
@@ -682,7 +686,7 @@ function videoVoice(manifest: VideoManifestV3, rowOf: ReadonlyMap<string, VideoA
 }
 
 /** The language a video is narrated in, from its voice or its canvas. */
-function narrationLanguage(manifest: VideoManifestV3, rowOf: ReadonlyMap<string, VideoAssetRecord>): string {
+function narrationLanguage(manifest: EditableVideoManifest, rowOf: ReadonlyMap<string, VideoAssetRecord>): string {
   for (const scene of manifest.scenes) {
     const language = scene.narration?.asset ? rowOf.get(scene.narration.asset)?.request?.language : undefined;
     if (typeof language === 'string' && language) return language;
@@ -785,7 +789,7 @@ function buildDraftCards(productionAbs: string, ledger: readonly VideoAssetRecor
 async function pagePictureIds(input: {
   productionAbs: string;
   videoId: string;
-  manifest: VideoManifestV3;
+  manifest: EditableVideoManifest;
   ledger: readonly VideoAssetRecord[];
   product: VideoProduct | null;
 }): Promise<string[]> {
@@ -806,7 +810,7 @@ async function pagePictureIds(input: {
 async function buildVideoCard(input: {
   productionAbs: string;
   videoId: string;
-  manifest: VideoManifestV3;
+  manifest: EditableVideoManifest;
   ledger: readonly VideoAssetRecord[];
   product: VideoProduct | null;
   versions: readonly VideoVersion[];
@@ -820,6 +824,9 @@ async function buildVideoCard(input: {
   const rowOf = new Map(ledger.map((row) => [row.id, row]));
   const heard = await heardNarration(productionAbs, manifest.scenes, rowOf, input.deliveredNarration);
   const uses = new Set<string>();
+  const shots = storyboardShots(manifest);
+  const board = await readStoryboard(productionAbs, path.join(productionAbs, 'videos', videoId), manifest,
+    input.versions.some(v => v.video_id === videoId));
   const scenes: VideoCanvasScene[] = manifest.scenes.map((scene, index) => {
     const values = resolveSceneText(scene, product);
     const pictures = (scene.clips ?? []).flatMap((clip) => {
@@ -836,6 +843,7 @@ async function buildVideoCard(input: {
     const mediaPath = picture ? fileInProduction(productionAbs, picture.path) : '';
     return {
       id: scene.id,
+      design: shots[index],
       start_sec: timeline.scenes[index].startSec,
       duration_sec: timeline.scenes[index].durationSec,
       texts: Object.entries(scene.text ?? {}).map(([slot, entry]) => ({
@@ -871,7 +879,8 @@ async function buildVideoCard(input: {
   return {
     key: `video:${videoId}`,
     id: videoId,
-    label: manifest.label,
+    label: manifest.storyboard?.title ?? manifest.label,
+    board,
     width: manifest.canvas.width,
     height: manifest.canvas.height,
     duration_sec: timeline.durationSec,
@@ -911,7 +920,7 @@ async function readProduction(workspaceAbs: string, productionAbs: string): Prom
   const manifests = (await Promise.all(folders.map(async (videoId) => ({
     videoId,
     manifest: videoDirIn(productionAbs, videoId) ? await readManifest(path.join(productionAbs, 'videos', videoId)) : null,
-  })))).filter((item): item is { videoId: string; manifest: VideoManifestV3 } => !!item.manifest);
+  })))).filter((item): item is { videoId: string; manifest: EditableVideoManifest } => !!item.manifest);
   const videos = await Promise.all(manifests.map(({ videoId, manifest }) => buildVideoCard({
     productionAbs,
     videoId,
@@ -1219,7 +1228,7 @@ const REFUSAL_OF_ISSUE: Readonly<Record<string, VideoCanvasRefusalCode>> = {
 
 /** Why this timeline could not render, if it could not. */
 function refusalFor(
-  manifest: VideoManifestV3,
+  manifest: EditableVideoManifest,
   ledger: readonly VideoAssetRecord[],
   product: VideoProduct | null,
   lengths: ReadonlyMap<string, number>,
@@ -1274,7 +1283,7 @@ async function pageSceneIds(videoDirAbs: unknown): Promise<string[]> {
 /** Put a scene taken out back into a timeline, after the scene it followed, else where it stood.
  *  It keeps its ids unless a scene added since took them. A page finds its section and clips by
  *  those ids, so a scene the page holds goes back under them or not at all. */
-function putSceneBack(manifest: VideoManifestV3, record: StoredRemovedScene, inPage: ReadonlySet<string>): { at: number } | VideoCanvasRefusal {
+function putSceneBack(manifest: EditableVideoManifest, record: StoredRemovedScene, inPage: ReadonlySet<string>): { at: number } | VideoCanvasRefusal {
   const scene = structuredClone(record.scene);
   const used = new Set(manifest.scenes.flatMap((item) => [item.id, ...(item.clips ?? []).map((clip) => clip.id)]));
   const clash = used.has(scene.id) || (scene.clips ?? []).some((clip) => used.has(clip.id));
@@ -1297,7 +1306,7 @@ function putSceneBack(manifest: VideoManifestV3, record: StoredRemovedScene, inP
 /** The scenes a video can take back, as its "+" offers them: each tried on a copy of the
  *  timeline with the same check a change gets, so what is offered goes back. */
 function removedSceneCards(input: {
-  manifest: VideoManifestV3;
+  manifest: EditableVideoManifest;
   removed: readonly StoredRemovedScene[];
   ledger: readonly VideoAssetRecord[];
   product: VideoProduct | null;
@@ -1324,7 +1333,7 @@ async function editTimeline(input: {
   video: unknown;
   ledger: readonly VideoAssetRecord[];
   product: VideoProduct | null;
-  change: (manifest: VideoManifestV3, lengths: Map<string, number>) => Promise<VideoCanvasRefusal | void> | VideoCanvasRefusal | void;
+  change: (manifest: EditableVideoManifest, lengths: Map<string, number>) => Promise<VideoCanvasRefusal | void> | VideoCanvasRefusal | void;
 }): Promise<VideoCanvasEditResult> {
   const videoDirAbs = videoDirIn(input.productionAbs, input.video);
   if (!videoDirAbs) return { ok: false, code: 'not_found' };
@@ -1333,8 +1342,11 @@ async function editTimeline(input: {
     const manifest = await readManifest(videoDirAbs);
     if (!manifest) return { ok: false, code: await fs.stat(file).then(() => 'unreadable' as const, () => 'not_found' as const) };
     const lengths = new Map<string, number>();
+    const before = structuredClone(manifest);
     const refused = await input.change(manifest, lengths);
     if (refused) return refused;
+    manifest.schema_version = 4;
+    if (!preservesLocks(before, manifest) || !editableManifest(manifest)) return { ok: false, code: 'invalid' };
     const problem = refusalFor(manifest, input.ledger, input.product, lengths);
     if (problem) return problem;
     await noteTimelineBeforeChange({ productionDirAbs: input.productionAbs, videoDirAbs });
@@ -1347,7 +1359,7 @@ async function editTimeline(input: {
 async function noteNarrationLength(
   productionAbs: string,
   ledger: readonly VideoAssetRecord[],
-  scene: VideoManifestV3['scenes'][number],
+  scene: EditableVideoManifest['scenes'][number],
   lengths: Map<string, number>,
 ): Promise<void> {
   const voice = scene.narration?.asset ? ledger.find((row) => row.id === scene.narration?.asset) : undefined;
@@ -1365,8 +1377,25 @@ async function applyTimelineEdit(
   product: VideoProduct | null,
 ): Promise<VideoCanvasEditResult> {
   const common = { productionAbs, video: edit.video, ledger, product };
-  const sceneOf = (manifest: VideoManifestV3, id: string) => manifest.scenes.find((scene) => scene.id === id);
+  const sceneOf = (manifest: EditableVideoManifest, id: string) => manifest.scenes.find((scene) => scene.id === id);
   switch (edit.kind) {
+    case 'storyboard':
+      return editTimeline({ ...common, change: async (manifest, lengths) => {
+        const next = reviseStoryboard(manifest, edit.changes);
+        if (!next) return { ok: false, code: 'invalid' };
+        const old = deriveVideoTimeline(manifest), times = deriveVideoTimeline(next);
+        for (const [i, scene] of next.scenes.entries()) {
+          if (old.scenes[i].frameCount === times.scenes[i].frameCount) continue;
+          await noteNarrationLength(productionAbs, ledger, scene, lengths);
+          const row = ledger.find(a => a.id === scene.clips?.[0]?.asset);
+          if (row?.kind === 'video' && !lengths.has(row.id)) {
+            const facts = await pictureFacts(productionAbs, row);
+            if ('ok' in facts) return facts;
+            if (facts.lengthSec !== null) lengths.set(row.id, facts.lengthSec);
+          }
+        }
+        manifest.scenes = next.scenes;
+      } });
     case 'set_text':
       return editTimeline({
         ...common,
@@ -1388,7 +1417,7 @@ async function applyTimelineEdit(
           if (order.length !== ids.length || new Set(order).size !== ids.length || order.some((id) => !ids.includes(id))) {
             return { ok: false, code: 'invalid', detail: 'The order has to list every scene once.' };
           }
-          manifest.scenes = order.map((id) => sceneOf(manifest, id) as VideoManifestV3['scenes'][number]);
+          manifest.scenes = order.map((id) => sceneOf(manifest, id) as EditableVideoManifest['scenes'][number]);
           return undefined;
         },
       });
@@ -1484,6 +1513,7 @@ async function applyTimelineEdit(
           await noteNarrationLength(productionAbs, ledger, scene, lengths);
           const sequential = (scene.clips ?? []).find((clip) => clip.at === undefined);
           if (edit.if_current !== undefined && sequential?.asset !== edit.if_current) return { ok: false, code: 'changed' };
+          if (scene.design?.pending) delete scene.design.pending;
           if (sequential) {
             // The page finds its clip by id, so the id stays and only the picture changes.
             pointClipAt(sequential, row, measured);
@@ -1505,12 +1535,12 @@ async function applyTimelineEdit(
   }
 }
 
-async function readAllManifests(productionAbs: string): Promise<Array<{ id: string; manifest: VideoManifestV3 }>> {
+async function readAllManifests(productionAbs: string): Promise<Array<{ id: string; manifest: EditableVideoManifest }>> {
   const items = await Promise.all((await videoFolders(productionAbs)).map(async (id) => ({
     id,
     manifest: videoDirIn(productionAbs, id) ? await readManifest(path.join(productionAbs, 'videos', id)) : null,
   })));
-  return items.filter((item): item is { id: string; manifest: VideoManifestV3 } => !!item.manifest);
+  return items.filter((item): item is { id: string; manifest: EditableVideoManifest } => !!item.manifest);
 }
 
 /** A fact the videos quote, changed on the product card. The videos quoting it are not rendered:
@@ -1542,7 +1572,7 @@ async function applyFactEdit(
   });
 }
 
-function usesAsset(manifest: VideoManifestV3, assetId: string): boolean {
+function usesAsset(manifest: EditableVideoManifest, assetId: string): boolean {
   return manifest.scenes.some((scene) => (
     (scene.clips ?? []).some((clip) => clip.asset === assetId) || scene.narration?.asset === assetId
   )) || (manifest.tracks ?? []).some((track) => track.asset === assetId);
@@ -1569,7 +1599,7 @@ async function replaceInVideos(input: {
   product: VideoProduct | null;
   old: ReadonlySet<string>;
   next: VideoAssetRecord;
-  videos: ReadonlyArray<{ id: string; manifest: VideoManifestV3 }>;
+  videos: ReadonlyArray<{ id: string; manifest: EditableVideoManifest }>;
 }): Promise<{ ok: true; videos: string[] } | VideoCanvasRefusal> {
   const { productionAbs, ledger, product, old, next } = input;
   const users = input.videos.filter((item) => [...old].some((id) => usesAsset(item.manifest, id)));
@@ -1577,13 +1607,17 @@ async function replaceInVideos(input: {
   if ('ok' in measured) return measured;
   const lengths = new Map(measured.lengthSec === null ? [] : [[next.id, measured.lengthSec]]);
   for (const { manifest } of users) {
+    const before = structuredClone(manifest);
     for (const scene of manifest.scenes) {
       if (!(scene.clips ?? []).some((clip) => old.has(clip.asset))) continue;
+      if (scene.design?.locked) return { ok: false, code: 'invalid' };
+      manifest.schema_version = 4;
       await noteNarrationLength(productionAbs, ledger, scene, lengths);
       for (const clip of scene.clips ?? []) {
         if (old.has(clip.asset)) pointClipAt(clip, next, measured);
       }
     }
+    if (!preservesLocks(before, manifest) || !editableManifest(manifest)) return { ok: false, code: 'invalid' };
     const problem = refusalFor(manifest, ledger, product, lengths);
     if (problem) return problem;
   }
@@ -1602,7 +1636,7 @@ async function placedByAnyPage(
   productionAbs: string,
   ledger: readonly VideoAssetRecord[],
   product: VideoProduct | null,
-  videos: ReadonlyArray<{ id: string; manifest: VideoManifestV3 }>,
+  videos: ReadonlyArray<{ id: string; manifest: EditableVideoManifest }>,
   ids: ReadonlySet<string>,
 ): Promise<boolean> {
   return (await Promise.all(videos.map(({ id, manifest }) => pagePictureIds({ productionAbs, videoId: id, manifest, ledger, product }))))
@@ -1734,6 +1768,7 @@ export async function applyVideoCanvasEdit(input: {
   if (!ledger) return { ok: false, code: 'unreadable' };
   const { edit } = input;
   switch (edit?.kind) {
+    case 'storyboard':
     case 'set_text':
     case 'reorder':
     case 'remove_scene':

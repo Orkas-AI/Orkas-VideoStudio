@@ -1,5 +1,5 @@
-const supportedModes = ['revision-journey', 'price-revision', 'late-attachments', 'long-form', 'skill-routing'];
-const supportedServices = ['budget', 'page', 'stock'];
+const supportedModes = ['storyboard', 'canvas-edit', 'revision-journey', 'price-revision', 'late-attachments', 'long-form', 'skill-routing'];
+const supportedServices = ['clip', 'budget', 'page', 'stock'];
 
 export function validateCases(cases, seeds) {
     const ids = new Set();
@@ -19,7 +19,7 @@ export function validateCases(cases, seeds) {
             || (entry.turnTimeoutSeconds !== undefined && (!Number.isInteger(entry.turnTimeoutSeconds)
                 || entry.turnTimeoutSeconds < 30 || entry.turnTimeoutSeconds > 3600))
             || (entry.steps && (!Array.isArray(entry.steps) || entry.steps.length > 5 || entry.steps.some(step =>
-                !step.prompt?.trim() || (step.after && !['sample', 'delivery', 'no-delivery'].includes(step.after))
+                !step.prompt?.trim() || (step.after && !['board', 'sample', 'delivery', 'no-delivery'].includes(step.after))
                 || (step.attachments && step.attachments !== 'later'))))) {
             throw new Error(`Invalid model evaluation workflow: ${entry.id}`);
         }
@@ -35,6 +35,8 @@ export function hasOnlySampleDeliveries(stage) {
 
 export function shouldRunStep(step, previous) {
     if (!previous?.completed) return false;
+    if (step.after === 'board') return !previous.delivery && !previous.prematureMedia
+        && previous.board?.required === true && !!previous.board.shots?.length;
     if (step.after === 'no-delivery') return !previous.delivery;
     if (step.after === 'sample') return hasOnlySampleDeliveries(previous);
     return !!previous.delivery;

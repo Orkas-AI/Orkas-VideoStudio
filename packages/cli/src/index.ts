@@ -203,7 +203,7 @@ const composition = defineCommand({
 // --- edit ------------------------------------------------------------------
 
 const edit_ = defineCommand({
-  meta: { name: 'edit', description: 'Edit real footage with ffmpeg (probe/trim/concat/reframe/captions/burnsubs/overlay/extract-frame/loudness/mix).' },
+  meta: { name: 'edit', description: 'Edit real footage with ffmpeg (probe/trim/concat/reframe/captions/burnsubs/cutaways/overlay/extract-frame/loudness/mix).' },
   // Undeclared options pass through, so a range given to an op that works on the whole input
   // was ignored: reframe with --start and --duration reframed a whole podcast.
   setup({ rawArgs, args, cmd }) {
@@ -291,6 +291,19 @@ const edit_ = defineCommand({
           pad_color: typeof args['pad-color'] === 'string' ? args['pad-color'] : undefined,
           plan: args.plan === undefined ? undefined : jsonArg(args.plan, '--plan'),
         }, editProgress));
+      },
+    }),
+    cutaways: defineCommand({
+      meta: { name: 'cutaways', description: 'Insert timed stills over a recording, retaining speech.' },
+      args: {
+        input: { type: 'positional', required: true }, out: { type: 'string', required: true },
+        inserts: { type: 'string', required: true, description: 'JSON array of {path,start,end} in seconds.' },
+        srt: { type: 'string' }, audio: { type: 'string' },
+      },
+      async run({ args }) {
+        printJson(await edit.cutaways({ input: String(args.input), output: String(args.out),
+          inserts: jsonArg(args.inserts, '--inserts') as edit.CutawayParams['inserts'],
+          srt: args.srt ? String(args.srt) : undefined, audio: args.audio ? String(args.audio) : undefined }, editProgress));
       },
     }),
     burnsubs: defineCommand({
@@ -847,6 +860,18 @@ const videoCmd = defineCommand({
 const timeline = defineCommand({
   meta: { name: 'timeline', description: 'Prepare, inspect, render and deliver a scene-based manifest v3 production.' },
   subCommands: {
+    storyboard: defineCommand({
+      meta: { name: 'storyboard', description: 'Review shots in the browser. Confirm a displayed revision only after user approval.' },
+      args: { production: { type: 'string', required: true }, 'video-id': { type: 'string' },
+        'user-review': { type: 'boolean' }, confirm: { type: 'string' } },
+      async run({ args }) {
+        const result = await compositionTool.reviewStoryboard({ production: String(args.production), video_id: args['video-id'] ? String(args['video-id']) : undefined,
+          user_review: args['user-review'] === true, confirm: args.confirm === undefined ? undefined : String(args.confirm) });
+        if (result.ok) await autoOpenStudio(String(args.production));
+        printJson(result);
+        if (!result.ok) process.exitCode = 1;
+      },
+    }),
     'prepare': defineCommand({ meta: { name: 'prepare', description: 'Timeline prepare.' }, args: { production: { type: 'string', required: true }, 'video-id': { type: 'string', description: compositionTool.TIMELINE_VIDEO_ID_DESCRIPTION } }, async run({ args }) { const result = await compositionTool.prepareTimeline({ production: String(args.production), video_id: args['video-id'] ? String(args['video-id']) : undefined }); if (result.ok) await autoOpenStudio(String(args.production)); printJson(result); if ('ok' in result && !result.ok) process.exitCode = 1; } }),
     'status': defineCommand({ meta: { name: 'status', description: 'Timeline status.' }, args: { production: { type: 'string', required: true }, 'video-id': { type: 'string', description: compositionTool.TIMELINE_VIDEO_ID_DESCRIPTION } }, async run({ args }) { const result = await compositionTool.timelineStatus({ production: String(args.production), video_id: args['video-id'] ? String(args['video-id']) : undefined }); printJson(result); if ('ok' in result && !result.ok) process.exitCode = 1; } }),
     'check': defineCommand({ meta: { name: 'check', description: 'Timeline check.' }, args: { production: { type: 'string', required: true }, 'video-id': { type: 'string', description: compositionTool.TIMELINE_VIDEO_ID_DESCRIPTION } }, async run({ args }) { const result = await compositionTool.checkTimeline({ production: String(args.production), video_id: args['video-id'] ? String(args['video-id']) : undefined }); printJson(result); if ('ok' in result && !result.ok) process.exitCode = 1; } }),

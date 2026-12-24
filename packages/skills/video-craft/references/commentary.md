@@ -1,5 +1,7 @@
 # Commentary and recap videos
 
+Before drafting narration, record the main story and its source boundaries in `scenes.md`. Exclude preview dialogue from the hook, title, captions and narration even if its transcript survives a picture cut. Label a requested preview separately.
+
 Read when the user supplies a film or drama episodes and wants a narrated
 recap or commentary cut from them (影视解说, 电影解说, 短剧解说, 一口气看完).
 The picture is the user's footage; the new part is the voice-over. Cutting

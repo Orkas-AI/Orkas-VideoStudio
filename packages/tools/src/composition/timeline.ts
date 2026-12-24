@@ -3,6 +3,7 @@ import { createReadStream, constants } from 'node:fs';
 import { createHash, randomUUID } from 'node:crypto';
 import { basename, dirname, extname, isAbsolute, join, relative, resolve } from 'node:path';
 import {
+  editableManifest, storyboardState, storyboardShots, type EditableVideoManifest,
   captionCues, compileVideoPage, deriveVideoTimeline, findElementEnd, parseHtmlStructure,
   parseVideoManifest, resolveSceneText, resolveFfmpegTools, runOk, timelineAudioTracks,
   validateVideoTimeline, VideoAssetLedgerSchema, VideoProductSchema,
@@ -282,5 +283,55 @@ export async function prepareTimeline(p: { production: string; video_id?: string
     finally { await fs.rm(htmlTemporary, { force: true }); }
     await writeTimelineJson(statePath, { schema_version: 1, manifest_sha256: await timelineDigest(join(project, 'manifest.json')), html_sha256: await timelineDigest(htmlPath), prepared_at: new Date().toISOString() });
     return { ok: true, project, duration_sec: timeline.durationSec, timeline, issues };
+  });
+}
+
+type ReviewReceipt = { requested?: boolean; confirmed?: string };
+const reviewPath = (project: string) => join(project, '.ovs-storyboard.json');
+async function reviewReceipt(project: string): Promise<ReviewReceipt> {
+  const file = reviewPath(project);
+  const stat = await fs.lstat(file).catch((e: NodeJS.ErrnoException) => {
+    if (e.code !== 'ENOENT') throw e;
+    return null;
+  });
+  if (!stat) return {};
+  if (!stat.isFile()) throw new Error('Invalid storyboard record.');
+  const receipt = await readTimelineJson(file) as ReviewReceipt;
+  if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt) ||
+      (receipt.requested !== undefined && typeof receipt.requested !== 'boolean') ||
+      (receipt.confirmed !== undefined && (typeof receipt.confirmed !== 'string' || !/^[a-f0-9]{64}$/.test(receipt.confirmed)))) {
+    throw new Error('Invalid storyboard record.');
+  }
+  return receipt;
+}
+
+export async function readStoryboard(root: string, project: string, cut: EditableVideoManifest, delivered?: boolean) {
+  const receipt = await reviewReceipt(project);
+  if (delivered === undefined) {
+    const history = await readTimelineJson(join(root, 'versions.json'), { versions: [] }) as { versions: { video_id?: string }[] };
+    delivered = history.versions.some(item => item.video_id === cut.id);
+  }
+  return storyboardState(cut, receipt, delivered);
+}
+
+/** Review metadata is separate from the editable cut and never authorizes a provider call. */
+export async function reviewStoryboard(p: { production: string; video_id?: string; user_review?: boolean; confirm?: string }) {
+  const id = timelineVideoId(p.video_id ?? 'main');
+  if (p.confirm !== undefined && (p.user_review || !/^[a-f0-9]{64}$/.test(p.confirm))) throw new Error('Confirm one displayed storyboard revision.');
+  return withTimelineLock(p.production, async root => {
+    const project = timelineContained(root, await fs.realpath(join(root, 'videos', id)));
+    const file = timelineContained(project, await fs.realpath(join(project, 'manifest.json')));
+    const cut = editableManifest(await readTimelineJson(file));
+    if (!cut || cut.id !== id) throw new Error('Check the timeline and video ID before reviewing.');
+    const initial = await readStoryboard(root, project, cut);
+    if (p.confirm && p.confirm !== initial.revision) return { ok: false, code: 'changed', board: initial };
+    if (p.user_review || p.confirm) {
+      const receipt = await reviewReceipt(project);
+      if (p.user_review) receipt.requested = true;
+      else { receipt.confirmed = initial.revision; receipt.requested = false; }
+      await writeTimelineJson(reviewPath(project), receipt);
+    }
+    const board = await readStoryboard(root, project, cut);
+    return { ok: true, video_id: id, board, shots: storyboardShots(cut) };
   });
 }

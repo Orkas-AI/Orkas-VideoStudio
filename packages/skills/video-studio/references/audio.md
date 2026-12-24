@@ -1,5 +1,7 @@
 # Sound
 
+Plan sound for each new video unless silence was requested. Preserve useful original sound. Check levels in the completed mix and listen through the last spoken word. Do not cut off a line at the picture boundary. For an ad, disclose any missing licensed track and use an authorized alternative within the brief.
+
 For ordinary non-ad background music, reuse a suitable licensed track already available or look for free music licensed for the intended use in the available sources. Ads use suitable licensed music or authorized narration as described in the main guide. Record the chosen track’s source and license in `assets.json` and the delivery. No hosted music generation or separation is exposed by this build. Never fabricate a bed with code or test tones. If authorized narration can satisfy the brief without music, make that and disclose no music; otherwise explain the missing audio and obtain a specific alternative.
 
 ## Narration
