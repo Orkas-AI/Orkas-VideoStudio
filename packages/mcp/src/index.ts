@@ -158,8 +158,8 @@ server.tool(
   {
     input: z.string(), transcript: z.string(), output: z.string(),
     emphasis: z.array(z.string()).optional().describe('Words or numbers to highlight wherever they are said'),
-    fixes: z.record(z.string()).optional().describe('What the transcript misheard, mapped to what was said'),
-    headings: z.record(z.string()).optional().describe('The words that bring a heading in, mapped to the heading shown at the top until the next'),
+    fixes: z.record(z.string(), z.string()).optional().describe('What the transcript misheard, mapped to what was said'),
+    headings: z.record(z.string(), z.string()).optional().describe('The words that bring a heading in, mapped to the heading shown at the top until the next'),
   },
   (a) => format(edit.captions(a, editProgress)),
 );
@@ -366,14 +366,15 @@ server.tool(
 );
 server.tool(
   'video',
-  'Generate a video clip via the configured BYO provider.',
+  'Generate or collect a video clip via the configured BYO provider.',
   {
     ...videoRequestFields,
+    prompt: z.string().optional().describe('Required for generation and native task recovery.'),
     output: z.string(),
     quote_id: z.string().optional().describe('Approved quote ID for an Orkas video request.'),
-    resume_task_id: z.string().optional().describe('Collect a previously accepted native video task for this output.'),
+    resume_task_id: z.string().optional().describe('Collect a previously accepted task using its original provider. For legacy tasks, pass the ID and a new output without generation inputs.'),
   },
-  ({ resume_task_id, ...params }) => format(video.generateVideo(params, undefined, { resumeTaskId: resume_task_id })),
+  ({ prompt, resume_task_id, ...params }) => format(video.generateVideo({ ...params, prompt: prompt ?? '' }, undefined, { resumeTaskId: resume_task_id })),
 );
 
 // --- skills ----------------------------------------------------------------
