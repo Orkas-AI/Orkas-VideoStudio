@@ -801,13 +801,13 @@ const imageCmd = defineCommand({
 });
 
 const videoCmd = defineCommand({
-  meta: { name: 'video', description: 'Generate a video clip via your configured video provider (BYO key).' },
+  meta: { name: 'video', description: 'Generate or collect a video clip via your configured video provider (BYO key).' },
   args: {
-    prompt: { type: 'string', required: true },
+    prompt: { type: 'string', description: 'Required for generation, quotes, and native task recovery.' },
     out: { type: 'string', description: 'Output path for generation or recovery.' },
     quote: { type: 'boolean', description: 'Get an Orkas video quote without generating.' },
     'quote-id': { type: 'string', description: 'Approved quote ID for an Orkas video request.' },
-    'resume-task-id': { type: 'string', description: 'Collect a previously accepted native video task for this output.' },
+    'resume-task-id': { type: 'string', description: 'Collect a previously accepted task using its original provider. For legacy tasks, pass the ID and a new output without generation inputs.' },
     model: { type: 'string' },
     'first-frame-url': { type: 'string' },
     'last-frame-url': { type: 'string' },
@@ -830,7 +830,7 @@ const videoCmd = defineCommand({
       ? String(args['video-urls']).split(',').map((value) => value.trim()).filter(Boolean)
       : undefined;
     const request: Omit<video.VideoParams, 'output'> = {
-      prompt: String(args.prompt),
+      prompt: String(args.prompt ?? ''),
       model: args.model ? String(args.model) : undefined,
       image_url: args['image-url'] ? String(args['image-url']) : undefined,
       first_frame_url: args['first-frame-url'] ? String(args['first-frame-url']) : undefined,
@@ -846,13 +846,14 @@ const videoCmd = defineCommand({
       generate_audio: args['generate-audio'] === undefined ? undefined : args['generate-audio'] !== false,
     };
     if (args.quote) {
+      if (!request.prompt.trim()) throw new Error('Provide a video prompt to request a quote.');
       printJson(await video.estimateVideo(request));
       return;
     }
     if (!args.out) throw new Error('Pass --out to generate or recover a video.');
     printJson(await video.generateVideo({
       ...request, output: String(args.out), quote_id: args['quote-id'] ? String(args['quote-id']) : undefined,
-    }, undefined, { resumeTaskId: args['resume-task-id'] ? String(args['resume-task-id']) : undefined }));
+    }, undefined, { resumeTaskId: args['resume-task-id'] }));
   },
 });
 

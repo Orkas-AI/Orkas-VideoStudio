@@ -780,6 +780,64 @@ describe('generateVideo (Doubao Seedance task + poll)', () => {
     expect(existsSync(output)).toBe(false);
   });
 
+  it.each([
+    ['doubao', { status: 'succeeded', content: { video_url: 'https://media.invalid/result.mp4' } }, undefined],
+    ['atlas', { data: { status: 'completed', outputs: ['https://media.invalid/result.mp4'] } }, 'bytedance/seedance-2.0/image-to-video'],
+    ['muapi', { status: 'completed', outputs: ['https://media.invalid/result.mp4'] }, 'kling-v2.1-master-i2v'],
+  ] as const)('collects an accepted %s task without resubmitting or requiring the original inputs', async (provider, completed, model) => {
+    const fetch = vi.fn(async (url: string, init?: RequestInit) => {
+      if (init?.method === 'POST') return Response.json({ id: 'second-task', request_id: 'second-task', data: { id: 'second-task' } });
+      return url.startsWith('https://media.invalid') ? new Response(VALID_MP4) : Response.json(completed);
+    });
+    vi.stubGlobal('fetch', fetch);
+    const output = join(dir, `resumed-${provider}.mp4`);
+    const taskId = 'accepted task';
+    const result = await generateVideo({ prompt: '', output },
+      { video: { provider, api_key: 'key', base_url: 'https://video.invalid', model } }, { resumeTaskId: taskId, pollIntervalMs: 1 });
+    expect(fetch.mock.calls.map(([, init]) => init?.method)).toEqual(['GET', 'GET']);
+    expect(fetch.mock.calls[0][0]).toContain('/accepted%20task');
+    expect(result.task_id).toBe(taskId);
+    expect(readFileSync(output)).toEqual(VALID_MP4);
+    expect(existsSync(output + '.ovs-generation.json')).toBe(false);
+  });
+
+  it.each(['', '   '])('rejects an empty recovery id before calling the provider', async resumeTaskId => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    const output = join(dir, 'blank-recovery-id.mp4');
+    await expect(generateVideo({ prompt: 'New generation prompt', output },
+      { video: { api_key: 'key' } }, { resumeTaskId })).rejects.toThrow(/nonempty.*task ID/);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(existsSync(output)).toBe(false);
+  });
+
+  it('preserves an existing output when recovering a paid task', async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    const output = join(dir, 'previous-result.mp4');
+    writeFileSync(output, VALID_MP4);
+    await expect(generateVideo({ prompt: '', output },
+      { video: { api_key: 'key' } }, { resumeTaskId: 'accepted-task' })).rejects.toThrow(/output already exists/);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(readFileSync(output)).toEqual(VALID_MP4);
+  });
+
+  it('preserves an output created by another process while a task is being collected', async () => {
+    const output = join(dir, 'concurrent-result.mp4');
+    const existing = Buffer.from('a file delivered while the task was polling');
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      if (url === 'https://media.invalid/result.mp4') {
+        writeFileSync(output, existing);
+        return new Response(VALID_MP4);
+      }
+      return Response.json({ status: 'succeeded', content: { video_url: 'https://media.invalid/result.mp4' } });
+    }));
+    await expect(generateVideo({ prompt: '', output },
+      { video: { api_key: 'key', base_url: 'https://video.invalid' } }, { resumeTaskId: 'accepted-task' }))
+      .rejects.toThrow(/output already exists/);
+    expect(readFileSync(output)).toEqual(existing);
+  });
+
   it.each(['stop', 'reset'] as const)('bounds consecutive poll timeouts and preserves successful-query recovery (%s)', async mode => {
     vi.useFakeTimers();
     let polls = 0;
