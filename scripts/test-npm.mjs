@@ -91,6 +91,20 @@ function installedPackage(prefix, name, bin) {
   return join(packages, name);
 }
 
+function dependencyManifest(from, name, entry = name) {
+  let directory = dirname(from.resolve(entry));
+  for (;;) {
+    const file = join(directory, 'package.json');
+    if (existsSync(file)) {
+      const dependency = JSON.parse(readFileSync(file, 'utf8'));
+      if (dependency.name === name) return { file, version: dependency.version };
+    }
+    const parent = dirname(directory);
+    if (parent === directory) throw new Error(`Package manifest not found for ${name}`);
+    directory = parent;
+  }
+}
+
 try {
   const prefix = join(temp, 'prefix');
   await install(name, prefix);
@@ -109,6 +123,33 @@ try {
   const toolsRequire = createRequire(new URL(toolsUrl.trim()));
   const runtimePath = toolsRequire.resolve('hyperframes/package.json');
   const runtime = JSON.parse(readFileSync(runtimePath, 'utf8'));
+  // Check resolution from each consumer in the installed package, including
+  // ONNX Runtime's nested ZIP dependency and the SDK's HTTP adapter.
+  const fromRuntime = createRequire(runtimePath);
+  const fromMcp = createRequire(join(installed, manifest.bin['ovs-mcp']));
+  const onnx = dependencyManifest(fromRuntime, 'onnxruntime-node');
+  const sdk = dependencyManifest(fromMcp, '@modelcontextprotocol/sdk', '@modelcontextprotocol/sdk/client/index.js');
+  const puppeteer = dependencyManifest(fromRuntime, 'puppeteer-core');
+  const bidi = dependencyManifest(createRequire(puppeteer.file), 'chromium-bidi');
+  const consumers = [
+    [fromRuntime, 'adm-zip'],
+    [createRequire(onnx.file), 'adm-zip'],
+    [fromRuntime, 'sharp'],
+    [toolsRequire, 'sharp'],
+    [createRequire(join(installed, 'package.json')), 'zod'],
+    [fromMcp, 'zod'],
+    [createRequire(bidi.file), 'zod'],
+    [createRequire(sdk.file), '@hono/node-server'],
+    [fromRuntime, '@hono/node-server'],
+    [createRequire(join(installed, 'package.json')), 'fast-xml-parser'],
+  ];
+  for (const [from, dependency] of consumers) {
+    assert.match(manifest.dependencies[dependency], /^\d+\.\d+\.\d+$/, `${dependency} must be pinned in the packed manifest`);
+    assert.equal(dependencyManifest(from, dependency).version, manifest.dependencies[dependency]);
+  }
+  assert.equal(onnx.version, manifest.dependencies['onnxruntime-node']);
+  assert.equal(puppeteer.version, manifest.dependencies['puppeteer-core']);
+
   const runtimeBin = join(dirname(runtimePath), runtime.bin.hyperframes);
   assert.match(readFileSync(runtimeBin, 'utf8'), /out_color_matrix=bt709/);
   assert.ok(existsSync(join(dirname(runtimePath), 'ORKAS-PATCH.patch')));
@@ -135,6 +176,9 @@ try {
     assert.equal(client.getServerVersion()?.version, version);
     const { tools } = await client.listTools(undefined, { timeout: 20_000 });
     assert.ok(tools.some(({ name }) => name === 'get_skill'));
+    const captions = tools.find(({ name }) => name === 'edit_captions');
+    assert.equal(captions?.inputSchema.properties?.fixes?.additionalProperties?.type, 'string');
+    assert.equal(captions?.inputSchema.properties?.headings?.additionalProperties?.type, 'string');
   } finally {
     await client.close();
   }

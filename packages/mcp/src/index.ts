@@ -158,8 +158,8 @@ server.tool(
   {
     input: z.string(), transcript: z.string(), output: z.string(),
     emphasis: z.array(z.string()).optional().describe('Words or numbers to highlight wherever they are said'),
-    fixes: z.record(z.string()).optional().describe('What the transcript misheard, mapped to what was said'),
-    headings: z.record(z.string()).optional().describe('The words that bring a heading in, mapped to the heading shown at the top until the next'),
+    fixes: z.record(z.string(), z.string()).optional().describe('What the transcript misheard, mapped to what was said'),
+    headings: z.record(z.string(), z.string()).optional().describe('The words that bring a heading in, mapped to the heading shown at the top until the next'),
   },
   (a) => format(edit.captions(a, editProgress)),
 );
