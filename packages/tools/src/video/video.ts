@@ -3,7 +3,7 @@ export { buildOpenRouterCreateRequest } from '../openrouter.js';
 import { estimateOrkasVideo, orkasVideoModels } from './orkas.js';
 import { recordedReferences, writeGenerationRecord } from '../generation-record.js';
 import { generateNativeVideo } from './native.js';
-import { writeFileSync } from 'node:fs';
+import { lstatSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { arkVideoModelId, loadConfig, ensureParentDir, VIDEO_MODEL_SPECS, supportsNativeVideoEdit, videoModelSpec, fitVideoParameters, fetchWithTimeout, postJson, getJson, RequestTimeoutError, ProviderHttpError, ResponseTooLargeError } from '@orkas/video-studio-core';
 import type { OvsConfig, VideoProviderConfig } from '@orkas/video-studio-core';
@@ -390,6 +390,10 @@ export async function generateVideo(params: VideoParams, config: OvsConfig = loa
   if (!cfg?.api_key) {
     throw new Error('No video provider configured. Set video.provider and video.api_key (doubao, atlas, muapi, or openrouter), or use OVS_VIDEO_API_KEY; MuAPI also supports MUAPI_API_KEY and OpenRouter supports OPENROUTER_API_KEY.');
   }
+  const resumeId = opts.resumeTaskId;
+  if (resumeId !== undefined && (!resumeId.trim() || resumeId.length > 1024 || resumeId === '.' || resumeId === '..')) {
+    throw new Error('Provide a valid nonempty video task ID to resume.');
+  }
   if (cfg.provider === 'orkas' || cfg.provider === 'openrouter') return generateNativeVideo(params, cfg, opts);
   if ((cfg.provider && VIDEO_MODEL_SPECS[cfg.provider] && cfg.provider !== 'doubao') || params.first_frame_url || params.last_frame_url || (params.model ?? cfg.model ?? '').includes('seedance-2-5')) return generateNativeVideo(params, cfg, opts);
   const now = opts.now ?? Date.now;
@@ -397,10 +401,20 @@ export async function generateVideo(params: VideoParams, config: OvsConfig = loa
 
   const provider = resolveVideoProvider(cfg.provider);
   const adapter = VIDEO_PROVIDER_ADAPTERS[provider];
-  const req = adapter.buildRequest(cfg, params);
-  // An accepted task is already paid for: collect it, never create another one.
-  const id = opts.resumeTaskId
-    ?? adapter.taskId(await postJson(req.url, req.body, req.headers, POLL_TIMEOUT_MS, CONTROL_RESPONSE_POLICY));
+  const output = resolve(params.output);
+  if (resumeId !== undefined) {
+    if (lstatSync(output, { throwIfNoEntry: false }) || lstatSync(`${output}.ovs-generation.json`, { throwIfNoEntry: false })) {
+      throw new Error('Video output already exists or has generation metadata. Choose a new output to collect this task.');
+    }
+    if (lstatSync(`${output}.video-task.json`, { throwIfNoEntry: false }) || lstatSync(`${output}.video.lock`, { throwIfNoEntry: false })) {
+      throw new Error('This output belongs to a native video task. Resume it using its original provider and model options.');
+    }
+  } else if (!params.prompt.trim()) {
+    throw new Error('Provide a video prompt to start a new generation.');
+  }
+  // Collecting a task only needs the provider and task ID.
+  const req = resumeId === undefined ? adapter.buildRequest(cfg, params) : undefined;
+  const id = req ? adapter.taskId(await postJson(req.url, req.body, req.headers, POLL_TIMEOUT_MS, CONTROL_RESPONSE_POLICY)) : resumeId;
   if (!id) throw new Error('video: task create returned no id');
 
   const base = providerBase(cfg, adapter.defaultBase);
@@ -441,17 +455,21 @@ export async function generateVideo(params: VideoParams, config: OvsConfig = loa
       const buf = Buffer.from(await dl.arrayBuffer());
       validateDownloadedVideo(buf);
       try {
-        ensureParentDir(params.output);
-        writeFileSync(params.output, buf);
+        ensureParentDir(output);
+        writeFileSync(output, buf, req ? undefined : { flag: 'wx' });
       } catch (error) {
+        if (!req && (error as NodeJS.ErrnoException).code === 'EEXIST') {
+          throw new Error('Video output already exists. Choose a new output to collect this task.', { cause: error });
+        }
         throw new Error(
           'Video was generated but could not be saved; fix the output path before retrying because the provider may already have charged for this request',
           { cause: error },
         );
       }
-      await writeGenerationRecord(params.output, { kind: 'video', prompt: params.prompt, model: `${provider}/${params.model ?? cfg.model ?? req.body.model ?? (params.image_url ? MUAPI_DEFAULT_I2V_MODEL : MUAPI_DEFAULT_T2V_MODEL)}`,
+      // Inputs from a collect request do not describe the already-rendered clip.
+      if (req) await writeGenerationRecord(output, { kind: 'video', prompt: params.prompt, model: `${provider}/${params.model ?? cfg.model ?? req.body.model ?? (params.image_url ? MUAPI_DEFAULT_I2V_MODEL : MUAPI_DEFAULT_T2V_MODEL)}`,
         request: { ...recordedReferences(params), ratio: params.ratio, duration: params.duration, resolution: params.resolution, generate_audio: params.generate_audio } });
-      return { output: resolve(params.output), bytes: buf.byteLength, task_id: id };
+      return { output, bytes: buf.byteLength, task_id: id };
     }
     if (status === 'failed' || status === 'canceled' || status === 'cancelled') {
       throw new Error(`video: task ${id} ${status}`);

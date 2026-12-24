@@ -366,14 +366,15 @@ server.tool(
 );
 server.tool(
   'video',
-  'Generate a video clip via the configured BYO provider.',
+  'Generate or collect a video clip via the configured BYO provider.',
   {
     ...videoRequestFields,
+    prompt: z.string().optional().describe('Required for generation and native task recovery.'),
     output: z.string(),
     quote_id: z.string().optional().describe('Approved quote ID for an Orkas video request.'),
-    resume_task_id: z.string().optional().describe('Collect a previously accepted video task for this output.'),
+    resume_task_id: z.string().optional().describe('Collect a previously accepted task using its original provider. For legacy tasks, pass the ID and a new output without generation inputs.'),
   },
-  ({ resume_task_id, ...params }) => format(video.generateVideo(params, undefined, { resumeTaskId: resume_task_id })),
+  ({ prompt, resume_task_id, ...params }) => format(video.generateVideo({ ...params, prompt: prompt ?? '' }, undefined, { resumeTaskId: resume_task_id })),
 );
 
 // --- skills ----------------------------------------------------------------
