@@ -391,7 +391,7 @@ export async function generateVideo(params: VideoParams, config: OvsConfig = loa
     throw new Error('No video provider configured. Set video.provider and video.api_key (doubao, atlas, muapi, or openrouter), or use OVS_VIDEO_API_KEY; MuAPI also supports MUAPI_API_KEY and OpenRouter supports OPENROUTER_API_KEY.');
   }
   if (cfg.provider === 'orkas' || cfg.provider === 'openrouter') return generateNativeVideo(params, cfg, opts);
-  if ((cfg.provider && VIDEO_MODEL_SPECS[cfg.provider] && cfg.provider !== 'doubao') || params.first_frame_url || params.last_frame_url || (params.model ?? cfg.model ?? '').includes('seedance-2-5')) return generateNativeVideo(params, cfg, opts);
+  if ((cfg.provider && VIDEO_MODEL_SPECS[cfg.provider] && cfg.provider !== 'doubao') || params.first_frame_url || params.last_frame_url || videoModelSpec('doubao', params.model ?? cfg.model ?? '')?.seedanceExplicitEdit) return generateNativeVideo(params, cfg, opts);
   const now = opts.now ?? Date.now;
   const interval = opts.pollIntervalMs ?? POLL_INTERVAL_MS;
 

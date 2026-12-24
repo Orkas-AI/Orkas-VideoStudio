@@ -462,3 +462,64 @@ describe('the prepared timeline mix', () => {
     expect(after / before).toBeGreaterThan(0.8);
   });
 });
+
+describe('portable storyboard review', () => {
+  it.each([[15, 60, false], [15, 60 + 1 / 30, true], [16, 32, true]])('uses the shot and frame limits (%i shots, %f seconds)', async (count, duration, required) => {
+    const { production, project, manifest } = setup();
+    writeFileSync(join(project, 'manifest.json'), JSON.stringify({ ...manifest, schema_version: 4,
+      scenes: Array.from({ length: count }, (_, i) => ({ id: 's' + i, duration: duration / count })) }));
+    const status = await timelineStatus({ production });
+    expect(status).toMatchObject({ ok: true, board: { required, approved: false } });
+    if (required) {
+      expect(await renderTimeline({ production, output: join(project, 'no.mp4') })).toMatchObject({
+        ok: false, issues: [{ code: 'E_STORYBOARD_REQUIRED' }],
+      });
+      expect(existsSync(join(project, 'index.html'))).toBe(false);
+    }
+  });
+  it('retains a requested review across edits, rejects the old answer and does not reinterpret a later edit as approved', async () => {
+    const { production, project, manifest } = setup();
+    const board = (options: object) => timelineTool.reviewStoryboard({ production, ...options });
+    const first = await board({ user_review: true });
+    expect(first.board.required).toBe(true);
+    manifest.scenes[0].duration = 3;
+    writeFileSync(join(project, 'manifest.json'), JSON.stringify({ ...manifest, schema_version: 4 }));
+    expect(await board({ confirm: first.board.revision })).toMatchObject({ ok: false, code: 'changed' });
+    const next = await board({});
+    expect(next.board.required).toBe(true);
+    expect(await board({ confirm: next.board.revision })).toMatchObject({ ok: true, board: { approved: true } });
+    manifest.scenes[0].duration = 65;
+    writeFileSync(join(project, 'manifest.json'), JSON.stringify({ ...manifest, schema_version: 4 }));
+    expect(await timelineStatus({ production })).toMatchObject({ board: { approved: false, required: false } });
+  });
+  it('ships the offline Three kit only when requested and preserves an existing copy', async () => {
+    const { project } = setup();
+    const { ensureBundledVendors } = await import('../src/composition/scaffold.js');
+    const kit = join(project, 'assets/vendor/three');
+    await ensureBundledVendors(project, '');
+    expect(existsSync(kit)).toBe(false);
+    const html = '<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.min.js"}}</script>';
+    await ensureBundledVendors(project, html);
+    expect(readFileSync(join(kit, 'LICENSE'), 'utf8')).toContain('three.js authors');
+    expect(existsSync(join(kit, 'addons/loaders/GLTFLoader.js'))).toBe(true);
+    writeFileSync(join(kit, 'three.module.min.js'), 'local');
+    await ensureBundledVendors(project, html);
+    expect(readFileSync(join(kit, 'three.module.min.js'), 'utf8')).toBe('local');
+  });
+});
+
+it('invalidates an import map render after a local Three dependency changes', async () => {
+  const { production, project } = setup();
+  await prepareTimeline({ production });
+  const page = join(project, 'index.html');
+  const imports = '<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.min.js"}}</script>';
+  writeFileSync(page, readFileSync(page, 'utf8').replace('</head>', imports + '</head>'));
+  vi.spyOn(renderTool, 'render').mockImplementation(async params => {
+    writeFileSync(params.output, 'rendered');
+    return { output: params.output };
+  });
+  expect((await renderTimeline({ production, output: join(production, 'render', 'result.mp4') })).ok).toBe(true);
+  expect(await timelineStatus({ production })).toMatchObject({ stale: false });
+  writeFileSync(join(project, 'assets/vendor/three/three.core.min.js'), 'changed');
+  expect(await timelineStatus({ production })).toMatchObject({ stale: true });
+});

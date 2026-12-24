@@ -1244,6 +1244,17 @@ export async function runJumpCut(input: string, kept: Span[], output: string, sp
   ], spec, output);
 }
 
+type CleanupResult = (DecisionResult & { changed: true }) | { changed: false };
+
+async function recordingDuration(input: string) {
+  const probe = await probeMedia(input);
+  if (!probe.has_audio || !(probe.duration > 0)) throw new Error('Cleanup requires audio with a measurable duration.');
+  return probe.duration;
+}
+
+const removalGaps = (kept: Span[], duration: number) =>
+  complementIntervals(kept, duration).filter(span => span.endSec > span.startSec);
+
 export interface TrimSilenceParams {
   input: string;
   output: string;
@@ -1254,10 +1265,10 @@ export interface TrimSilenceParams {
 }
 
 /** Deterministic auto-cut: drop silent gaps (a tightened jump-cut) + return evidence. */
-export async function trimSilence(p: TrimSilenceParams, opts?: EditRunOptions): Promise<DecisionResult> {
+export async function trimSilence(p: TrimSilenceParams, opts?: EditRunOptions): Promise<CleanupResult> {
   requireInputFile(p.input);
   ensureParentDir(p.output);
-  const dur = (await probeMedia(p.input)).duration;
+  const dur = await recordingDuration(p.input);
   const { spans } = await silence({
     input: p.input,
     ...(finiteNum(p.noise_db) ? { noise_db: p.noise_db } : {}),
@@ -1269,12 +1280,11 @@ export async function trimSilence(p: TrimSilenceParams, opts?: EditRunOptions): 
     ...(finiteNum(p.min_silence_sec) ? { minRemoveSec: p.min_silence_sec } : {}),
     ...(finiteNum(p.min_keep_sec) ? { minKeepSec: p.min_keep_sec } : {}),
   });
-  const removed = complementIntervals(kept, dur);
-  if (!removed.length || !kept.length) {
-    throw new Error(`no silence ≥ ${p.min_silence_sec ?? 0.5}s found — nothing to trim; use the original clip.`);
-  }
+  if (!kept.length) throw new Error('Silence removal left nothing to keep.');
+  const removed = removalGaps(kept, dur);
+  if (!removed.length) return { changed: false };
   await runJumpCut(p.input, kept, p.output, progressSpec('trim_silence', 'edit', totalSpanSeconds(kept), opts));
-  return { output: resolve(p.output), decision: decisionEvidence(removed, kept, `removed ${removed.length} silent span(s)`) };
+  return { changed: true, output: resolve(p.output), decision: decisionEvidence(removed, kept, `removed ${removed.length} silent span(s)`) };
 }
 
 export interface RemoveFillersParams {
@@ -1288,7 +1298,7 @@ export interface RemoveFillersParams {
 }
 
 /** Deterministic auto-cut: drop filler words ("um", "uh", …) using a word-level transcript. */
-export async function removeFillers(p: RemoveFillersParams, opts?: EditRunOptions): Promise<DecisionResult> {
+export async function removeFillers(p: RemoveFillersParams, opts?: EditRunOptions): Promise<CleanupResult> {
   requireInputFile(p.input);
   ensureParentDir(p.output);
   let json: unknown;
@@ -1304,9 +1314,8 @@ export async function removeFillers(p: RemoveFillersParams, opts?: EditRunOption
     p.fillers && p.fillers.length ? p.fillers : DEFAULT_FILLERS,
     finiteNum(p.pad_sec) ? { padSec: p.pad_sec } : {},
   );
-  if (!removeSpans.length) throw new Error('no filler words found — nothing to remove; use the original clip.');
-  const dur = (await probeMedia(p.input)).duration;
-  if (dur <= 0) throw new Error('could not probe duration for filler removal.');
+  const dur = await recordingDuration(p.input);
+  if (!removeSpans.length) return { changed: false };
   // Filler spans are already padded; keep computation must not shrink or drop them.
   const kept = keepIntervalsFromRemovals(dur, removeSpans, {
     padSec: 0,
@@ -1314,11 +1323,71 @@ export async function removeFillers(p: RemoveFillersParams, opts?: EditRunOption
     ...(finiteNum(p.min_keep_sec) ? { minKeepSec: p.min_keep_sec } : {}),
   });
   if (!kept.length) throw new Error('filler removal left nothing to keep.');
+  const removed = removalGaps(kept, dur);
+  if (!removed.length) throw new Error('Check filler timings against the recording length.');
   await runJumpCut(p.input, kept, p.output, progressSpec('remove_fillers', 'edit', totalSpanSeconds(kept), opts));
-  return { output: resolve(p.output), decision: decisionEvidence(removeSpans, kept, `removed ${removeSpans.length} filler word(s)`) };
+  return { changed: true, output: resolve(p.output), decision: decisionEvidence(removed, kept, `removed ${removeSpans.length} filler word(s)`) };
+}
+
+export interface CutawayParams {
+  input: string;
+  output: string;
+  inserts: { path: string; start: number; end: number }[];
+  srt?: string;
+  audio?: string;
+}
+
+export async function cutaways(p: CutawayParams, opts?: EditRunOptions) {
+  const { input, inserts } = p;
+  requireInputFile(input);
+  if (!Array.isArray(inserts) || !inserts.length || inserts.length > 64) throw new Error('Supply 1–64 timed pictures.');
+  if (p.audio) requireInputFile(p.audio, 'audio');
+  if (p.srt) requireInputFile(p.srt, 'srt');
+  const raw = await readMediaProbe(input);
+  const size = displaySize(raw), media = summarizeProbe(raw);
+  const durationSec = media.video_duration ?? media.duration;
+  if (!size.width || !size.height || !(durationSec > 0)) throw new Error('A measurable video is required.');
+  if (p.audio && !media.has_audio) throw new Error('Mixing a bed requires a recording with sound.');
+  const args = ['-nostdin', '-n', '-filter_complex_threads', '1', '-i', input];
+  const graph: string[] = [];
+  const canvas = `${size.width}:${size.height}`;
+  let picture = '[0:v:0]';
+  for (const [i, cue] of inserts.entries()) {
+    requireInputFile(cue.path, 'insert');
+    const { start, end } = cue;
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start < (inserts[i - 1]?.end ?? 0) || end <= start || end > durationSec) {
+      throw new Error(`inserts[${i}] must follow the previous picture without overlap and have 0 <= start < end <= ${durationSec} seconds`);
+    }
+    args.push('-f', 'image2', '-pattern_type', 'none', '-i', cue.path);
+    graph.push(`[${i + 1}:v:0]scale=${canvas}:force_original_aspect_ratio=decrease,pad=${canvas}:(ow-iw)/2:(oh-ih)/2,setsar=1[art${i}]`,
+      `${picture}[art${i}]overlay=enable='gte(t,${start})*lt(t,${end})'[v${i}]`);
+    picture = `[v${i}]`;
+  }
+  if (p.audio) {
+    args.push('-stream_loop', '-1', '-t', String(durationSec), '-i', p.audio);
+    // Set a background level once, even for an already attenuated bed. Keep speech at source gain.
+    graph.push(`[${inserts.length + 1}:a:0]loudnorm=I=-33:TP=-9:LRA=11,aresample=48000,atrim=duration=${durationSec},afade=t=out:st=${Math.max(0, durationSec - 0.25)}:d=0.25[bed]`,
+      '[0:a:0]aresample=48000[voice]',
+      '[voice][bed]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95:level=0:latency=1[mix]');
+  }
+  ensureParentDir(p.output);
+  const output = join(dirname(resolve(p.output)), `.cut-${randomUUID()}.mp4`);
+  const titled = output + ".sub.mp4";
+  args.push('-filter_complex', graph.join(';'), '-map', picture, '-map', p.audio ? '[mix]' : '0:a:0?',
+    '-c:a', p.audio ? 'aac' : 'copy', '-c:v', 'libx264', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', output);
+  try {
+    await ffmpeg(args, progressSpec('cutaways', 'edit', durationSec, opts), output);
+    if (p.srt) await burnsubs(output, p.srt, titled, opts);
+    await fs.copyFile(p.srt ? titled : output, p.output, constants.COPYFILE_EXCL);
+    await carryNarrationRecord(input, p.output);
+    return { output: resolve(p.output), review_times: inserts.map(({ start, end }) => (start + end) / 2) };
+  } finally {
+    for (const file of [output, titled, narrationRecordPath(titled)]) await fs.rm(file, { force: true });
+  }
 }
 
 export type EditOp =
+  | 'cutaways'
   | 'probe'
   | 'trim'
   | 'concat'
@@ -1347,6 +1416,8 @@ export async function editVideo(op: EditOp, params: Record<string, unknown>, opt
       return concat((params.inputs as string[]) ?? [], String(params.output), opts);
     case 'reframe':
       return reframe(params as unknown as ReframeParams, opts);
+    case 'cutaways':
+      return cutaways(params as unknown as CutawayParams, opts);
     case 'burnsubs':
       return burnsubs(String(params.input), String(params.srt), String(params.output), opts);
     case 'captions':

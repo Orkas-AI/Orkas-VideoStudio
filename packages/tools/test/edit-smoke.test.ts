@@ -505,3 +505,34 @@ suite('concat when only some parts carry sound (real ffmpeg)', () => {
     expect(result.audio_conform?.padded_inputs).toEqual(parts.filter((_, index) => !layout[index]));
   }, 120_000);
 });
+
+suite('recording edits', () => {
+  it('keeps clean inputs intact and inserts only during the requested window', async () => {
+    const { cutaways, removeFillers, trimSilence } = await import('../src/edit/edit.js');
+    const dir = mkdtempSync(join(tmpdir(), 'ovs-insert-'));
+    const input = join(dir, 'in.mp4'), output = join(dir, 'out.mp4'), transcript = join(dir, 'words.json');
+    const path = join(dir, 'white.png');
+    const ff = (...args: string[]) => {
+      const result = spawnSync(bins.ffmpeg!, ['-v', 'error', ...args]);
+      expect(result.status, String(result.stderr)).toBe(0);
+      return result.stdout;
+    };
+    try {
+      ff('-f', 'lavfi', '-i', 'color=black:s=160x90:r=24:d=2', '-f', 'lavfi', '-i', 'anoisesrc=d=2', '-c:v', 'libx264', input);
+      ff('-f', 'lavfi', '-i', 'color=white:s=160x90', '-frames:v', '1', path);
+      writeFileSync(transcript, JSON.stringify({ words: [{ text: 'Hello', start: 0, end: 1 }] }));
+      expect(await removeFillers({ input, output, transcript })).toEqual({ changed: false });
+      expect(await trimSilence({ input, output })).toEqual({ changed: false });
+      const cue = { path, start: .5, end: 1.5 };
+      await expect(cutaways({ input, output, inserts: [cue, cue] })).rejects.toThrow(/overlap/);
+      expect(existsSync(output)).toBe(false);
+      expect(await cutaways({ input, output, inserts: [cue] })).toMatchObject({ review_times: [1] });
+      expect(await probeMedia(output)).toMatchObject({ has_audio: true, video_duration: 2 });
+      for (const time of [.25, 1, 1.75]) {
+        const pixels = ff('-ss', String(time), '-i', output, '-frames:v', '1', '-pix_fmt', 'gray', '-f', 'rawvideo', '-');
+        expect(pixels.length).toBe(160 * 90);
+        expect(pixels[7200] > 180).toBe(time === 1);
+      }
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+});

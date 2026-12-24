@@ -147,6 +147,26 @@ const SCREEN_DEMO_REF = /\bsrc\s*=\s*["']?(?:\.\/)?assets\/vendor\/screen-demo\.
 /** GSAP always; the screen-demo helper once the page references it, as the page check does. */
 export async function ensureBundledVendors(project: string, html: string): Promise<void> {
   await ensureGsapVendor(project);
+  if (html.includes('assets/vendor/three/')) {
+    const root = await fs.realpath(project);
+    const { source, files } = await bundledThreeKit();
+    const checked = new Set<string>();
+    for (const file of files) {
+      let dir = root;
+      for (const part of ['assets', 'vendor', 'three', ...file.split('/').slice(0, -1)]) {
+        dir = join(dir, part);
+        if (checked.has(dir)) continue;
+        await fs.mkdir(dir, { recursive: true });
+        if (!(await fs.lstat(dir)).isDirectory()) throw new Error('Use a local Three vendor directory.');
+        checked.add(dir);
+      }
+      const dest = join(root, 'assets/vendor/three', file);
+      try { await fs.copyFile(join(source, file), dest, fs.constants.COPYFILE_EXCL); }
+      catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'EEXIST' || !(await fs.lstat(dest)).isFile()) throw error;
+      }
+    }
+  }
   if (SCREEN_DEMO_REF.test(html)) await ensureVendorFile(project, 'screen-demo.js');
 }
 
@@ -247,4 +267,21 @@ export async function reconcileComposition(projectPath: string): Promise<Composi
   if (!issues.some((entry) => entry.severity === 'error') && reconciled.changed) await fs.writeFile(htmlPath, reconciled.html, 'utf8');
   await ensureGsapVendor(project);
   return { ok: !issues.some((entry) => entry.severity === 'error'), manifest_path: loaded.path, html_path: htmlPath, scaffold_created: false, reconciled: reconciled.changed, issues };
+}
+
+export async function bundledThreeKit() {
+  const source = await findThreeKit();
+  const manifest = JSON.parse(await fs.readFile(join(source, 'orkas-vendor.json'), 'utf8'));
+  const files = new Set(['LICENSE', 'orkas-vendor.json', ...Object.keys(manifest.files)]);
+  for (const file of files) {
+    if (!/^[a-zA-Z0-9_./-]+$/.test(file) || file.startsWith('/') || file.includes('..')) throw new Error('Invalid Three kit entry.');
+  }
+  return { source, files };
+}
+
+async function findThreeKit() {
+  for (const dir of vendorCandidates('three').slice(0, 2)) {
+    if ((await fs.stat(dir).catch(() => null))?.isDirectory()) return dir;
+  }
+  throw new Error('The bundled Three kit is missing.');
 }

@@ -233,6 +233,17 @@ describe('kept clip sound in the delivered file', () => {
     return { rate, samples };
   };
 
+  it('recognizes a mixed narration tail only at its aligned time, never a stray fragment', () => {
+    const source = noise(3, 14);
+    for (const mode of ['mixed', 'cut', 'fragment']) {
+      const dialogue = noise(3, 15, .38);
+      const mixed = source.map((v, i) => i < rate * 2.25 ? v : dialogue[i] +
+        (mode === 'mixed' || (mode === 'fragment' && i > rate * 2.94) ? v : 0));
+      const [play] = linePlaybacks(pcm(new Float32Array(rate), mixed), pcm(source), true);
+      expect(play.missingTailSec >= .3, mode).toBe(mode !== 'mixed');
+    }
+  });
+
   it('says where a line plays against the source, as the source time minus the delivered time', () => {
     const source = noise(3, 7);
     const [played] = linePlaybacks(pcm(new Float32Array(rate), source), pcm(source));

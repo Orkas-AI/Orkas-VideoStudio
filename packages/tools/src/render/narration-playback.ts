@@ -63,7 +63,7 @@ export async function narrationPlaybackIssues(input: {
     // Matching one line takes up to about 4 s at the allowed limits (180 s of sound, a 33 s line);
     // yield between lines so other work can run.
     await new Promise<void>((done) => setImmediate(done));
-    lines.push({ text, playbacks: linePlaybacks(output, source) });
+    lines.push({ text, playbacks: linePlaybacks(output, source, true) });
   }
   return narrationPlaybackFindings(lines);
 }

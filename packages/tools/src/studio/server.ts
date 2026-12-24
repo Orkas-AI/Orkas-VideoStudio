@@ -13,17 +13,18 @@ import { canvasRevision, fileEditLock, isPathAllowed, studioContext } from './ho
 import { NativeAgent, type AgentOptions } from './agent.js';
 import { CanvasJobs, type CanvasJob } from './jobs.js';
 import { resolveOriginalConversation } from './conversation.js';
-import { importTimelineAssets, withTimelineLock } from '../composition/timeline.js';
+import { reviewStoryboard, importTimelineAssets, withTimelineLock } from '../composition/timeline.js';
 
 const JSON_LIMIT = 1024 * 1024;
 const UPLOAD_LIMIT = 512 * 1024 * 1024;
 const MIME: Record<string, string> = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.avif': 'image/avif', '.mp4': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg', '.flac': 'audio/flac' };
-const PUBLIC = new Set(['index.html', 'studio.js', 'studio.css', 'canvas.js', 'canvas.css', 'controls.js', 'icons.js', 'locales.json']);
+const PUBLIC = new Set(['index.html', 'studio.js', 'studio.css', 'board.js', 'canvas.js', 'canvas.css', 'controls.js', 'icons.js', 'locales.json']);
 function validEdit(value: any) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const id = (key: string) => typeof value[key] === 'string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,199}$/.test(value[key]);
   const text = (key: string) => typeof value[key] === 'string' && value[key].length <= 20_000;
   switch (value.kind) {
+    case 'storyboard': return id('video') && Array.isArray(value.changes);
     case 'set_text': return id('video') && id('scene') && text('value') && text('slot') && !['__proto__', 'constructor', 'prototype'].includes(value.slot);
     case 'reorder': return id('video') && Array.isArray(value.order) && value.order.length <= 1000 && value.order.every((item: unknown) => typeof item === 'string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,199}$/.test(item));
     case 'remove_scene': return id('video') && id('scene');
@@ -113,7 +114,7 @@ export async function startStudio(options: StudioOptions) {
   const headersCookie = `ovs_studio_${randomBytes(8).toString('hex')}=${cookie}`;
   const authenticated = (request: IncomingMessage) => (request.headers.cookie ?? '').split(';').some(part => part.trim() === headersCookie);
   const sameOrigin = (request: IncomingMessage) => request.headers.origin === origin;
-  const mutations = new Set(['videoCanvas.edit', 'videoCanvas.draft', 'videoCanvas.redo', 'videoCanvas.generateDraft', 'videoCanvas.agentUpdate']);
+  const mutations = new Set(['videoCanvas.confirmBoard', 'videoCanvas.edit', 'videoCanvas.draft', 'videoCanvas.redo', 'videoCanvas.generateDraft', 'videoCanvas.agentUpdate']);
   async function invoke(method: unknown, p: any) {
     if (!p || typeof p !== 'object' || Array.isArray(p)) return { ok: false, code: 'invalid' };
     if (p.dir !== undefined && p.dir !== '.') return { ok: false, code: 'not_found' };
@@ -142,6 +143,12 @@ export async function startStudio(options: StudioOptions) {
         return { ok: true, productions, jobs: jobs.state(), busy, video_studio: true, revision };
       }
       case 'videoCanvas.layout': return { ...await canvas.saveVideoCanvasLayout({ ...common, cards: p.cards }), revision: await canvasRevision(root) };
+      case 'videoCanvas.confirmBoard': {
+        if (!canvas.videoDirIn(root, p.video) || typeof p.base !== 'string' || !/^[a-f0-9]{64}$/.test(p.base)) return { ok: false, code: 'invalid' };
+        const result = await reviewStoryboard({ production: root, video_id: p.video, confirm: p.base });
+        if (result.ok) generation++;
+        return { ok: result.ok, code: result.code, revision: await canvasRevision(root) };
+      }
       case 'videoCanvas.edit': {
         if (!validEdit(p.edit)) return { ok: false, code: 'invalid' };
         // Stop an obsolete render before claiming the same production lock.

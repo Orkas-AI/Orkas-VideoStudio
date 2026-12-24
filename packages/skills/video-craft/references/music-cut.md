@@ -1,5 +1,7 @@
 # Cutting to music
 
+Convert each chosen boundary, including music in and out, to the nearest output frame. Subtract consecutive frame indices for hold lengths. Repeating a rounded beat length accumulates drift.
+
 Read when the picture is cut to a music track: a montage of clips or photos for
 a shop, an event, a trip or a product (卡点, 混剪, 音乐快剪).
 

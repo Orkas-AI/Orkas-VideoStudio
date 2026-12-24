@@ -1,5 +1,7 @@
 # Explainers and tutorials
 
+Keep numbers with their subject, period and comparison in `facts.md`, narration and diagrams. A total across teams gives no per-team breakdown. For a walkthrough, show the state before the action, the actual interaction and its visible result.
+
 Read when the video teaches: how something works, why something happens, a
 data story, a how-to, or a walkthrough of software from the user's screen
 recording (讲解, 科普, 教程, 操作演示). When the subject is the user's own

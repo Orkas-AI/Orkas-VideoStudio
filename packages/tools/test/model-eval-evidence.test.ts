@@ -320,3 +320,19 @@ describe('public evaluation fixtures', () => {
     expect(new Set(preservation.truth.lines.map((line: { role: string }) => line.role))).toEqual(new Set(['keep']));
   });
 });
+
+describe('public storyboard journeys', () => {
+  it('waits for a current board before releasing a scripted approval', () => {
+    const step = { after: 'board' };
+    const previous = { completed: true, versions: [], board: { required: true, shots: [{ id: 'a' }] } };
+    expect(shouldRunStep(step, previous)).toBe(true);
+    expect(shouldRunStep(step, { ...previous, board: null })).toBe(false);
+    expect(shouldRunStep(step, { ...previous, prematureMedia: true })).toBe(false);
+    expect(shouldRunStep(step, { ...previous, delivery: {} })).toBe(false);
+  });
+  it('rejects a missing approval or an early export even with no model turn left', async () => {
+    const stages = [{ versions: [], board: { required: true }, prematureMedia: true }];
+    const checks = await scoreProduction({}, { kind: 'explainer' }, stages, [], { entry: { mode: 'storyboard' } });
+    expect(checks).toContainEqual(expect.objectContaining({ id: 'board-before-production', pass: false }));
+  });
+});

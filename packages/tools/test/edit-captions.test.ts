@@ -409,3 +409,10 @@ describe.skipIf(!haveFfmpeg)('captions on a finished cut (real ffmpeg)', () => {
     expect(existsSync(join(dir, 'subs'))).toBe(false);
   }, 60_000);
 });
+
+it('spaces Korean words and highlights whole Latin words regardless of case', () => {
+  const words = ['오늘', '날씨', 'product', 'PRO', '($5)', '!'].map((s, i) => w(s, i * .25, i * .25 + .24));
+  const result = captionsFromTranscript(words, [], { durationSec: 2, maxEm: 60, emphasis: ['pro'] });
+  expect(result.cues.map(c => c.text).join(' ')).toContain('오늘 날씨 product ' + highlighted('PRO') + ' ($5)');
+  expect(result.unmatchedEmphasis).toEqual([]);
+});

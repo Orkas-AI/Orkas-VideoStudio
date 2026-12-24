@@ -267,7 +267,14 @@ export function captionsFromTranscript(words: readonly Word[], silences: readonl
     .sort((a, b) => b.length - a.length);
   const forms = new Map(terms.map((term) => [term, numeralVariants(term)]));
   const written = [...new Set([...forms.values()].flat())].sort((a, b) => b.length - a.length);
-  const pattern = written.length ? new RegExp(written.map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'gu') : null;
+  // A term that starts or ends with a Latin letter or digit matches whole
+  // words only ("pro" is not inside "product"); Latin matching ignores case.
+  const bounded = (term: string) => {
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const edge = /[\p{Script=Latin}\d]/u;
+    return `${edge.test(term[0] ?? '') ? '(?<![\\p{Script=Latin}\\d])' : ''}${escaped}${edge.test(term[term.length - 1] ?? '') ? '(?![\\p{Script=Latin}\\d])' : ''}`;
+  };
+  const pattern = written.length ? new RegExp(written.map(bounded).join('|'), 'giu') : null;
   const heard = new Set<string>();
   const cues: CaptionCue[] = [];
   for (const piece of pieces) {
@@ -298,7 +305,7 @@ export function captionsFromTranscript(words: readonly Word[], silences: readonl
   return {
     cues: cues.filter((cue) => cue.endSec > cue.startSec),
     headings: headings.cues,
-    unmatchedEmphasis: terms.filter((term) => !highlighted.some((match) => (forms.get(term) ?? [term]).some((form) => match.includes(form)))),
+    unmatchedEmphasis: terms.filter((term) => !highlighted.some((match) => (forms.get(term) ?? [term]).some((form) => match.toLowerCase().includes(form.toLowerCase())))),
     unmatchedFixes: fixed.unmatched,
     unmatchedHeadings: headings.unmatched,
   };
