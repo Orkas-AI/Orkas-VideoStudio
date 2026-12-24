@@ -23,7 +23,7 @@
   "dependencies": {
     "@orkas/video-studio-core": "workspace:*",
     "hyperframes": "0.7.60",
-    "sharp": "0.34.5",
+    "sharp": "0.35.5",
     "undici": "7.30.1"
   },
   "devDependencies": {

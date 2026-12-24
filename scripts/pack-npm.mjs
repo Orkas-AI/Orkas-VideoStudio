@@ -14,7 +14,7 @@ if (!destination || process.argv.length !== 3 || !npm || basename(npm) !== 'npm-
 }
 
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
-const { version, engines, description } = readJson(join(root, 'package.json'));
+const { version, engines, description, pnpm } = readJson(join(root, 'package.json'));
 const repository = 'git+https://github.com/Orkas-AI/Orkas-VideoStudio.git';
 // Visit core last so its exact zod pin also supplies the MCP's compatible range.
 const packages = ['cli', 'mcp', 'skills', 'tools', 'core'].map((directory) => {
@@ -58,7 +58,10 @@ function includePatchedHyperFrames(packageDir, manifest) {
 
   // The public package owns external dependencies. Leaving these declarations
   // in the embedded manifests can make npm treat absent native files as bundled.
-  manifest.dependencies = { ...dependencies, ...manifest.dependencies };
+  const runtimeDependencies = Object.fromEntries(Object.entries(dependencies).map(
+    ([name, range]) => [name, pnpm?.overrides?.[name] ?? range],
+  ));
+  manifest.dependencies = { ...runtimeDependencies, ...manifest.dependencies };
   manifest.optionalDependencies = optionalDependencies;
   manifest.bundleDependencies = ['hyperframes'];
 }
