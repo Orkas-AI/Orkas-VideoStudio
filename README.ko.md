@@ -6,6 +6,12 @@
 
 **코딩 에이전트 대신 앱으로 쓰고 싶으신가요?** OrkasVideoStudio는 macOS와 Windows용 무료 AI 팀 데스크톱 앱인 [**Orkas**](https://orkas.ai/?source=gh-orkas-vs)에 기본 탑재된 동영상 에이전트이기도 합니다. 채팅으로 원하는 동영상을 설명하면, 생성은 Orkas 내장 모델(신규 계정에는 500 크레딧이 무료로 제공됩니다)이나 자신의 키로 실행됩니다. **[Orkas 다운로드 →](https://orkas.ai/download/?source=gh-orkas-vs)** · [둘의 관계 ↓](#orkas와의-관계)
 
+- **데스크톱 설치 파일** · Orkas (macOS · Windows) — [`.dmg` / `.exe` ↗](https://github.com/Orkas-AI/Orkas/releases)
+- **[VideoStudio 소스 코드](#설치)** — Claude Code 또는 Codex와 함께 사용
+- **예제 프로젝트 (ZIP)** — [해변 열차](https://orkas.ai/blog/gpt-63-astra-video-tutorial/) · [향수 광고](https://orkas.ai/blog/gpt-63-astra-perfume-ad/) — 실습용 자료이며 설치 파일이 아닙니다.
+
+추가 편집이 필요하면 CapCut 전용 프로젝트가 아닌 MP4 영상과 별도의 SRT 자막 파일을 요청하세요.
+
 [English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Español](./README.es.md) · [Bahasa Indonesia](./README.id.md) · [Español (Latinoamérica)](./README.es-419.md) · [Русский](./README.ru.md) · [Português (Brasil)](./README.pt-BR.md) · [Türkçe](./README.tr.md) · [繁體中文](./README.zh-TW.md) · [Tiếng Việt](./README.vi.md) · [Deutsch](./README.de.md) · [ไทย](./README.th.md) · [Français](./README.fr.md) · [Italiano](./README.it.md) · [Português (Portugal)](./README.pt-PT.md) · [العربية](./README.ar.md)
 
 https://github.com/user-attachments/assets/3d60ad25-7f4d-4599-b842-e6e45cce9fdf

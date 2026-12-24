@@ -6,6 +6,12 @@
 
 **Lebih suka aplikasi daripada agen pemrograman?** OrkasVideoStudio juga merupakan agen video bawaan di **[Orkas](https://orkas.ai/?source=gh-orkas-vs)**, aplikasi desktop tim AI gratis untuk macOS dan Windows. Jelaskan videonya di obrolan; pembuatan konten berjalan dengan model bawaan Orkas (akun baru mendapat 500 kredit gratis) atau dengan kunci Anda sendiri. **[Unduh Orkas →](https://orkas.ai/download/?source=gh-orkas-vs)** · [Hubungan keduanya ↓](#hubungan-dengan-orkas)
 
+- **Penginstal desktop** · Orkas (macOS · Windows) — [`.dmg` / `.exe` ↗](https://github.com/Orkas-AI/Orkas/releases)
+- **[Kode sumber VideoStudio](#instalasi)** — untuk Claude Code atau Codex
+- **Contoh proyek (ZIP)** — [Kereta di tepi laut](https://orkas.ai/blog/gpt-63-astra-video-tutorial/) · [Iklan parfum](https://orkas.ai/blog/gpt-63-astra-perfume-ad/) — Berkas latihan, bukan penginstal.
+
+Untuk melanjutkan penyuntingan, minta video MP4 dan berkas takarir SRT terpisah, bukan proyek asli CapCut.
+
 [English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Español](./README.es.md) · [Bahasa Indonesia](./README.id.md) · [Español (Latinoamérica)](./README.es-419.md) · [Русский](./README.ru.md) · [Português (Brasil)](./README.pt-BR.md) · [Türkçe](./README.tr.md) · [繁體中文](./README.zh-TW.md) · [Tiếng Việt](./README.vi.md) · [Deutsch](./README.de.md) · [ไทย](./README.th.md) · [Français](./README.fr.md) · [Italiano](./README.it.md) · [Português (Portugal)](./README.pt-PT.md) · [العربية](./README.ar.md)
 
 https://github.com/user-attachments/assets/3d60ad25-7f4d-4599-b842-e6e45cce9fdf

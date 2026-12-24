@@ -19,6 +19,12 @@ get 500 free credits) or on your own keys.
 **[Download Orkas →](https://orkas.ai/download/?source=gh-orkas-vs)** ·
 [How the two relate ↓](#relationship-to-orkas)
 
+- **Desktop installer** · Orkas (macOS · Windows) — [`.dmg` / `.exe` ↗](https://github.com/Orkas-AI/Orkas/releases)
+- **[VideoStudio source](#install)** — for Claude Code or Codex
+- **Sample projects (ZIP)** — [Train animation](https://orkas.ai/blog/gpt-63-astra-video-tutorial/) · [Perfume ad](https://orkas.ai/blog/gpt-63-astra-perfume-ad/) — Practice files, not installers.
+
+For further editing, ask for an MP4 and a separate SRT subtitle file, not a native CapCut project.
+
 [English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Español](./README.es.md) · [Bahasa Indonesia](./README.id.md) · [Español (Latinoamérica)](./README.es-419.md) · [Русский](./README.ru.md) · [Português (Brasil)](./README.pt-BR.md) · [Türkçe](./README.tr.md) · [繁體中文](./README.zh-TW.md) · [Tiếng Việt](./README.vi.md) · [Deutsch](./README.de.md) · [ไทย](./README.th.md) · [Français](./README.fr.md) · [Italiano](./README.it.md) · [Português (Portugal)](./README.pt-PT.md) · [العربية](./README.ar.md)
 
 https://github.com/user-attachments/assets/3d60ad25-7f4d-4599-b842-e6e45cce9fdf

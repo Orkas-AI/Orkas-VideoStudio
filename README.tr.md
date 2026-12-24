@@ -6,6 +6,12 @@
 
 **Kodlama ajanı yerine bir uygulama mı tercih edersiniz?** OrkasVideoStudio, macOS ve Windows için ücretsiz yapay zekâ ekibi masaüstü uygulaması **[Orkas](https://orkas.ai/?source=gh-orkas-vs)** içinde yerleşik video ajanı olarak da yer alır. Videoyu sohbette tarif edin; üretim, Orkas'ın yerleşik modelleriyle (yeni hesaplar 500 ücretsiz kredi alır) ya da kendi anahtarlarınızla yapılır. **[Orkas'ı indirin →](https://orkas.ai/download/?source=gh-orkas-vs)** · [İkisi nasıl ilişkili ↓](#orkas-ile-ilişkisi)
 
+- **Masaüstü yükleyicisi** · Orkas (macOS · Windows) — [`.dmg` / `.exe` ↗](https://github.com/Orkas-AI/Orkas/releases)
+- **[VideoStudio kaynak kodu](#kurulum)** — Claude Code veya Codex ile kullanım için
+- **Örnek projeler (ZIP)** — [Sahil treni](https://orkas.ai/blog/gpt-63-astra-video-tutorial/) · [Parfüm reklamı](https://orkas.ai/blog/gpt-63-astra-perfume-ad/) — Bunlar alıştırma dosyalarıdır, yükleyici değildir.
+
+Düzenlemeye devam etmek için CapCut proje dosyası yerine MP4 video ve ayrı bir SRT altyazı dosyası isteyin.
+
 [English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Español](./README.es.md) · [Bahasa Indonesia](./README.id.md) · [Español (Latinoamérica)](./README.es-419.md) · [Русский](./README.ru.md) · [Português (Brasil)](./README.pt-BR.md) · [Türkçe](./README.tr.md) · [繁體中文](./README.zh-TW.md) · [Tiếng Việt](./README.vi.md) · [Deutsch](./README.de.md) · [ไทย](./README.th.md) · [Français](./README.fr.md) · [Italiano](./README.it.md) · [Português (Portugal)](./README.pt-PT.md) · [العربية](./README.ar.md)
 
 https://github.com/user-attachments/assets/3d60ad25-7f4d-4599-b842-e6e45cce9fdf

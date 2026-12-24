@@ -6,6 +6,12 @@
 
 **Vous préférez une application à un agent de codage ?** OrkasVideoStudio est aussi l'agent vidéo intégré d'**[Orkas](https://orkas.ai/?source=gh-orkas-vs)**, l'application de bureau gratuite avec une équipe IA, pour macOS et Windows. Décrivez la vidéo dans la conversation ; la génération s'appuie sur les modèles intégrés d'Orkas (les nouveaux comptes reçoivent 500 crédits gratuits) ou sur vos propres clés. **[Télécharger Orkas →](https://orkas.ai/download/?source=gh-orkas-vs)** · [Comment les deux s'articulent ↓](#relation-avec-orkas)
 
+- **Programme d’installation** · Orkas (macOS · Windows) — [`.dmg` / `.exe` ↗](https://github.com/Orkas-AI/Orkas/releases)
+- **[Code source de VideoStudio](#installation)** — pour Claude Code ou Codex
+- **Projets d’exemple (ZIP)** — [Train en bord de mer](https://orkas.ai/blog/gpt-63-astra-video-tutorial/) · [Publicité pour un parfum](https://orkas.ai/blog/gpt-63-astra-perfume-ad/) — Fichiers d’exercice, pas des programmes d’installation.
+
+Pour poursuivre le montage, demandez une vidéo MP4 et un fichier de sous-titres SRT séparé, pas un projet natif CapCut.
+
 [English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Español](./README.es.md) · [Bahasa Indonesia](./README.id.md) · [Español (Latinoamérica)](./README.es-419.md) · [Русский](./README.ru.md) · [Português (Brasil)](./README.pt-BR.md) · [Türkçe](./README.tr.md) · [繁體中文](./README.zh-TW.md) · [Tiếng Việt](./README.vi.md) · [Deutsch](./README.de.md) · [ไทย](./README.th.md) · [Français](./README.fr.md) · [Italiano](./README.it.md) · [Português (Portugal)](./README.pt-PT.md) · [العربية](./README.ar.md)
 
 https://github.com/user-attachments/assets/3d60ad25-7f4d-4599-b842-e6e45cce9fdf
