@@ -371,7 +371,7 @@ server.tool(
     ...videoRequestFields,
     output: z.string(),
     quote_id: z.string().optional().describe('Approved quote ID for an Orkas video request.'),
-    resume_task_id: z.string().optional().describe('Collect a previously accepted native video task for this output.'),
+    resume_task_id: z.string().optional().describe('Collect a previously accepted video task for this output.'),
   },
   ({ resume_task_id, ...params }) => format(video.generateVideo(params, undefined, { resumeTaskId: resume_task_id })),
 );

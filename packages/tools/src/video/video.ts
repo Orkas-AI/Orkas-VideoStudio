@@ -351,7 +351,7 @@ export interface GenerateVideoOpts {
   now?: () => number;
   signal?: AbortSignal;
   pollIntervalMs?: number;
-  /** Continue an accepted native task; never creates another generation. */
+  /** Continue an accepted task; never creates another generation. */
   resumeTaskId?: string;
 }
 
@@ -398,13 +398,14 @@ export async function generateVideo(params: VideoParams, config: OvsConfig = loa
   const provider = resolveVideoProvider(cfg.provider);
   const adapter = VIDEO_PROVIDER_ADAPTERS[provider];
   const req = adapter.buildRequest(cfg, params);
-  const created = await postJson(req.url, req.body, req.headers, POLL_TIMEOUT_MS, CONTROL_RESPONSE_POLICY);
-  const id = adapter.taskId(created);
+  // An accepted task is already paid for: collect it, never create another one.
+  const id = opts.resumeTaskId
+    ?? adapter.taskId(await postJson(req.url, req.body, req.headers, POLL_TIMEOUT_MS, CONTROL_RESPONSE_POLICY));
   if (!id) throw new Error('video: task create returned no id');
 
   const base = providerBase(cfg, adapter.defaultBase);
   const authHeaders = adapter.authHeaders(cfg);
-  const pollUrl = adapter.pollUrl(base, id);
+  const pollUrl = adapter.pollUrl(base, encodeURIComponent(id));
   const start = now();
   let consecutivePollTimeouts = 0;
 

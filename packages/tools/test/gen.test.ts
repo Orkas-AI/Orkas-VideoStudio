@@ -780,6 +780,25 @@ describe('generateVideo (Doubao Seedance task + poll)', () => {
     expect(existsSync(output)).toBe(false);
   });
 
+  it.each([
+    ['doubao', { status: 'succeeded', content: { video_url: 'https://media.invalid/result.mp4' } }],
+    ['atlas', { data: { status: 'completed', outputs: ['https://media.invalid/result.mp4'] } }],
+    ['muapi', { status: 'completed', outputs: ['https://media.invalid/result.mp4'] }],
+  ] as const)('collects an accepted %s task by id without creating another one', async (provider, completed) => {
+    const fetch = vi.fn(async (url: string, init?: RequestInit) => {
+      if (init?.method === 'POST') return Response.json({ id: 'second-task', request_id: 'second-task', data: { id: 'second-task' } });
+      return url.startsWith('https://media.invalid') ? new Response(VALID_MP4) : Response.json(completed);
+    });
+    vi.stubGlobal('fetch', fetch);
+    const output = join(dir, `resumed-${provider}.mp4`);
+    const result = await generateVideo({ prompt: 'A moving landscape', output },
+      { video: { provider, api_key: 'key', base_url: 'https://video.invalid' } }, { resumeTaskId: 'accepted-task', pollIntervalMs: 1 });
+    expect(fetch.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(0);
+    expect(fetch.mock.calls[0][0]).toContain('/accepted-task');
+    expect(result.task_id).toBe('accepted-task');
+    expect(readFileSync(output)).toEqual(VALID_MP4);
+  });
+
   it.each(['stop', 'reset'] as const)('bounds consecutive poll timeouts and preserves successful-query recovery (%s)', async mode => {
     vi.useFakeTimers();
     let polls = 0;
