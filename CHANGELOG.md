@@ -1,8 +1,15 @@
 # Changelog
 
-## Unreleased
+## 2026.12.24
 
 ### Highlights
+
+- Install the CLI, MCP server, and production skills together with `npm install -g @orkas-ai/video-studio`.
+- Edit individual shots in your browser, lock the ones you want to keep, and download or send the storyboard back to your conversation.
+- Review the current storyboard before production when a new video runs over 60 seconds or has more than 15 shots. Local edits to a finished video keep the existing approval.
+- Schedule cutaways on the timeline and keep captions clear of important on-screen content.
+- Generate images and videos with your own Orkas or OpenRouter credentials.
+- Resume an accepted video job using its task ID without submitting the same request again.
 
 - Generate images and asynchronous videos through your own OpenRouter API key with `image.provider: "openrouter"` and `video.provider: "openrouter"`. OpenRouter is opt-in: `OPENROUTER_API_KEY` (falling back to `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`) applies only when the provider is explicitly selected, and every request sends `HTTP-Referer` / `X-Title` attribution. Image generation defaults to `black-forest-labs/flux.2-klein-4b` and supports reference images; video generation defaults to `x-ai/grok-imagine-video-1.5-lite` (1–15s) and polls the regional `polling_url`, downloading signed result URLs without auth and unsigned URLs with Bearer auth.
 
