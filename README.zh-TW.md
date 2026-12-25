@@ -4,6 +4,8 @@
 
 **Claude Motion、CapCut 與 Higgsfield 的開源替代方案，由你已在使用的程式設計智能體驅動。** 採用 MIT 授權、本地優先，不需要 Claude Team 或 Enterprise 方案，也不必訂閱影片平台：生成的鏡頭來自 Seedance、Kling、Veo 等影片模型，使用你自己的 Key。[比較一覽 ↓](#比較一覽)
 
+**想先試試，又不想安裝？** 開啟 **[網頁版 VideoStudio →](https://orkas.ai/video-studio/?source=gh-orkas-vs)**，在瀏覽器裡就能製作影片：描述你想要的影片，或從範本開始，在畫布上調整鏡頭，然後匯出 MP4。它在 Orkas 雲端執行，需要登入 Orkas 帳號，並使用 Orkas 積分。
+
 **比起程式設計智能體，更想用應用程式？** OrkasVideoStudio 也是 **[Orkas](https://orkas.ai/?source=gh-orkas-vs)** 內建的影片智能體；Orkas 是一款適用於 macOS 與 Windows 的免費 AI 團隊桌面應用程式。在對話中描述你想要的影片即可；生成可以使用 Orkas 的內建模型（新帳號贈送 500 積分），也可以使用你自己的 Key。**[下載 Orkas →](https://orkas.ai/download/?source=gh-orkas-vs)** · [兩者的關係 ↓](#與-orkas-的關係)
 
 - **桌面版安裝程式** · Orkas (macOS · Windows) — [`.dmg` / `.exe` ↗](https://github.com/Orkas-AI/Orkas/releases)
@@ -24,7 +26,7 @@ OrkasVideoStudio **不是黑盒式的影片智能體**。思考由你的智能�
 - **確定性工具**：`ovs` CLI，以及一個與它一一對應的 MCP 伺服器。它們涵蓋製作時間軸、ffmpeg 剪輯、轉錄、素材分析，以及透過你自己的服務商帳號進行的生成。[HyperFrames](https://github.com/heygen-com/hyperframes) 負責頁面渲染與影格擷取；`ffmpeg` 負責剪輯與量測。
 - **可編輯的製作專案**：每支影片都是一個普通的資料夾，內含場景時間軸（`videos/main/manifest.json`）、素材清冊、附出處的產品資訊，以及一個選用的設計頁面。你、你的智能體與瀏覽器畫布編輯的是同一批檔案。改一行文字、換一張圖片或調整場景順序，再重新渲染即可。
 
-剪輯、設計動態圖形、字幕與轉錄都**不需要 API Key**。圖片、影片與語音生成需自行啟用，並使用**你自己的**服務商帳號。沒有託管後端，也不需要建立帳號。
+剪輯、設計動態圖形、字幕與轉錄都**不需要 API Key**。圖片、影片與語音生成需自行啟用，並使用**你自己的**服務商帳號。這套工具本身沒有託管後端，也不需要建立帳號。
 
 ---
 
@@ -415,6 +417,7 @@ OrkasVideoStudio 免費，並採用 MIT 授權。剪輯、設計動態圖形、�
 OrkasVideoStudio 最初是內建於 **[Orkas](https://orkas.ai?source=gh-orkas-vs) 的影片智能體**；Orkas 是一款 AI 團隊桌面應用程式。它先在 Orkas 中完成端到端的驗證，之後才抽離成這個不綁定特定智能體、採用 MIT 授權的工具包。
 
 - **在 Orkas 中**，它以[內建智能體](https://orkas.ai/agents/video-studio/?source=gh-orkas-vs)的形式提供，不需要另外安裝。你在桌面應用程式而不是終端機中與它對話，生成可以使用 Orkas 的內建模型（新帳號贈送 500 積分），也可以使用你自己的 Key。可[下載 Orkas](https://orkas.ai/download/?source=gh-orkas-vs) 的 macOS 或 Windows 版。
+- **在網頁上**，[VideoStudio](https://orkas.ai/video-studio/?source=gh-orkas-vs) 直接在瀏覽器中執行，不需要安裝。登入 Orkas 帳號即可使用，製作影片會消耗 Orkas 積分。它是 Orkas 的託管服務，與 `ovs` 在本機開啟的[瀏覽器畫布](#瀏覽器影片畫布)相互獨立。
 - **在其他任何地方**，你可以依上述說明把它安裝到你自己的程式設計智能體，透過 `ovs` CLI、MCP 伺服器與畫布取得相同的核心能力。Orkas 的帳號功能，例如託管服務商、積分與對話發布，不包含在本儲存庫中。
 
 連結：**[orkas.ai](https://orkas.ai?source=gh-orkas-vs)** · **[github.com/Orkas-AI](https://github.com/Orkas-AI)** · **[本儲存庫](https://github.com/Orkas-AI/Orkas-VideoStudio)**

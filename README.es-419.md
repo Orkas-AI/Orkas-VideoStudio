@@ -4,6 +4,8 @@
 
 **Una alternativa de código abierto a Claude Motion, CapCut y Higgsfield, controlada por el agente de programación que ya usas.** Tiene licencia MIT y prioridad local, y no requiere un plan Claude Team o Enterprise ni una suscripción a una plataforma de video: las tomas generadas vienen de Seedance, Kling, Veo y otros modelos de video que usas con tus propias claves. [Cómo se compara ↓](#cómo-se-compara)
 
+**¿Quieres probarlo sin instalar nada?** Crea un video en el navegador con **[VideoStudio en la web →](https://orkas.ai/video-studio/?source=gh-orkas-vs)**. Describe el video o empieza con una plantilla, ajusta las tomas en un lienzo y exporta un MP4. Funciona en la nube de Orkas, así que necesita una cuenta de Orkas y usa créditos de Orkas.
+
 **¿Prefieres una app en lugar de un agente de programación?** OrkasVideoStudio también es el agente de video integrado en **[Orkas](https://orkas.ai/?source=gh-orkas-vs)**, la app de escritorio gratuita con un equipo de IA para macOS y Windows. Describe el video en el chat; la generación se ejecuta con los modelos integrados de Orkas (las cuentas nuevas reciben 500 créditos gratis) o con tus propias claves. **[Descargar Orkas →](https://orkas.ai/download/?source=gh-orkas-vs)** · [Cómo se relacionan ↓](#relación-con-orkas)
 
 - **Instalador de escritorio** · Orkas (macOS · Windows) — [`.dmg` / `.exe` ↗](https://github.com/Orkas-AI/Orkas/releases)
@@ -24,7 +26,7 @@ OrkasVideoStudio **no es un agente de video de caja negra**. El que razona es tu
 - **Herramientas deterministas.** La CLI `ovs` y un servidor MCP que la replica. Abarcan la línea de tiempo de producción, la edición con ffmpeg, la transcripción, el análisis de las grabaciones y la generación mediante tus propias cuentas de proveedor. [HyperFrames](https://github.com/heygen-com/hyperframes) se encarga de renderizar las páginas y capturar los fotogramas; `ffmpeg`, de la edición y las mediciones.
 - **Una producción editable.** Cada video es una carpeta común y corriente: una línea de tiempo de escenas (`videos/main/manifest.json`), un registro de recursos, datos del producto con su fuente y una página diseñada opcional. Tú, tu agente y el lienzo del navegador editan los mismos archivos. Cambia una línea de texto, reemplaza una imagen o reordena las escenas, y vuelve a renderizar.
 
-La edición, los motion graphics diseñados, los subtítulos y la transcripción **no requieren claves de API**. La generación de imágenes, video y voz solo se usa si la activas y funciona con **tus propias** cuentas de proveedor. No hay un backend alojado ni necesitas crear una cuenta.
+La edición, los motion graphics diseñados, los subtítulos y la transcripción **no requieren claves de API**. La generación de imágenes, video y voz solo se usa si la activas y funciona con **tus propias** cuentas de proveedor. El kit de herramientas en sí no tiene un backend alojado ni necesita una cuenta.
 
 ---
 
@@ -415,6 +417,7 @@ Instálalo desde el código fuente: clona el repositorio, ejecuta `pnpm install 
 OrkasVideoStudio empezó como el **agente de video integrado en [Orkas](https://orkas.ai?source=gh-orkas-vs)**, la app de escritorio con un equipo de IA. Ahí se probó de punta a punta y luego se extrajo a este kit de herramientas con licencia MIT, que funciona con cualquier agente.
 
 - **Dentro de Orkas**, viene como [agente integrado](https://orkas.ai/agents/video-studio/?source=gh-orkas-vs) y no requiere una instalación aparte. Chateas con él en una app de escritorio en lugar de una terminal, y la generación puede ejecutarse con los modelos integrados de Orkas (las cuentas nuevas reciben 500 créditos gratis) o con tus propias claves. [Descarga Orkas](https://orkas.ai/download/?source=gh-orkas-vs) para macOS o Windows.
+- **En la web**, [VideoStudio](https://orkas.ai/video-studio/?source=gh-orkas-vs) funciona en tu navegador sin instalar nada. Inicias sesión con una cuenta de Orkas, y crear videos ahí usa créditos de Orkas. Es un servicio alojado de Orkas, independiente del [lienzo del navegador](#lienzo-de-video-en-el-navegador) local que abre `ovs`.
 - **En cualquier otro lugar**, lo instalas en tu propio agente de programación como se explica arriba y obtienes las mismas capacidades principales mediante la CLI `ovs`, el servidor MCP y el lienzo. Las funciones de la cuenta de Orkas, como los proveedores alojados, los créditos y la publicación de chats, no forman parte de este repositorio.
 
 Enlaces: **[orkas.ai](https://orkas.ai?source=gh-orkas-vs)** · **[github.com/Orkas-AI](https://github.com/Orkas-AI)** · **[este repositorio](https://github.com/Orkas-AI/Orkas-VideoStudio)**

@@ -4,6 +4,8 @@
 
 **Claude Motion, CapCut ve Higgsfield için zaten kullandığınız kodlama ajanının yönettiği, açık kaynaklı bir alternatif.** MIT lisanslı ve yerel önceliklidir; Claude Team veya Enterprise planı ya da video platformu aboneliği gerektirmez: üretilen çekimler, kendi anahtarlarınızla Seedance, Kling, Veo ve diğer video modellerinden gelir. [Karşılaştırma ↓](#karşılaştırma)
 
+**Hiçbir şey kurmadan denemek ister misiniz?** **[Web'de VideoStudio →](https://orkas.ai/video-studio/?source=gh-orkas-vs)** ile tarayıcınızda video hazırlayın. Videoyu tarif edin veya bir şablonla başlayın, çekimleri tuvalde ayarlayın ve MP4 olarak dışa aktarın. Orkas'ın bulutunda çalıştığı için bir Orkas hesabı gerektirir ve Orkas kredisi kullanır.
+
 **Kodlama ajanı yerine bir uygulama mı tercih edersiniz?** OrkasVideoStudio, macOS ve Windows için ücretsiz yapay zekâ ekibi masaüstü uygulaması **[Orkas](https://orkas.ai/?source=gh-orkas-vs)** içinde yerleşik video ajanı olarak da yer alır. Videoyu sohbette tarif edin; üretim, Orkas'ın yerleşik modelleriyle (yeni hesaplar 500 ücretsiz kredi alır) ya da kendi anahtarlarınızla yapılır. **[Orkas'ı indirin →](https://orkas.ai/download/?source=gh-orkas-vs)** · [İkisi nasıl ilişkili ↓](#orkas-ile-ilişkisi)
 
 - **Masaüstü yükleyicisi** · Orkas (macOS · Windows) — [`.dmg` / `.exe` ↗](https://github.com/Orkas-AI/Orkas/releases)
@@ -24,7 +26,7 @@ OrkasVideoStudio **kara kutu bir video ajanı değildir**. Düşünme işini aja
 - **Deterministik araçlar.** `ovs` CLI'ı ve onu birebir yansıtan bir MCP sunucusu. Prodüksiyon zaman çizelgesini, ffmpeg ile kurguyu, transkripsiyonu, görüntü analizini ve kendi sağlayıcı hesaplarınız üzerinden üretimi kapsarlar. Sayfa render'ını ve kare yakalamayı [HyperFrames](https://github.com/heygen-com/hyperframes) yapar; kurguyu ve ölçümü `ffmpeg` yapar.
 - **Düzenlenebilir bir prodüksiyon.** Her video sıradan bir klasördür: bir sahne zaman çizelgesi (`videos/main/manifest.json`), bir varlık kaydı, kaynağı belirtilmiş ürün bilgileri ve isteğe bağlı, tasarlanmış bir sayfa. Siz, ajanınız ve tarayıcı tuvali aynı dosyaları düzenlersiniz. Bir satır metni değiştirin, bir görseli başkasıyla değiştirin ya da sahneleri yeniden sıralayın; ardından yeniden render alın.
 
-Kurgu, tasarlanmış hareketli grafikler, altyazılar ve transkripsiyon için **API anahtarı gerekmez**. Görsel, video ve konuşma üretimi isteğe bağlıdır ve **kendi** sağlayıcı hesaplarınızı kullanır. Barındırılan bir arka uç yoktur ve oluşturmanız gereken bir hesap da yoktur.
+Kurgu, tasarlanmış hareketli grafikler, altyazılar ve transkripsiyon için **API anahtarı gerekmez**. Görsel, video ve konuşma üretimi isteğe bağlıdır ve **kendi** sağlayıcı hesaplarınızı kullanır. Araç setinin kendisinde barındırılan bir arka uç yoktur ve hesap gerekmez.
 
 ---
 
@@ -415,6 +417,7 @@ Kaynak koddan kurun: depoyu klonlayın, `pnpm install && pnpm build` komutunu ç
 OrkasVideoStudio, yapay zekâ ekibi masaüstü uygulaması **[Orkas](https://orkas.ai?source=gh-orkas-vs) içindeki yerleşik video ajanı** olarak başladı. Orada uçtan uca kanıtlandı, ardından oradan ayrılarak ajandan bağımsız, MIT lisanslı bu araç setine dönüştürüldü.
 
 - **Orkas içinde**, ayrı bir kurulum gerektirmeyen [yerleşik bir ajan](https://orkas.ai/agents/video-studio/?source=gh-orkas-vs) olarak gelir. Onunla terminal yerine bir masaüstü uygulamasında sohbet edersiniz; üretim, Orkas'ın yerleşik modelleriyle (yeni hesaplar 500 ücretsiz kredi alır) veya kendi anahtarlarınızla çalışabilir. macOS veya Windows için [Orkas'ı indirin](https://orkas.ai/download/?source=gh-orkas-vs).
+- **Web'de**, [VideoStudio](https://orkas.ai/video-studio/?source=gh-orkas-vs) hiçbir şey kurmadan tarayıcınızda çalışır. Bir Orkas hesabıyla oturum açarsınız ve orada video hazırlamak Orkas kredisi kullanır. Orkas'ın barındırdığı bir hizmettir ve `ovs` komutunun yerel olarak açtığı [tarayıcı tuvalinden](#tarayıcıdaki-video-tuvali) ayrıdır.
 - **Diğer her yerde**, yukarıda anlatıldığı gibi kendi kodlama ajanınıza kurarsınız ve aynı temel yetenekleri `ovs` CLI'ı, MCP sunucusu ve tuval üzerinden elde edersiniz. Barındırılan sağlayıcılar, krediler ve sohbet yayınlama gibi Orkas hesap özellikleri bu deponun parçası değildir.
 
 Bağlantılar: **[orkas.ai](https://orkas.ai?source=gh-orkas-vs)** · **[github.com/Orkas-AI](https://github.com/Orkas-AI)** · **[bu depo](https://github.com/Orkas-AI/Orkas-VideoStudio)**

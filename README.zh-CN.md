@@ -4,6 +4,8 @@
 
 **Claude Motion、CapCut 和 Higgsfield 的开源替代方案，由你已经在用的编程智能体驱动。** 采用 MIT 许可证、本地优先，不需要 Claude Team 或 Enterprise 套餐，也不需要订阅视频平台：生成的镜头来自 Seedance、Kling、Veo 等视频模型，使用你自己的 Key。[对比一览 ↓](#对比一览)
 
+**想先试试，又不想安装？** 打开 **[网页版 VideoStudio →](https://orkas.ai/video-studio/?source=gh-orkas-vs)**，在浏览器里就能做视频：描述你想要的视频，或从模板开始，在画布上调整镜头，然后导出 MP4。它在 Orkas 云端运行，需要登录 Orkas 账号，并使用 Orkas 积分。
+
 **比起编程智能体，更想用应用？** OrkasVideoStudio 也是 **[Orkas](https://orkas.ai/?source=gh-orkas-vs)** 内置的视频智能体；Orkas 是一款适用于 macOS 和 Windows 的免费 AI 团队桌面应用。在对话中描述你想要的视频即可；生成可以使用 Orkas 内置模型（新账号赠送 500 积分），也可以使用你自己的 Key。**[下载 Orkas →](https://orkas.ai/download/?source=gh-orkas-vs)** · [两者的关系 ↓](#与-orkas-的关系)
 
 - **桌面客户端安装包** · Orkas (macOS · Windows) — [`.dmg` / `.exe` ↗](https://github.com/Orkas-AI/Orkas/releases)
@@ -24,7 +26,7 @@ OrkasVideoStudio **不是黑盒式的视频智能体**。思考交给你的智�
 - **确定性工具**：`ovs` CLI，以及一个与它一一对应的 MCP 服务器。它们覆盖制作时间线、ffmpeg 剪辑、转写、素材分析，以及通过你自己的服务商账号进行的生成。[HyperFrames](https://github.com/heygen-com/hyperframes) 负责页面渲染和帧捕获；`ffmpeg` 负责剪辑和测量。
 - **可编辑的制作项目**：每个视频都是一个普通文件夹，包含场景时间线（`videos/main/manifest.json`）、素材台账、有出处的产品信息，以及一个可选的设计页面。你、你的智能体和浏览器画布编辑的是同一批文件。改一行文字、换一张图片或调整场景顺序，然后重新渲染即可。
 
-剪辑、设计动态图形、字幕和转写都**不需要 API Key**。图片、视频和语音生成需要你主动开启，并使用**你自己的**服务商账号。没有托管后端，也不需要注册账号。
+剪辑、设计动态图形、字幕和转写都**不需要 API Key**。图片、视频和语音生成需要你主动开启，并使用**你自己的**服务商账号。这套工具本身没有托管后端，也不需要注册账号。
 
 ---
 
@@ -415,6 +417,7 @@ OrkasVideoStudio 免费，采用 MIT 许可证。剪辑、设计动态图形、�
 OrkasVideoStudio 最初是内置于 **[Orkas](https://orkas.ai?source=gh-orkas-vs) 的视频智能体**；Orkas 是一款 AI 团队桌面应用。它先在 Orkas 中经过了端到端的验证，随后被抽离成这个不绑定特定智能体、采用 MIT 许可证的工具包。
 
 - **在 Orkas 中**，它作为[内置智能体](https://orkas.ai/agents/video-studio/?source=gh-orkas-vs)提供，无需单独安装。你在桌面应用里而不是终端里与它对话，生成可以使用 Orkas 内置模型（新账号赠送 500 积分），也可以使用你自己的 Key。可[下载 Orkas](https://orkas.ai/download/?source=gh-orkas-vs) 的 macOS 或 Windows 版。
+- **在网页上**，[VideoStudio](https://orkas.ai/video-studio/?source=gh-orkas-vs) 直接在浏览器中运行，无需安装。登录 Orkas 账号即可使用，制作视频会消耗 Orkas 积分。它是 Orkas 的托管服务，与 `ovs` 在本地打开的[浏览器画布](#浏览器视频画布)相互独立。
 - **在其他任何地方**，你可以按上文说明把它安装到你自己的编程智能体中，通过 `ovs` CLI、MCP 服务器和画布获得同样的核心能力。Orkas 的账号功能，例如托管服务商、积分和对话发布，不包含在本仓库中。
 
 链接：**[orkas.ai](https://orkas.ai?source=gh-orkas-vs)** · **[github.com/Orkas-AI](https://github.com/Orkas-AI)** · **[本仓库](https://github.com/Orkas-AI/Orkas-VideoStudio)**

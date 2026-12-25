@@ -4,6 +4,8 @@
 
 **Claude Motion、CapCut、Higgsfield のオープンソース代替。すでにお使いのコーディングエージェントで動かせます。** MIT ライセンスかつローカルファーストで、Claude の Team プランや Enterprise プランも、動画プラットフォームのサブスクリプションも必要ありません。生成するショットは、自分のキーで Seedance、Kling、Veo などの動画モデルを使って作ります。[比較を見る ↓](#比較)
 
+**インストールせずに試してみたいですか？** **[Web 版 VideoStudio →](https://orkas.ai/video-studio/?source=gh-orkas-vs)** なら、ブラウザで動画を作れます。作りたい動画を説明するかテンプレートから始め、キャンバスでショットを調整して、MP4 を書き出します。Orkas のクラウドで動作するため、Orkas アカウントが必要で、Orkas のクレジットを使用します。
+
 **コーディングエージェントではなくアプリで使いたいですか？** OrkasVideoStudio は、macOS と Windows 向けの無料の AI チーム・デスクトップアプリ **[Orkas](https://orkas.ai/?source=gh-orkas-vs)** に内蔵された動画エージェントでもあります。チャットで動画の内容を伝えると、生成は Orkas の内蔵モデル（新規アカウントには 500 クレジットが無料で付与されます）または自分のキーで実行されます。**[Orkas をダウンロード →](https://orkas.ai/download/?source=gh-orkas-vs)** · [両者の関係 ↓](#orkas-との関係)
 
 - **デスクトップ版インストーラー** · Orkas (macOS · Windows) — [`.dmg` / `.exe` ↗](https://github.com/Orkas-AI/Orkas/releases)
@@ -24,7 +26,7 @@ OrkasVideoStudio は**ブラックボックスの動画エージェントでは�
 - **決定論的なツール**：`ovs` CLI と、それと同じ機能を持つ MCP サーバーです。制作タイムライン、ffmpeg による編集、文字起こし、映像素材の分析、自分のプロバイダーアカウントを通じた生成を扱います。ページのレンダリングとフレームキャプチャは [HyperFrames](https://github.com/heygen-com/hyperframes) が、編集と計測は `ffmpeg` が担います。
 - **編集できる制作物**：各動画は普通のフォルダーで、シーンタイムライン（`videos/main/manifest.json`）、アセット台帳、出典付きの製品情報、オプションのデザイン済みページが入っています。あなたもエージェントもブラウザのキャンバスも、同じファイルを編集します。テキストを 1 行変える、画像を差し替える、シーンを並べ替えるといった変更をしたら、再レンダリングするだけです。
 
-編集、デザインされたモーショングラフィックス、字幕、文字起こしには **API キーは不要**です。画像・動画・音声の生成はオプトインで、**自分の**プロバイダーアカウントを使います。ホスト型のバックエンドはなく、アカウントを作成する必要もありません。
+編集、デザインされたモーショングラフィックス、字幕、文字起こしには **API キーは不要**です。画像・動画・音声の生成はオプトインで、**自分の**プロバイダーアカウントを使います。このツールキット自体にはホスト型のバックエンドはなく、アカウントも必要ありません。
 
 ---
 
@@ -415,6 +417,7 @@ OrkasVideoStudio は無料で、MIT ライセンスです。編集、デザイ�
 OrkasVideoStudio は、AI チーム・デスクトップアプリである **[Orkas](https://orkas.ai?source=gh-orkas-vs) の内蔵動画エージェント**として始まりました。そこでエンドツーエンドで実績を積んだのち、エージェントに依存しない MIT ライセンスのこのツールキットとして切り出されました。
 
 - **Orkas の中では**、[内蔵エージェント](https://orkas.ai/agents/video-studio/?source=gh-orkas-vs)として提供され、別途インストールする必要はありません。ターミナルではなくデスクトップアプリでチャットし、生成は Orkas の内蔵モデル（新規アカウントには 500 クレジットが無料で付与されます）または自分のキーで実行できます。macOS 版または Windows 版の [Orkas をダウンロード](https://orkas.ai/download/?source=gh-orkas-vs)してください。
+- **Web では**、[VideoStudio](https://orkas.ai/video-studio/?source=gh-orkas-vs) がブラウザで動作し、インストールは不要です。Orkas アカウントでサインインし、動画の制作には Orkas のクレジットを使用します。これは Orkas のホスト型サービスで、`ovs` がローカルで開く[ブラウザのキャンバス](#ブラウザの動画キャンバス)とは別のものです。
 - **それ以外の環境では**、上記の手順で自分のコーディングエージェントにインストールし、`ovs` CLI、MCP サーバー、キャンバスを通じて同じコア機能を利用できます。ホスト型プロバイダー、クレジット、チャットへの公開といった Orkas アカウントの機能は、このリポジトリには含まれていません。
 
 リンク：**[orkas.ai](https://orkas.ai?source=gh-orkas-vs)** · **[github.com/Orkas-AI](https://github.com/Orkas-AI)** · **[このリポジトリ](https://github.com/Orkas-AI/Orkas-VideoStudio)**

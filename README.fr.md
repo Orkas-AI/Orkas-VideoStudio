@@ -4,6 +4,8 @@
 
 **Une alternative open source à Claude Motion, CapCut et Higgsfield, pilotée par l'agent de codage que vous utilisez déjà.** Sous licence MIT et conçue pour privilégier le local, sans offre Claude Team ou Enterprise ni abonnement à une plateforme vidéo : les plans générés proviennent de Seedance, Kling, Veo et d'autres modèles vidéo, avec vos propres clés. [Comparaison ↓](#comparaison)
 
+**Envie d'essayer sans rien installer ?** Créez une vidéo dans votre navigateur avec **[VideoStudio sur le web →](https://orkas.ai/video-studio/?source=gh-orkas-vs)**. Décrivez la vidéo ou partez d'un modèle, ajustez les plans dans un canevas, puis exportez un MP4. Le service fonctionne dans le cloud d'Orkas : il faut donc un compte Orkas, et il utilise des crédits Orkas.
+
 **Vous préférez une application à un agent de codage ?** OrkasVideoStudio est aussi l'agent vidéo intégré d'**[Orkas](https://orkas.ai/?source=gh-orkas-vs)**, l'application de bureau gratuite avec une équipe IA, pour macOS et Windows. Décrivez la vidéo dans la conversation ; la génération s'appuie sur les modèles intégrés d'Orkas (les nouveaux comptes reçoivent 500 crédits gratuits) ou sur vos propres clés. **[Télécharger Orkas →](https://orkas.ai/download/?source=gh-orkas-vs)** · [Comment les deux s'articulent ↓](#relation-avec-orkas)
 
 - **Programme d’installation** · Orkas (macOS · Windows) — [`.dmg` / `.exe` ↗](https://github.com/Orkas-AI/Orkas/releases)
@@ -24,7 +26,7 @@ OrkasVideoStudio n'est **pas un agent vidéo boîte noire**. C'est votre agent q
 - **Des outils déterministes.** La CLI `ovs` et un serveur MCP qui en est le miroir. Ils couvrent la timeline de production, le montage avec ffmpeg, la transcription, l'analyse des séquences et la génération via vos propres comptes de fournisseurs. [HyperFrames](https://github.com/heygen-com/hyperframes) se charge du rendu des pages et de la capture des images ; `ffmpeg`, du montage et des mesures.
 - **Une production modifiable.** Chaque vidéo est un simple dossier : une timeline de scènes (`videos/main/manifest.json`), un registre des ressources, des données produit sourcées et, en option, une page conçue. Vous, votre agent et le canevas du navigateur modifiez tous les mêmes fichiers. Changez une ligne de texte, remplacez une image ou réordonnez les scènes, puis relancez le rendu.
 
-Le montage, le motion design, les sous-titres et la transcription ne nécessitent **aucune clé API**. La génération d'images, de vidéos et de parole est facultative, s'active explicitement et utilise **vos propres** comptes de fournisseurs. Il n'y a ni backend hébergé ni compte à créer.
+Le montage, le motion design, les sous-titres et la transcription ne nécessitent **aucune clé API**. La génération d'images, de vidéos et de parole est facultative, s'active explicitement et utilise **vos propres** comptes de fournisseurs. La boîte à outils elle-même n'a pas de backend hébergé et ne demande aucun compte.
 
 ---
 
@@ -415,6 +417,7 @@ Installez-le depuis les sources : clonez le dépôt, exécutez `pnpm install && 
 OrkasVideoStudio est né comme **agent vidéo intégré d'[Orkas](https://orkas.ai?source=gh-orkas-vs)**, l'application de bureau avec une équipe IA. Il y a été éprouvé de bout en bout, puis extrait dans cette boîte à outils sous licence MIT, indépendante de l'agent utilisé.
 
 - **Dans Orkas**, il est fourni comme [agent intégré](https://orkas.ai/agents/video-studio/?source=gh-orkas-vs), sans installation séparée. Vous discutez avec lui dans une application de bureau plutôt que dans un terminal, et la génération peut s'appuyer sur les modèles intégrés d'Orkas (les nouveaux comptes reçoivent 500 crédits gratuits) ou sur vos propres clés. [Téléchargez Orkas](https://orkas.ai/download/?source=gh-orkas-vs) pour macOS ou Windows.
+- **Sur le web**, [VideoStudio](https://orkas.ai/video-studio/?source=gh-orkas-vs) fonctionne dans votre navigateur, sans rien installer. Vous vous connectez avec un compte Orkas, et la création de vidéos y utilise des crédits Orkas. C'est un service hébergé par Orkas, distinct du [canevas dans le navigateur](#canevas-vidéo-dans-le-navigateur) que `ovs` ouvre en local.
 - **Partout ailleurs**, vous l'installez dans votre propre agent de codage comme décrit ci-dessus et obtenez les mêmes capacités essentielles via la CLI `ovs`, le serveur MCP et le canevas. Les fonctionnalités liées au compte Orkas, comme les fournisseurs hébergés, les crédits et la publication depuis la conversation, ne font pas partie de ce dépôt.
 
 Liens : **[orkas.ai](https://orkas.ai?source=gh-orkas-vs)** · **[github.com/Orkas-AI](https://github.com/Orkas-AI)** · **[ce dépôt](https://github.com/Orkas-AI/Orkas-VideoStudio)**

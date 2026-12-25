@@ -4,6 +4,8 @@
 
 **Alternatif sumber terbuka untuk Claude Motion, CapCut, dan Higgsfield, yang dikendalikan oleh agen pemrograman yang sudah Anda gunakan.** Berlisensi MIT dan mengutamakan lokal, tanpa perlu paket Claude Team atau Enterprise dan tanpa langganan platform video: cuplikan buatan AI berasal dari Seedance, Kling, Veo, dan model video lain dengan kunci Anda sendiri. [Lihat perbandingannya ↓](#perbandingan)
 
+**Ingin mencobanya tanpa menginstal apa pun?** Buat video di browser dengan **[VideoStudio versi web →](https://orkas.ai/video-studio/?source=gh-orkas-vs)**. Jelaskan videonya atau mulai dari templat, sesuaikan cuplikan di kanvas, lalu ekspor MP4. Layanan ini berjalan di cloud Orkas, jadi memerlukan akun Orkas dan memakai kredit Orkas.
+
 **Lebih suka aplikasi daripada agen pemrograman?** OrkasVideoStudio juga merupakan agen video bawaan di **[Orkas](https://orkas.ai/?source=gh-orkas-vs)**, aplikasi desktop tim AI gratis untuk macOS dan Windows. Jelaskan videonya di obrolan; pembuatan konten berjalan dengan model bawaan Orkas (akun baru mendapat 500 kredit gratis) atau dengan kunci Anda sendiri. **[Unduh Orkas →](https://orkas.ai/download/?source=gh-orkas-vs)** · [Hubungan keduanya ↓](#hubungan-dengan-orkas)
 
 - **Penginstal desktop** · Orkas (macOS · Windows) — [`.dmg` / `.exe` ↗](https://github.com/Orkas-AI/Orkas/releases)
@@ -24,7 +26,7 @@ OrkasVideoStudio **bukan agen video kotak hitam**. Agen Anda yang berpikir. Proy
 - **Alat deterministik.** CLI `ovs` dan server MCP yang mencerminkannya. Keduanya mencakup timeline produksi, penyuntingan dengan ffmpeg, transkripsi, analisis rekaman, dan pembuatan konten melalui akun penyedia Anda sendiri. [HyperFrames](https://github.com/heygen-com/hyperframes) menangani perenderan halaman dan pengambilan frame; `ffmpeg` menangani penyuntingan dan pengukuran.
 - **Produksi yang dapat diedit.** Setiap video adalah folder biasa: timeline adegan (`videos/main/manifest.json`), daftar aset, fakta produk beserta sumbernya, dan halaman rancangan opsional. Anda, agen Anda, dan kanvas browser semuanya mengedit file yang sama. Ubah satu baris teks, ganti gambar, atau susun ulang adegan, lalu render ulang.
 
-Penyuntingan, motion graphic rancangan, caption, dan transkripsi **tidak memerlukan kunci API**. Pembuatan gambar, video, dan suara ucapan hanya berjalan jika Anda mengaktifkannya dan menggunakan akun penyedia **milik Anda sendiri**. Tidak ada backend yang di-hosting dan tidak ada akun yang perlu dibuat.
+Penyuntingan, motion graphic rancangan, caption, dan transkripsi **tidak memerlukan kunci API**. Pembuatan gambar, video, dan suara ucapan hanya berjalan jika Anda mengaktifkannya dan menggunakan akun penyedia **milik Anda sendiri**. Toolkit ini sendiri tidak memiliki backend yang di-hosting dan tidak memerlukan akun.
 
 ---
 
@@ -415,6 +417,7 @@ Instal dari kode sumber: kloning repositorinya, jalankan `pnpm install && pnpm b
 OrkasVideoStudio berawal sebagai **agen video bawaan di [Orkas](https://orkas.ai?source=gh-orkas-vs)**, aplikasi desktop tim AI. Di sana ia teruji secara menyeluruh, lalu diekstrak menjadi toolkit berlisensi MIT ini yang tidak terikat pada agen tertentu.
 
 - **Di dalam Orkas**, ia hadir sebagai [agen bawaan](https://orkas.ai/agents/video-studio/?source=gh-orkas-vs) tanpa instalasi terpisah. Anda mengobrol dengannya di aplikasi desktop alih-alih terminal, dan pembuatan konten dapat berjalan dengan model bawaan Orkas (akun baru mendapat 500 kredit gratis) atau dengan kunci Anda sendiri. [Unduh Orkas](https://orkas.ai/download/?source=gh-orkas-vs) untuk macOS atau Windows.
+- **Di web**, [VideoStudio](https://orkas.ai/video-studio/?source=gh-orkas-vs) berjalan di browser Anda tanpa perlu menginstal apa pun. Anda masuk dengan akun Orkas, dan pembuatan video di sana memakai kredit Orkas. Ini adalah layanan yang di-hosting Orkas, terpisah dari [kanvas di browser](#kanvas-video-di-browser) lokal yang dibuka `ovs`.
 - **Di tempat lain**, Anda menginstalnya ke agen pemrograman Anda sendiri seperti dijelaskan di atas dan mendapatkan kemampuan inti yang sama melalui CLI `ovs`, server MCP, dan kanvas. Fitur akun Orkas, seperti penyedia yang di-hosting, kredit, dan publikasi obrolan, bukan bagian dari repositori ini.
 
 Tautan: **[orkas.ai](https://orkas.ai?source=gh-orkas-vs)** · **[github.com/Orkas-AI](https://github.com/Orkas-AI)** · **[repositori ini](https://github.com/Orkas-AI/Orkas-VideoStudio)**

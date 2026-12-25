@@ -4,6 +4,8 @@
 
 **Một lựa chọn thay thế mã nguồn mở cho Claude Motion, CapCut và Higgsfield, do chính tác tử lập trình bạn đang dùng điều khiển.** Giấy phép MIT và ưu tiên cục bộ, không cần gói Claude Team hay Enterprise và không cần thuê bao nền tảng video: các cảnh quay do AI tạo đến từ Seedance, Kling, Veo và các mô hình video khác, dùng khóa của riêng bạn. [Xem so sánh ↓](#so-sánh)
 
+**Muốn dùng thử mà không cần cài đặt gì?** Làm video ngay trong trình duyệt với **[VideoStudio trên web →](https://orkas.ai/video-studio/?source=gh-orkas-vs)**. Hãy mô tả video hoặc bắt đầu từ một mẫu, chỉnh các cảnh quay trên bảng vẽ rồi xuất MP4. Dịch vụ chạy trên đám mây của Orkas nên cần tài khoản Orkas và dùng tín dụng Orkas.
+
 **Thích dùng ứng dụng hơn tác tử lập trình?** OrkasVideoStudio cũng là tác tử video tích hợp sẵn trong **[Orkas](https://orkas.ai/?source=gh-orkas-vs)**, ứng dụng desktop đội ngũ AI miễn phí cho macOS và Windows. Hãy mô tả video trong cuộc trò chuyện; việc tạo nội dung chạy trên các mô hình tích hợp sẵn của Orkas (tài khoản mới nhận 500 tín dụng miễn phí) hoặc trên khóa của riêng bạn. **[Tải Orkas →](https://orkas.ai/download/?source=gh-orkas-vs)** · [Quan hệ giữa hai sản phẩm ↓](#quan-hệ-với-orkas)
 
 - **Bộ cài ứng dụng máy tính** · Orkas (macOS · Windows) — [`.dmg` / `.exe` ↗](https://github.com/Orkas-AI/Orkas/releases)
@@ -24,7 +26,7 @@ OrkasVideoStudio **không phải là một tác tử video hộp đen**. Tác t�
 - **Công cụ tất định.** CLI `ovs` và một máy chủ MCP phản chiếu nó. Chúng bao gồm dòng thời gian sản xuất, biên tập bằng ffmpeg, chép lời, phân tích tư liệu quay và tạo nội dung qua tài khoản nhà cung cấp của riêng bạn. [HyperFrames](https://github.com/heygen-com/hyperframes) đảm nhận việc kết xuất trang và chụp khung hình; `ffmpeg` đảm nhận việc biên tập và đo lường.
 - **Một dự án sản xuất có thể chỉnh sửa.** Mỗi video là một thư mục thông thường: dòng thời gian phân cảnh (`videos/main/manifest.json`), sổ ghi tư liệu, thông tin sản phẩm có dẫn nguồn và một trang thiết kế tùy chọn. Bạn, tác tử của bạn và bảng vẽ trong trình duyệt đều chỉnh sửa cùng các tệp đó. Đổi một dòng chữ, thay một hình ảnh hoặc sắp xếp lại các phân cảnh, rồi kết xuất lại.
 
-Biên tập, motion graphic được thiết kế, phụ đề và chép lời **không cần khóa API**. Việc tạo hình ảnh, video và giọng nói chỉ chạy khi bạn chủ động bật và dùng tài khoản nhà cung cấp **của riêng bạn**. Không có backend lưu trữ trên đám mây và không cần tạo tài khoản.
+Biên tập, motion graphic được thiết kế, phụ đề và chép lời **không cần khóa API**. Việc tạo hình ảnh, video và giọng nói chỉ chạy khi bạn chủ động bật và dùng tài khoản nhà cung cấp **của riêng bạn**. Bản thân bộ công cụ không có backend lưu trữ trên đám mây và không cần tài khoản.
 
 ---
 
@@ -415,6 +417,7 @@ Cài đặt từ mã nguồn: clone kho mã, chạy `pnpm install && pnpm build`
 OrkasVideoStudio khởi đầu là **tác tử video tích hợp sẵn trong [Orkas](https://orkas.ai?source=gh-orkas-vs)**, ứng dụng desktop đội ngũ AI. Nó đã được kiểm chứng trọn vẹn từ đầu đến cuối ở đó, rồi được tách ra thành bộ công cụ giấy phép MIT này, không phụ thuộc vào tác tử cụ thể nào.
 
 - **Bên trong Orkas**, nó có sẵn dưới dạng một [tác tử tích hợp sẵn](https://orkas.ai/agents/video-studio/?source=gh-orkas-vs) mà không cần cài đặt riêng. Bạn trò chuyện với nó trong một ứng dụng desktop thay vì terminal, và việc tạo nội dung có thể chạy trên các mô hình tích hợp sẵn của Orkas (tài khoản mới nhận 500 tín dụng miễn phí) hoặc trên khóa của riêng bạn. [Tải Orkas](https://orkas.ai/download/?source=gh-orkas-vs) cho macOS hoặc Windows.
+- **Trên web**, [VideoStudio](https://orkas.ai/video-studio/?source=gh-orkas-vs) chạy trong trình duyệt của bạn mà không cần cài đặt gì. Bạn đăng nhập bằng tài khoản Orkas, và việc làm video ở đó dùng tín dụng Orkas. Đây là dịch vụ do Orkas lưu trữ, tách biệt với [bảng vẽ trên trình duyệt](#bảng-vẽ-video-trên-trình-duyệt) cục bộ mà `ovs` mở ra.
 - **Ở mọi nơi khác**, bạn cài nó vào tác tử lập trình của riêng mình như mô tả ở trên và nhận được cùng các khả năng cốt lõi qua CLI `ovs`, máy chủ MCP và bảng vẽ. Các tính năng tài khoản Orkas, như nhà cung cấp được lưu trữ sẵn, tín dụng và xuất bản cuộc trò chuyện, không thuộc kho mã này.
 
 Liên kết: **[orkas.ai](https://orkas.ai?source=gh-orkas-vs)** · **[github.com/Orkas-AI](https://github.com/Orkas-AI)** · **[kho mã này](https://github.com/Orkas-AI/Orkas-VideoStudio)**

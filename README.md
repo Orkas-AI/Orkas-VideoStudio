@@ -12,6 +12,11 @@ and no video-platform subscription needed: generated shots come from Seedance, K
 other video models on your own keys.
 [How it compares ↓](#how-it-compares)
 
+**Want to try it without installing anything?** Make a video in your browser with
+**[VideoStudio on the web →](https://orkas.ai/video-studio/?source=gh-orkas-vs)**. Describe the
+video or start from a template, adjust shots on a canvas and export an MP4. It runs in Orkas's
+cloud, so it needs an Orkas account and uses Orkas credits.
+
 **Prefer an app to a coding agent?** OrkasVideoStudio is also the built-in video agent in
 **[Orkas](https://orkas.ai/?source=gh-orkas-vs)**, the free AI-team desktop app for macOS and
 Windows. Describe the video in chat; generation runs on Orkas's built-in models (new accounts
@@ -50,8 +55,8 @@ project gives it the parts it can't improvise:
   line of text, swap a picture or reorder scenes, then re-render.
 
 Editing, designed motion graphics, captions and transcription need **no API keys**. Image,
-video and speech generation are opt-in and use **your own** provider accounts. There is no
-hosted backend and no account to create.
+video and speech generation are opt-in and use **your own** provider accounts. The toolkit
+itself has no hosted backend and needs no account.
 
 ---
 
@@ -640,6 +645,10 @@ agent-agnostic, MIT-licensed toolkit.
   with no separate install. You chat with it in a desktop app instead of a terminal, and
   generation can run on Orkas's built-in models (new accounts get 500 free credits) or on your
   own keys. [Download Orkas](https://orkas.ai/download/?source=gh-orkas-vs) for macOS or Windows.
+- **On the web**, [VideoStudio](https://orkas.ai/video-studio/?source=gh-orkas-vs) runs in your
+  browser with nothing to install. You sign in with an Orkas account, and making videos there
+  uses Orkas credits. It is a hosted Orkas service, separate from the local
+  [browser canvas](#browser-video-canvas) that `ovs` opens.
 - **Everywhere else**, you install it into your own coding agent as described above and get
   the same core capabilities through the `ovs` CLI, the MCP server and the canvas. Orkas
   account features, such as hosted providers, credits and chat publishing, are not part of

@@ -4,6 +4,8 @@
 
 **Claude Motion, CapCut, Higgsfield의 오픈소스 대안으로, 이미 쓰고 있는 코딩 에이전트로 구동합니다.** MIT 라이선스이고 로컬 우선이며, Claude Team이나 Enterprise 플랜도, 동영상 플랫폼 구독도 필요 없습니다. 생성 샷은 자신의 키로 Seedance, Kling, Veo 등의 동영상 모델을 사용해 만듭니다. [비교 보기 ↓](#비교)
 
+**설치하지 않고 먼저 써 보고 싶으신가요?** **[웹용 VideoStudio →](https://orkas.ai/video-studio/?source=gh-orkas-vs)** 에서는 브라우저로 동영상을 만들 수 있습니다. 원하는 동영상을 설명하거나 템플릿으로 시작하고, 캔버스에서 샷을 조정한 뒤 MP4로 내보내세요. Orkas 클라우드에서 실행되므로 Orkas 계정이 필요하고 Orkas 크레딧을 사용합니다.
+
 **코딩 에이전트 대신 앱으로 쓰고 싶으신가요?** OrkasVideoStudio는 macOS와 Windows용 무료 AI 팀 데스크톱 앱인 [**Orkas**](https://orkas.ai/?source=gh-orkas-vs)에 기본 탑재된 동영상 에이전트이기도 합니다. 채팅으로 원하는 동영상을 설명하면, 생성은 Orkas 내장 모델(신규 계정에는 500 크레딧이 무료로 제공됩니다)이나 자신의 키로 실행됩니다. **[Orkas 다운로드 →](https://orkas.ai/download/?source=gh-orkas-vs)** · [둘의 관계 ↓](#orkas와의-관계)
 
 - **데스크톱 설치 파일** · Orkas (macOS · Windows) — [`.dmg` / `.exe` ↗](https://github.com/Orkas-AI/Orkas/releases)
@@ -24,7 +26,7 @@ OrkasVideoStudio는 **블랙박스 동영상 에이전트가 아닙니다**. 생
 - **결정론적 도구.** `ovs` CLI와 이를 그대로 미러링하는 MCP 서버입니다. 제작 타임라인, ffmpeg 편집, 전사, 영상 소스 분석, 자신의 제공업체 계정을 통한 생성을 다룹니다. 페이지 렌더링과 프레임 캡처는 [HyperFrames](https://github.com/heygen-com/hyperframes)가 맡고, 편집과 측정은 `ffmpeg` 담당입니다.
 - **편집 가능한 제작물.** 각 동영상은 평범한 폴더입니다. 장면 타임라인(`videos/main/manifest.json`), 에셋 대장, 출처가 기록된 제품 정보, 선택 사항인 디자인 페이지가 들어 있습니다. 사용자와 에이전트, 브라우저 캔버스가 모두 같은 파일을 편집합니다. 텍스트 한 줄을 바꾸거나 그림을 교체하거나 장면 순서를 바꾼 뒤 다시 렌더링하면 됩니다.
 
-편집, 디자인된 모션 그래픽, 자막, 전사에는 **API 키가 필요 없습니다**. 이미지, 동영상, 음성 생성은 직접 켜야 하는 선택 기능이며 **자신의** 제공업체 계정을 사용합니다. 호스팅되는 백엔드가 없고, 만들어야 할 계정도 없습니다.
+편집, 디자인된 모션 그래픽, 자막, 전사에는 **API 키가 필요 없습니다**. 이미지, 동영상, 음성 생성은 직접 켜야 하는 선택 기능이며 **자신의** 제공업체 계정을 사용합니다. 이 툴킷 자체에는 호스팅되는 백엔드가 없고 계정도 필요 없습니다.
 
 ---
 
@@ -415,6 +417,7 @@ OrkasVideoStudio는 무료이며 MIT 라이선스입니다. 편집, 디자인된
 OrkasVideoStudio는 AI 팀 데스크톱 앱인 **[Orkas](https://orkas.ai?source=gh-orkas-vs)의 기본 탑재 동영상 에이전트**로 시작했습니다. 그곳에서 처음부터 끝까지 검증된 뒤, 특정 에이전트에 얽매이지 않는 MIT 라이선스의 이 툴킷으로 분리되었습니다.
 
 - **Orkas 안에서는** 별도 설치 없이 [기본 제공 에이전트](https://orkas.ai/agents/video-studio/?source=gh-orkas-vs)로 제공됩니다. 터미널 대신 데스크톱 앱에서 대화하며, 생성은 Orkas 내장 모델(신규 계정에는 500 크레딧이 무료로 제공됩니다)이나 자신의 키로 실행할 수 있습니다. macOS 또는 Windows용 [Orkas를 다운로드](https://orkas.ai/download/?source=gh-orkas-vs)하세요.
+- **웹에서는** [VideoStudio](https://orkas.ai/video-studio/?source=gh-orkas-vs)가 브라우저에서 실행되어 설치할 필요가 없습니다. Orkas 계정으로 로그인하며, 동영상을 만들 때 Orkas 크레딧을 사용합니다. Orkas가 호스팅하는 서비스로, `ovs`가 로컬에서 여는 [브라우저 캔버스](#브라우저-동영상-캔버스)와는 별개입니다.
 - **그 밖의 환경에서는** 위에서 설명한 대로 내 코딩 에이전트에 설치하고, `ovs` CLI, MCP 서버, 캔버스를 통해 같은 핵심 기능을 사용할 수 있습니다. 호스팅 제공업체, 크레딧, 채팅 게시 같은 Orkas 계정 기능은 이 저장소에 포함되지 않습니다.
 
 링크: **[orkas.ai](https://orkas.ai?source=gh-orkas-vs)** · **[github.com/Orkas-AI](https://github.com/Orkas-AI)** · **[이 저장소](https://github.com/Orkas-AI/Orkas-VideoStudio)**
