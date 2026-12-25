@@ -62,6 +62,14 @@ describe('checkPlanVideoProvider', () => {
     expect(durIssues.map((i) => i.path)).toContain('segments[0].spec.generation_duration_sec');
   });
 
+  it('enforces ImagineArt generate-only operation and 2-45s durations', () => {
+    const IA: OvsConfig = { video: { provider: 'imagineart', api_key: 'iak' } };
+    expect(checkPlanVideoProvider(generatePlan({ ratio: '21:9', generation_duration_sec: 15 }), IA)).toEqual([]);
+    expect(paths(checkPlanVideoProvider(generatePlan({ operation: 'edit' }), IA))).toEqual(['segments[0].spec.operation']);
+    const durIssues = checkPlanVideoProvider(generatePlan({ generation_duration_sec: 46 }), IA);
+    expect(durIssues.map((i) => i.path)).toContain('segments[0].spec.generation_duration_sec');
+  });
+
   it('ignores image generation and plans without video generation', () => {
     expect(checkPlanVideoProvider(generatePlan({ media_kind: 'image', ratio: '4:3' }), MUAPI)).toEqual([]);
     const compose = { segments: [{ id: 'c', order: 1, layer: 'primary', source: 'compose', spec: { kind: 'title-card' } }] };

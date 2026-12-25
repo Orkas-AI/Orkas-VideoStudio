@@ -313,8 +313,8 @@ Cấu hình nhà cung cấp trong `~/.config/orkas-video-studio/config.json` (ho
 | Khả năng | Giá trị `provider` | Biến môi trường |
 |---|---|---|
 | Giọng nói (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| Hình ảnh (`ovs image`) | `openai` (mọi endpoint tương thích OpenAI, bao gồm Seedream), `gemini`, `minimax`, `openrouter`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Hình ảnh (`ovs image`) | `openai` (mọi endpoint tương thích OpenAI, bao gồm Seedream), `gemini`, `minimax`, `openrouter`, `imagineart`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `imagineart`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 Để dùng API công khai của Orkas, chọn `orkas` trong `image.provider` hoặc `video.provider` và đặt `ORKAS_API_KEY`. Với video, lấy báo giá bằng `ovs video --quote`. Sau khi chi phí được duyệt, tạo video với cùng mô hình, cùng thiết lập và `--quote-id`.
 
@@ -336,6 +336,7 @@ Một số nhà cung cấp cần thêm vài cài đặt:
 - **Giọng nói qua WebSocket** chỉ đi qua `tts.proxy_url` khi bạn cấu hình nó.
 - **Tham chiếu video** được truyền dưới dạng URL ảnh hoặc video công khai. Số lượng được hỗ trợ và việc hỗ trợ khung đầu/cuối khác nhau tùy mô hình.
 - **[MuAPI](https://muapi.ai)** (video) và **[OpenRouter](https://openrouter.ai)** (hình ảnh và video) chỉ được dùng khi bạn chọn `muapi` hoặc `openrouter` làm nhà cung cấp; chỉ có khóa thôi thì không bao giờ tự chọn chúng. Khóa, mô hình mặc định và giới hạn nằm trong [chi tiết nhà cung cấp](./docs/providers.md) (tiếng Anh).
+- **[ImagineArt](https://platform.imagine.art)** phải được chọn rõ ràng bằng `image.provider: "imagineart"` và/hoặc `video.provider: "imagineart"`. Khi được chọn, `IMAGINE_API_KEY` được ưu tiên hơn `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`; riêng khóa không bao giờ tự chọn ImagineArt. Việc tạo là bất đồng bộ: hình ảnh gửi tới `POST {base}/image/generate` (mô hình mặc định `imagineart-2.0`, hoặc `imagineart-2.0-edit` khi có hình tham chiếu) và video tới `POST {base}/video/generate` (mặc định `seedance-2.0`, với các biến thể `-frames` / `-references` được chọn khi bạn truyền khung hình hoặc tham chiếu), rồi thăm dò `GET {base}/generations/{id}/status`. Các yêu cầu được xây dựng từ danh mục trực tiếp `GET {base}/models`, vì vậy mỗi mô hình chỉ nhận các đầu vào mà nó khai báo. Hình tham chiếu cục bộ được tải lên trước dưới dạng tài sản ImagineArt, vì đầu vào URL của nó phải là https công khai. URL cơ sở là `https://api.imagine.art/v1`.
 
 Danh mục mô hình của nhà cung cấp mô tả quy ước API của từng nhà cung cấp. Chúng không đảm bảo tình trạng khả dụng hay giá cả tại thời điểm thực tế.
 

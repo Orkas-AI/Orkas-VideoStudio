@@ -313,8 +313,8 @@ ovs studio --production ./lamp-ad --agent claude    # canvas with its own Claude
 | Возможность | Значения `provider` | Переменные окружения |
 |---|---|---|
 | Речь (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| Изображения (`ovs image`) | `openai` (любой эндпоинт, совместимый с OpenAI, включая Seedream), `gemini`, `minimax`, `openrouter`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| Видео (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Изображения (`ovs image`) | `openai` (любой эндпоинт, совместимый с OpenAI, включая Seedream), `gemini`, `minimax`, `openrouter`, `imagineart`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Видео (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `imagineart`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 Для публичного API Orkas выберите `orkas` в `image.provider` или `video.provider` и задайте `ORKAS_API_KEY`. Для видео запросите оценку командой `ovs video --quote`. После подтверждения стоимости используйте ту же модель и параметры вместе с `--quote-id`.
 
@@ -336,6 +336,7 @@ ovs video-params --request '{"duration":5,"ratio":"9:16"}' # what that request w
 - **Речь через WebSocket** идёт через `tts.proxy_url`, только если вы его настроили.
 - **Видеореференсы** передаются как публичные URL изображений или видео. Поддерживаемое количество и поддержка первого/последнего кадра зависят от модели.
 - **[MuAPI](https://muapi.ai)** (видео) и **[OpenRouter](https://openrouter.ai)** (изображения и видео) используются, только если вы выбрали провайдера `muapi` или `openrouter`; сам по себе ключ их не включает. Ключи, модели по умолчанию и ограничения описаны в [сведениях о провайдерах](./docs/providers.md) (на английском).
+- **[ImagineArt](https://platform.imagine.art)** нужно выбирать явно через `image.provider: "imagineart"` и/или `video.provider: "imagineart"`. Когда он выбран, `IMAGINE_API_KEY` имеет приоритет над `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`; сам по себе ключ никогда не выбирает ImagineArt. Генерация асинхронна: изображения идут в `POST {base}/image/generate` (модель по умолчанию `imagineart-2.0`, а с референсными изображениями — `imagineart-2.0-edit`), видео — в `POST {base}/video/generate` (по умолчанию `seedance-2.0`, а при передаче кадров или референсов выбираются его варианты `-frames` / `-references`), затем опрашивается `GET {base}/generations/{id}/status`. Запросы строятся по живому каталогу `GET {base}/models`, поэтому каждая модель получает только те входные данные, которые она объявляет. Локальные референсные изображения сначала загружаются как ассеты ImagineArt, потому что его URL-входы должны быть публичными https. Базовый URL — `https://api.imagine.art/v1`.
 
 Каталоги моделей провайдеров описывают контракт API каждого провайдера. Они не гарантируют фактическую доступность или цены.
 

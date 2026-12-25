@@ -313,8 +313,8 @@ ovs studio --production ./lamp-ad --agent claude    # canvas with its own Claude
 | القدرة | قيم `provider` | متغيرات البيئة |
 |---|---|---|
 | الكلام (`ovs speak`) | `openai`، `openai-compatible`، `doubao`، `minimax`، `aliyun` (Qwen / CosyVoice)، `google`، `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| الصور (`ovs image`) | `openai` (أي نقطة نهاية متوافقة مع OpenAI، بما فيها Seedream)، `gemini`، `minimax`، `openrouter`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| الفيديو (`ovs video`) | `doubao` (Seedance)، `minimax`، `vidu`، `kling`، `google` (Veo)، `google-cloud` (Veo)، `runway`، `aliyun` (Wan)، `atlas`، `muapi`، `openrouter`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| الصور (`ovs image`) | `openai` (أي نقطة نهاية متوافقة مع OpenAI، بما فيها Seedream)، `gemini`، `minimax`، `openrouter`, `imagineart`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| الفيديو (`ovs video`) | `doubao` (Seedance)، `minimax`، `vidu`، `kling`، `google` (Veo)، `google-cloud` (Veo)، `runway`، `aliyun` (Wan)، `atlas`، `muapi`، `openrouter`, `imagineart`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 لاستخدام واجهة Orkas العامة، اختر `orkas` في `image.provider` أو `video.provider` واضبط `ORKAS_API_KEY`. للفيديو، اطلب تقديرًا باستخدام `ovs video --quote`، ثم أرسل النموذج نفسه والإعدادات نفسها مع `--quote-id` بعد الموافقة على التكلفة.
 
@@ -336,6 +336,7 @@ ovs video-params --request '{"duration":5,"ratio":"9:16"}' # what that request w
 - لا يمرّ **الكلام عبر WebSocket** من خلال `tts.proxy_url` إلا عندما تضبطه.
 - تُمرَّر **مراجع الفيديو** كعناوين URL عامة لصور أو مقاطع فيديو. ويختلف العدد المدعوم ودعم الإطار الأول/الأخير باختلاف النموذج.
 - لا يُستخدم **[MuAPI](https://muapi.ai)** (للفيديو) و **[OpenRouter](https://openrouter.ai)** (للصور والفيديو) إلا عندما تختار `muapi` أو `openrouter` مزوّدًا؛ ووجود مفتاح وحده لا يختارهما أبدًا. تجد المفاتيح والنماذج الافتراضية والحدود في [تفاصيل المزوّدين](./docs/providers.md) (بالإنجليزية).
+- **[ImagineArt](https://platform.imagine.art)** يجب اختياره صراحةً عبر `image.provider: "imagineart"` و/أو `video.provider: "imagineart"`. عند اختياره، يتقدّم `IMAGINE_API_KEY` على `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`؛ ولا يختار المفتاح وحده ImagineArt أبدًا. التوليد غير متزامن: تذهب الصور إلى `POST {base}/image/generate` (النموذج الافتراضي `imagineart-2.0`، أو `imagineart-2.0-edit` مع صور مرجعية) والفيديو إلى `POST {base}/video/generate` (الافتراضي `seedance-2.0`، مع اختيار نسختيه `-frames` / `-references` عند تمرير إطارات أو مراجع)، ثم يُستطلع `GET {base}/generations/{id}/status`. تُبنى الطلبات من كتالوج `GET {base}/models` الحي، فلا يتلقى كل نموذج إلا المدخلات التي يعلنها. تُرفع الصور المرجعية المحلية أولًا كأصول ImagineArt لأن مدخلات URL لديه يجب أن تكون https عامة. عنوان القاعدة هو `https://api.imagine.art/v1`.
 
 تصف كتالوجات نماذج المزوّدين عقد API الخاص بكل مزوّد. ولا تضمن التوفر الفعلي أو الأسعار.
 

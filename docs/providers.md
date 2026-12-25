@@ -1,6 +1,6 @@
 # Provider details
 
-Settings for the MuAPI and OpenRouter providers. For the full provider list, the config file
+Settings for the MuAPI, OpenRouter and ImagineArt providers. For the full provider list, the config file
 and environment variables, see [BYO generation providers](../README.md#byo-generation-providers).
 
 ## MuAPI (video)
@@ -32,6 +32,20 @@ reference images) and video to `POST {base}/videos` (default model
 `{base}/videos/{id}`); signed result URLs download without auth and `unsigned_urls` download
 with Bearer auth. Every request sends `HTTP-Referer` / `X-Title` attribution so OpenRouter can
 report usage back to this project. The default base URL is `https://openrouter.ai/api/v1`.
+
+## ImagineArt (image and video)
+
+**[ImagineArt](https://platform.imagine.art)** must be selected explicitly with
+`image.provider: "imagineart"` and/or `video.provider: "imagineart"`. When selected,
+`IMAGINE_API_KEY` takes precedence over `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`; the
+key never selects ImagineArt by itself. Generation is asynchronous: images go to
+`POST {base}/image/generate` (default model `imagineart-2.0`, or `imagineart-2.0-edit`
+with reference images) and video to `POST {base}/video/generate` (default
+`seedance-2.0`, with its `-frames` / `-references` variants picked when you pass frames
+or references), then poll `GET {base}/generations/{id}/status`. Requests are built from
+the live `GET {base}/models` catalog, so each model only receives the inputs it
+declares. Local reference images are uploaded as ImagineArt assets first, because its
+URL inputs must be public https. The base URL is `https://api.imagine.art/v1`.
 
 Provider model catalogs describe each provider's API contract. They don't guarantee live
 availability or pricing.

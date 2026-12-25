@@ -313,8 +313,8 @@ Sağlayıcıları `~/.config/orkas-video-studio/config.json` (veya `$OVS_CONFIG_
 | Yetenek | `provider` değerleri | Ortam değişkenleri |
 |---|---|---|
 | Konuşma (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| Görsel (`ovs image`) | `openai` (Seedream dahil, OpenAI uyumlu herhangi bir uç nokta), `gemini`, `minimax`, `openrouter`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Görsel (`ovs image`) | `openai` (Seedream dahil, OpenAI uyumlu herhangi bir uç nokta), `gemini`, `minimax`, `openrouter`, `imagineart`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `imagineart`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 Orkas genel API’sini kullanmak için `image.provider` veya `video.provider` alanında `orkas` seçin ve `ORKAS_API_KEY` değişkenini ayarlayın. Video için önce `ovs video --quote` ile maliyeti öğrenin. Maliyet onaylandıktan sonra aynı model ve ayarları `--quote-id` ile kullanın.
 
@@ -336,6 +336,7 @@ Bazı sağlayıcılar birkaç ek ayar gerektirir:
 - **WebSocket üzerinden konuşma**, yalnızca siz yapılandırdığınızda `tts.proxy_url` üzerinden geçer.
 - **Video referansları** herkese açık görsel veya video URL'leri olarak iletilir. Desteklenen referans sayısı ve ilk/son kare desteği modele göre değişir.
 - **[MuAPI](https://muapi.ai)** (video) ve **[OpenRouter](https://openrouter.ai)** (görsel ve video) yalnızca sağlayıcı olarak `muapi` veya `openrouter` seçtiğinizde kullanılır; tek başına bir anahtar onları seçmez. Anahtarları, varsayılan modelleri ve sınırları için [sağlayıcı ayrıntılarına](./docs/providers.md) (İngilizce) bakın.
+- **[ImagineArt](https://platform.imagine.art)**, `image.provider: "imagineart"` ve/veya `video.provider: "imagineart"` ile açıkça seçilmelidir. Seçildiğinde `IMAGINE_API_KEY`, `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY` yerine geçer; anahtarın kendisi ImagineArt'ı asla seçmez. Üretim asenkrondur: görüntüler `POST {base}/image/generate` adresine (varsayılan model `imagineart-2.0`, referans görüntülerle `imagineart-2.0-edit`), video `POST {base}/video/generate` adresine (varsayılan `seedance-2.0`; kare veya referans verdiğinizde `-frames` / `-references` varyantları seçilir) gider, ardından `GET {base}/generations/{id}/status` yoklanır. İstekler canlı `GET {base}/models` kataloğundan oluşturulur, böylece her model yalnızca bildirdiği girdileri alır. Yerel referans görüntüler önce ImagineArt varlıkları olarak yüklenir, çünkü URL girdilerinin herkese açık https olması gerekir. Temel URL `https://api.imagine.art/v1` adresidir.
 
 Sağlayıcı model katalogları her sağlayıcının API sözleşmesini tanımlar. Anlık erişilebilirliği veya fiyatlandırmayı garanti etmez.
 

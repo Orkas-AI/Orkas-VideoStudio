@@ -313,8 +313,8 @@ ovs studio --production ./lamp-ad --agent claude    # canvas with its own Claude
 | 能力 | `provider` 取值 | 环境变量 |
 |---|---|---|
 | 语音（`ovs speak`） | `openai`、`openai-compatible`、`doubao`、`minimax`、`aliyun`（Qwen / CosyVoice）、`google`、`elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| 图片（`ovs image`） | `openai`（任何 OpenAI 兼容端点，包括 Seedream）、`gemini`、`minimax`、`openrouter`、`orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| 视频（`ovs video`） | `doubao`（Seedance）、`minimax`、`vidu`、`kling`、`google`（Veo）、`google-cloud`（Veo）、`runway`、`aliyun`（Wan）、`atlas`、`muapi`、`openrouter`、`orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| 图片（`ovs image`） | `openai`（任何 OpenAI 兼容端点，包括 Seedream）、`gemini`、`minimax`、`openrouter`、`imagineart`、`orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| 视频（`ovs video`） | `doubao`（Seedance）、`minimax`、`vidu`、`kling`、`google`（Veo）、`google-cloud`（Veo）、`runway`、`aliyun`（Wan）、`atlas`、`muapi`、`openrouter`、`imagineart`、`orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 使用 Orkas API 时，将 `image.provider` 或 `video.provider` 设为 `orkas`，并设置 `ORKAS_API_KEY`。视频先用 `ovs video --quote` 估价，确认费用后使用相同模型和参数，并传入 `--quote-id`。
 
@@ -336,6 +336,7 @@ ovs video-params --request '{"duration":5,"ratio":"9:16"}' # what that request w
 - **WebSocket 语音**只有在你配置了 `tts.proxy_url` 时才会经由它连接。
 - **视频参考素材**以公开的图片或视频 URL 传入。支持的数量以及是否支持首尾帧因模型而异。
 - **[MuAPI](https://muapi.ai)**（视频）和 **[OpenRouter](https://openrouter.ai)**（图片和视频）只有在你把服务商设为 `muapi` 或 `openrouter` 时才会启用，单凭 Key 不会自动选中。所需的 Key、默认模型和限制见[服务商详细设置](./docs/providers.md)（英文）。
+- **[ImagineArt](https://platform.imagine.art)** 必须通过 `image.provider: "imagineart"` 和/或 `video.provider: "imagineart"` 显式选择。选中后，`IMAGINE_API_KEY` 优先于 `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`；单凭这个 Key 永远不会自动选中 ImagineArt。生成是异步的：图像请求发送到 `POST {base}/image/generate`（默认模型为 `imagineart-2.0`，带参考图像时为 `imagineart-2.0-edit`），视频请求发送到 `POST {base}/video/generate`（默认为 `seedance-2.0`，传入首尾帧或参考图时选择其 `-frames` / `-references` 变体），然后轮询 `GET {base}/generations/{id}/status`。请求根据实时目录 `GET {base}/models` 构建，因此每个模型只会收到它声明的输入。本地参考图像会先作为 ImagineArt 资产上传，因为它的 URL 输入必须是公开的 https。base URL 为 `https://api.imagine.art/v1`。
 
 服务商模型目录描述的是各服务商的 API 约定，并不保证实时可用性或价格。
 

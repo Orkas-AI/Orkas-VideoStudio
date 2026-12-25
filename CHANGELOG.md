@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Highlights
+
+- Generate images and asynchronous videos through your own ImagineArt API key with `image.provider: "imagineart"` and `video.provider: "imagineart"`. ImagineArt is opt-in: `IMAGINE_API_KEY` (falling back to `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`) applies only when the provider is explicitly selected. Image generation defaults to `imagineart-2.0` (`imagineart-2.0-edit` with reference images, uploaded as assets first) and video generation to `seedance-2.0` with its `-frames` / `-references` variants; requests are built from the live model catalog so each model only receives the inputs it declares, and accepted tasks keep the usual recoverable receipts.
+
 ## 2026.12.24
 
 ### Highlights

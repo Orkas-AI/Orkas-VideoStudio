@@ -313,8 +313,8 @@ ovs studio --production ./lamp-ad --agent claude    # canvas with its own Claude
 | ความสามารถ | ค่า `provider` | ตัวแปรสภาพแวดล้อม |
 |---|---|---|
 | เสียงพูด (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| ภาพ (`ovs image`) | `openai` (เอนด์พอยต์ใดก็ได้ที่เข้ากันได้กับ OpenAI รวมถึง Seedream), `gemini`, `minimax`, `openrouter`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| วิดีโอ (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| ภาพ (`ovs image`) | `openai` (เอนด์พอยต์ใดก็ได้ที่เข้ากันได้กับ OpenAI รวมถึง Seedream), `gemini`, `minimax`, `openrouter`, `imagineart`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| วิดีโอ (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `imagineart`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 หากต้องการใช้ API สาธารณะของ Orkas ให้เลือก `orkas` ใน `image.provider` หรือ `video.provider` แล้วตั้งค่า `ORKAS_API_KEY` สำหรับวิดีโอให้ขอประมาณการด้วย `ovs video --quote` หลังจากอนุมัติค่าใช้จ่ายแล้ว ให้สร้างด้วยโมเดลและการตั้งค่าเดิมพร้อม `--quote-id`
 
@@ -336,6 +336,7 @@ ovs video-params --request '{"duration":5,"ratio":"9:16"}' # what that request w
 - **เสียงพูดผ่าน WebSocket** จะส่งผ่าน `tts.proxy_url` เฉพาะเมื่อคุณตั้งค่าไว้เท่านั้น
 - **ภาพหรือวิดีโออ้างอิง** ส่งเป็น URL สาธารณะของภาพหรือวิดีโอ จำนวนที่รองรับและการรองรับเฟรมแรก/เฟรมสุดท้ายแตกต่างกันไปตามโมเดล
 - **[MuAPI](https://muapi.ai)** (วิดีโอ) และ **[OpenRouter](https://openrouter.ai)** (ภาพและวิดีโอ) จะถูกใช้เฉพาะเมื่อคุณเลือก `muapi` หรือ `openrouter` เป็นผู้ให้บริการ การมีคีย์เพียงอย่างเดียวจะไม่ทำให้ระบบเลือกใช้ ดูคีย์ที่ต้องใช้ โมเดลเริ่มต้น และข้อจำกัดได้ใน[รายละเอียดผู้ให้บริการ](./docs/providers.md) (ภาษาอังกฤษ)
+- **[ImagineArt](https://platform.imagine.art)** ต้องเลือกอย่างชัดเจนด้วย `image.provider: "imagineart"` และ/หรือ `video.provider: "imagineart"` เมื่อเลือกแล้ว `IMAGINE_API_KEY` จะมีลำดับก่อน `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY` แต่คีย์อย่างเดียวจะไม่เลือก ImagineArt ให้เอง การสร้างเป็นแบบอะซิงโครนัส: ภาพส่งไปที่ `POST {base}/image/generate` (โมเดลเริ่มต้น `imagineart-2.0` หรือ `imagineart-2.0-edit` เมื่อมีภาพอ้างอิง) และวิดีโอไปที่ `POST {base}/video/generate` (ค่าเริ่มต้น `seedance-2.0` โดยจะเลือกตัวแปร `-frames` / `-references` เมื่อคุณส่งเฟรมหรือภาพอ้างอิง) จากนั้นจึงโพล `GET {base}/generations/{id}/status` คำขอสร้างจากแค็ตตาล็อกสด `GET {base}/models` ดังนั้นแต่ละโมเดลจะได้รับเฉพาะอินพุตที่ประกาศไว้เท่านั้น ภาพอ้างอิงในเครื่องจะถูกอัปโหลดเป็นแอสเซ็ตของ ImagineArt ก่อน เพราะอินพุต URL ของมันต้องเป็น https สาธารณะ URL พื้นฐานคือ `https://api.imagine.art/v1`
 
 แคตตาล็อกโมเดลของผู้ให้บริการอธิบายสัญญา API ของผู้ให้บริการแต่ละราย แต่ไม่ได้รับประกันว่าใช้งานได้จริงในขณะนั้นหรือราคาปัจจุบัน
 

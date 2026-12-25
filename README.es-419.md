@@ -313,8 +313,8 @@ Configura los proveedores en `~/.config/orkas-video-studio/config.json` (o `$OVS
 | Capacidad | Valores de `provider` | Entorno |
 |---|---|---|
 | Voz (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| Imagen (`ovs image`) | `openai` (cualquier endpoint compatible con OpenAI, incluido Seedream), `gemini`, `minimax`, `openrouter`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Imagen (`ovs image`) | `openai` (cualquier endpoint compatible con OpenAI, incluido Seedream), `gemini`, `minimax`, `openrouter`, `imagineart`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `imagineart`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 Para usar la API pública de Orkas, elige `orkas` en `image.provider` o `video.provider` y configura `ORKAS_API_KEY`. Para video, consulta el costo con `ovs video --quote`. Una vez aprobado, genera con el mismo modelo, la misma configuración y `--quote-id`.
 
@@ -336,6 +336,7 @@ Algunos proveedores necesitan unos ajustes más:
 - **La voz por WebSocket** pasa por `tts.proxy_url` solo si lo configuras.
 - **Las referencias de video** se pasan como URLs públicas de imagen o video. La cantidad admitida y el soporte para primer y último fotograma varían según el modelo.
 - **[MuAPI](https://muapi.ai)** (video) y **[OpenRouter](https://openrouter.ai)** (imagen y video) solo se usan si eliges `muapi` u `openrouter` como proveedor; una clave por sí sola nunca los selecciona. Sus claves, modelos predeterminados y límites están en [detalles de los proveedores](./docs/providers.md) (en inglés).
+- **[ImagineArt](https://platform.imagine.art)** debe seleccionarse explícitamente con `image.provider: "imagineart"` y/o `video.provider: "imagineart"`. Cuando se selecciona, `IMAGINE_API_KEY` tiene prioridad sobre `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`; la clave por sí sola nunca selecciona ImagineArt. La generación es asíncrona: las imágenes van a `POST {base}/image/generate` (modelo predeterminado `imagineart-2.0`, o `imagineart-2.0-edit` con imágenes de referencia) y el video a `POST {base}/video/generate` (predeterminado `seedance-2.0`, con sus variantes `-frames` / `-references` cuando pasas fotogramas o referencias), y luego se consulta `GET {base}/generations/{id}/status`. Las solicitudes se construyen desde el catálogo en vivo `GET {base}/models`, así que cada modelo solo recibe las entradas que declara. Las imágenes de referencia locales se suben primero como activos de ImagineArt, porque sus entradas de URL deben ser https públicas. La URL base es `https://api.imagine.art/v1`.
 
 Los catálogos de modelos de los proveedores describen el contrato de API de cada uno. No garantizan la disponibilidad en tiempo real ni los precios.
 

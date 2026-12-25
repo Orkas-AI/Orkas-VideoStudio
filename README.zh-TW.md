@@ -313,8 +313,8 @@ ovs studio --production ./lamp-ad --agent claude    # canvas with its own Claude
 | 能力 | `provider` 值 | 環境變數 |
 |---|---|---|
 | 語音（`ovs speak`） | `openai`、`openai-compatible`、`doubao`、`minimax`、`aliyun`（Qwen / CosyVoice）、`google`、`elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| 圖片（`ovs image`） | `openai`（任何 OpenAI 相容端點，包括 Seedream）、`gemini`、`minimax`、`openrouter`、`orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| 影片（`ovs video`） | `doubao`（Seedance）、`minimax`、`vidu`、`kling`、`google`（Veo）、`google-cloud`（Veo）、`runway`、`aliyun`（Wan）、`atlas`、`muapi`、`openrouter`、`orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| 圖片（`ovs image`） | `openai`（任何 OpenAI 相容端點，包括 Seedream）、`gemini`、`minimax`、`openrouter`、`imagineart`、`orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| 影片（`ovs video`） | `doubao`（Seedance）、`minimax`、`vidu`、`kling`、`google`（Veo）、`google-cloud`（Veo）、`runway`、`aliyun`（Wan）、`atlas`、`muapi`、`openrouter`、`imagineart`、`orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 使用 Orkas 公開 API 時，將 `image.provider` 或 `video.provider` 設為 `orkas`，並設定 `ORKAS_API_KEY`。影片先以 `ovs video --quote` 取得估價，確認費用後，使用相同模型、參數及 `--quote-id` 生成。
 
@@ -336,6 +336,7 @@ ovs video-params --request '{"duration":5,"ratio":"9:16"}' # what that request w
 - **WebSocket 語音**只有在你設定了 `tts.proxy_url` 時才會經由它連線。
 - **影片參考素材**以公開的圖片或影片 URL 傳入。支援的數量與是否支援首尾影格，依模型而異。
 - **[MuAPI](https://muapi.ai)**（影片）與 **[OpenRouter](https://openrouter.ai)**（圖片和影片）只有在你把服務商設為 `muapi` 或 `openrouter` 時才會啟用，單憑 Key 不會自動選中。所需的 Key、預設模型與限制請見[服務商詳細設定](./docs/providers.md)（英文）。
+- **[ImagineArt](https://platform.imagine.art)** 必須透過 `image.provider: "imagineart"` 和/或 `video.provider: "imagineart"` 明確選擇。選中後，`IMAGINE_API_KEY` 優先於 `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`；單憑這個 Key 永遠不會自動選中 ImagineArt。生成是非同步的：影像請求傳送到 `POST {base}/image/generate`（預設模型為 `imagineart-2.0`，帶參考影像時為 `imagineart-2.0-edit`），影片請求傳送到 `POST {base}/video/generate`（預設為 `seedance-2.0`，傳入首尾幀或參考圖時選擇其 `-frames` / `-references` 變體），然後輪詢 `GET {base}/generations/{id}/status`。請求根據即時目錄 `GET {base}/models` 建構，因此每個模型只會收到它宣告的輸入。本地參考影像會先作為 ImagineArt 資產上傳，因為它的 URL 輸入必須是公開的 https。base URL 為 `https://api.imagine.art/v1`。
 
 服務商的模型目錄描述的是各服務商的 API 約定，並不保證即時可用性或價格。
 

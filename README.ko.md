@@ -313,8 +313,8 @@ ovs studio --production ./lamp-ad --agent claude    # canvas with its own Claude
 | 기능 | `provider` 값 | 환경 변수 |
 |---|---|---|
 | 음성 합성(`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun`(Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
-| 이미지(`ovs image`) | `openai`(Seedream을 포함한 모든 OpenAI 호환 엔드포인트), `gemini`, `minimax`, `openrouter`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| 동영상(`ovs video`) | `doubao`(Seedance), `minimax`, `vidu`, `kling`, `google`(Veo), `google-cloud`(Veo), `runway`, `aliyun`(Wan), `atlas`, `muapi`, `openrouter`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| 이미지(`ovs image`) | `openai`(Seedream을 포함한 모든 OpenAI 호환 엔드포인트), `gemini`, `minimax`, `openrouter`, `imagineart`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| 동영상(`ovs video`) | `doubao`(Seedance), `minimax`, `vidu`, `kling`, `google`(Veo), `google-cloud`(Veo), `runway`, `aliyun`(Wan), `atlas`, `muapi`, `openrouter`, `imagineart`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 Orkas 공개 API를 사용하려면 `image.provider` 또는 `video.provider`를 `orkas`로 선택하고 `ORKAS_API_KEY`를 설정하세요. 비디오는 `ovs video --quote`로 예상 비용을 조회한 뒤, 승인 후 동일한 모델 및 설정과 `--quote-id`를 사용해 생성합니다.
 
@@ -336,6 +336,7 @@ ovs video-params --request '{"duration":5,"ratio":"9:16"}' # what that request w
 - **WebSocket 음성 합성**은 직접 설정한 경우에만 `tts.proxy_url`을 거칩니다.
 - **동영상 참조 자료**는 공개된 이미지 또는 동영상 URL로 전달됩니다. 지원 개수와 첫 프레임/마지막 프레임 지원 여부는 모델마다 다릅니다.
 - **[MuAPI](https://muapi.ai)**(동영상)와 **[OpenRouter](https://openrouter.ai)**(이미지와 동영상)는 제공업체를 `muapi` 또는 `openrouter`로 지정했을 때만 사용됩니다. 키만 있다고 선택되지는 않습니다. 필요한 키, 기본 모델, 제한은 [제공업체 세부 정보](./docs/providers.md)(영어)를 참고하세요.
+- **[ImagineArt](https://platform.imagine.art)**는 `image.provider: "imagineart"` 및/또는 `video.provider: "imagineart"`로 명시적으로 선택해야 합니다. 선택하면 `IMAGINE_API_KEY`가 `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`보다 우선하지만, 키만으로 ImagineArt가 선택되지는 않습니다. 생성은 비동기입니다. 이미지는 `POST {base}/image/generate`(기본 모델 `imagineart-2.0`, 참조 이미지가 있으면 `imagineart-2.0-edit`)로, 동영상은 `POST {base}/video/generate`(기본값 `seedance-2.0`, 프레임이나 참조를 전달하면 `-frames` / `-references` 변형이 선택됨)로 전송한 뒤 `GET {base}/generations/{id}/status`를 폴링합니다. 요청은 라이브 카탈로그 `GET {base}/models`에서 구축되므로 각 모델은 선언한 입력만 받습니다. 로컬 참조 이미지는 URL 입력이 공개 https여야 하므로 먼저 ImagineArt 자산으로 업로드됩니다. 기본 URL은 `https://api.imagine.art/v1`입니다.
 
 제공업체 모델 카탈로그는 각 제공업체의 API 사양을 설명합니다. 실시간 이용 가능 여부나 가격을 보장하지는 않습니다.
 

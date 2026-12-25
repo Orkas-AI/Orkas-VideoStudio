@@ -675,6 +675,51 @@ it('uses the OpenRouter catalog to fit a canvas take with a local first frame', 
   }
 });
 
+it('uses the ImagineArt catalog to fit a canvas take with a local first frame', async () => {
+  const model = 'seedance-2.0-frames';
+  useVideoService('imagineart', model);
+  await addTake('imagine-take');
+  await fs.mkdir(join(root, 'media'));
+  await fs.writeFile(join(root, 'media/start.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64'));
+  const ledgerFile = join(root, 'assets.json');
+  const ledger = JSON.parse(await fs.readFile(ledgerFile, 'utf8'));
+  ledger.assets.push({ id: 'starting-image', kind: 'image', path: 'media/start.png', label: 'Start', origin: 'upload' });
+  await fs.writeFile(ledgerFile, JSON.stringify(ledger));
+  const fetchCatalog = vi.fn(async (url: string) => {
+    expect(url).toBe('https://api.imagine.art/v1/models?limit=100');
+    return Response.json({ status: 'success', pagination: { has_more: false, next_cursor: null }, data: [
+      { id: model, type: 'video', inputs: [
+        { name: 'image_url', kind: 'url', required: true },
+        { name: 'prompt', kind: 'string', required: true, max_length: 2000 },
+        { name: 'resolution', kind: 'enum', values: ['480P', '720P'] },
+        { name: 'duration', kind: 'int', min: 4, max: 15 },
+        { name: 'aspect_ratio', kind: 'enum', values: ['16:9', '9:16'] },
+        { name: 'end_image_url', kind: 'url' },
+      ] },
+    ] });
+  });
+  vi.stubGlobal('fetch', fetchCatalog);
+  let submitted: Record<string, unknown> | undefined;
+  fixture.take = async params => { submitted = params; throw new Error('Fixture stops before any paid request'); };
+  const jobs = new CanvasJobs(root, () => {}, () => {});
+  try {
+    const input = { asset: 'imagine-take', inputs: { added: ['starting-image'], method: 'frames' } };
+    expect(await jobs.options(input, false)).toMatchObject({ current: model, choices: [
+      { id: model, frames: 'first_last', params: { ratio: '16:9', resolution: '720p', duration: 5 } },
+    ] });
+    expect(await jobs.quote(input, false)).toMatchObject({ ok: true, own_key: true });
+    expect(submitted).toBeUndefined();
+    expect(await jobs.generate(input, false)).toMatchObject({ ok: true });
+    await until(() => submitted !== undefined);
+    expect(submitted).toMatchObject({ model, first_frame_url: expect.stringMatching(/^data:image\/jpeg;base64,/),
+      ratio: '16:9', resolution: '720p', duration: 5 });
+  } finally {
+    await jobs.close();
+    resetFixture();
+    vi.unstubAllGlobals();
+  }
+});
+
 describe('web storyboard', () => {
   const file = () => join(root, 'videos/main/manifest.json');
   const load = async () => JSON.parse(await fs.readFile(file(), 'utf8'));
