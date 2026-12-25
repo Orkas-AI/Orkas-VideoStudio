@@ -1,16 +1,36 @@
 # OrkasVideoStudio
 
-> OrkasVideoStudio es un editor de video con IA de código abierto que convierte tu agente de programación en un estudio de video. Pídele un video terminado a Claude Code, Codex, Cursor o cualquier agente que pueda ejecutar una shell o comunicarse por MCP. El agente edita tus grabaciones, diseña motion graphics, agrega narración, música y subtítulos, genera con tus propias claves las tomas que faltan y entrega un MP4 verificado. Puedes seguir editando ese MP4 en un lienzo desde el navegador.
-
-**Una alternativa de código abierto a Claude Motion, CapCut y Higgsfield, controlada por el agente de programación que ya usas.** Tiene licencia MIT y prioridad local, y no requiere un plan Claude Team o Enterprise ni una suscripción a una plataforma de video: las tomas generadas vienen de Seedance, Kling, Veo y otros modelos de video que usas con tus propias claves. [Cómo se compara ↓](#cómo-se-compara)
-
-**¿Prefieres una app en lugar de un agente de programación?** OrkasVideoStudio también es el agente de video integrado en **[Orkas](https://orkas.ai/?source=gh-orkas-vs)**, la app de escritorio gratuita con un equipo de IA para macOS y Windows. Describe el video en el chat; la generación se ejecuta con los modelos integrados de Orkas (las cuentas nuevas reciben 500 créditos gratis) o con tus propias claves. **[Descargar Orkas →](https://orkas.ai/download/?source=gh-orkas-vs)** · [Cómo se relacionan ↓](#relación-con-orkas)
+<details>
+<summary>English · 简体中文 · 日本語 · 한국어 · Español · Français · Deutsch · …</summary>
 
 [English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Español](./README.es.md) · [Bahasa Indonesia](./README.id.md) · [Español (Latinoamérica)](./README.es-419.md) · [Русский](./README.ru.md) · [Português (Brasil)](./README.pt-BR.md) · [Türkçe](./README.tr.md) · [繁體中文](./README.zh-TW.md) · [Tiếng Việt](./README.vi.md) · [Deutsch](./README.de.md) · [ไทย](./README.th.md) · [Français](./README.fr.md) · [Italiano](./README.it.md) · [Português (Portugal)](./README.pt-PT.md) · [العربية](./README.ar.md)
+
+</details>
+
+**OrkasVideoStudio es un editor de video con IA de código abierto que convierte tu agente de programación en un estudio de video.**
+
+Pídele un video terminado a Claude Code, Codex, Cursor o cualquier agente que pueda ejecutar una shell o comunicarse por MCP. El agente edita tus grabaciones, diseña motion graphics, agrega narración, música y subtítulos, genera con tus propias claves las tomas que faltan y entrega un MP4 verificado. Puedes seguir editando ese MP4 en un lienzo desde el navegador.
+
+Es una alternativa de código abierto a Claude Motion, CapCut y Higgsfield, controlada por el agente de programación que ya usas. Tiene licencia MIT y prioridad local, y no requiere un plan Claude Team o Enterprise ni una suscripción a una plataforma de video: las tomas generadas vienen de Seedance, Kling, Veo y otros modelos de video que usas con tus propias claves. [Cómo se compara ↓](#cómo-se-compara)
+
+¿No usas un agente de programación? Hay otras dos formas de usar VideoStudio:
+
+- **VideoStudio en la web.** Funciona en el navegador, sin instalar nada. Describe el video o empieza con una plantilla, ajusta las tomas en un lienzo y exporta un MP4. Necesitas una cuenta de Orkas y usa créditos de Orkas. [Abrir la versión web →](https://orkas.ai/video-studio/?source=gh-orkas-vs)
+- **La app de escritorio Orkas.** VideoStudio está integrado en Orkas, la app gratuita con un equipo de IA para macOS y Windows. Describe el video en el chat y Orkas lo crea. [Sitio web de Orkas →](https://orkas.ai/?source=gh-orkas-vs) · [Descargar Orkas →](https://orkas.ai/download/?source=gh-orkas-vs)
+
+Descargas y código fuente:
+
+- **Instalador de escritorio** · Orkas (macOS · Windows) — [`.dmg` / `.exe` ↗](https://github.com/Orkas-AI/Orkas/releases)
+- **[Código fuente de VideoStudio](#instalación)** — para Claude Code o Codex
+- **Proyectos de ejemplo (ZIP)** — [Tren junto al mar](https://orkas.ai/blog/gpt-63-astra-video-tutorial/) · [Anuncio de perfume](https://orkas.ai/blog/gpt-63-astra-perfume-ad/) — Son archivos para practicar, no instaladores.
 
 https://github.com/user-attachments/assets/3d60ad25-7f4d-4599-b842-e6e45cce9fdf
 
 *El video de presentación de 54 segundos de arriba muestra cómo un solo brief se convierte en un video terminado: cortar grabaciones reales, diseñar la animación, agregar voz, música y subtítulos, explorar tomas en un lienzo y luego cambiar los textos, reemplazar tomas o reordenar las escenas.*
+
+Para seguir editando, pide un video MP4 y los subtítulos en un archivo SRT aparte, no un proyecto nativo de CapCut.
+
+## Qué le aporta a tu agente
 
 OrkasVideoStudio **no es un agente de video de caja negra**. El que razona es tu agente. Este proyecto le da las piezas que no puede improvisar:
 
@@ -18,7 +38,7 @@ OrkasVideoStudio **no es un agente de video de caja negra**. El que razona es tu
 - **Herramientas deterministas.** La CLI `ovs` y un servidor MCP que la replica. Abarcan la línea de tiempo de producción, la edición con ffmpeg, la transcripción, el análisis de las grabaciones y la generación mediante tus propias cuentas de proveedor. [HyperFrames](https://github.com/heygen-com/hyperframes) se encarga de renderizar las páginas y capturar los fotogramas; `ffmpeg`, de la edición y las mediciones.
 - **Una producción editable.** Cada video es una carpeta común y corriente: una línea de tiempo de escenas (`videos/main/manifest.json`), un registro de recursos, datos del producto con su fuente y una página diseñada opcional. Tú, tu agente y el lienzo del navegador editan los mismos archivos. Cambia una línea de texto, reemplaza una imagen o reordena las escenas, y vuelve a renderizar.
 
-La edición, los motion graphics diseñados, los subtítulos y la transcripción **no requieren claves de API**. La generación de imágenes, video y voz solo se usa si la activas y funciona con **tus propias** cuentas de proveedor. No hay un backend alojado ni necesitas crear una cuenta.
+La edición, los motion graphics diseñados, los subtítulos y la transcripción **no requieren claves de API**. La generación de imágenes, video y voz solo se usa si la activas y funciona con **tus propias** cuentas de proveedor. El kit de herramientas en sí no tiene un backend alojado ni necesita una cuenta.
 
 ---
 
@@ -33,7 +53,7 @@ Lo pides una sola vez y recibes un video terminado. El agente combina en una sol
 | **Sonido y subtítulos** | Narración para cada escena, ajustada a su duración. Música de fondo con licencia que baja de volumen cuando alguien habla. Subtítulos a partir del texto de la narración o de los tiempos medidos de cada palabra. Cortes sincronizados con el ritmo. |
 | **Tomas generadas** | Imágenes, clips de video y presentadores generados (talking head) con el proveedor que configuraste, para tomas que tu material no puede mostrar. Solo se generan dentro del gasto que apruebes. |
 
-Si pides un guion o un storyboard, el agente se detiene en el documento. Si pides un video terminado, trabaja hasta la entrega. Solo te muestra un plan o una vista previa si lo pediste o si el video dura más de unos dos minutos. Si escribe un guion que el video debe seguir palabra por palabra, primero te lo muestra; si el guion lo das tú, se produce tal como está escrito.
+Si pides un guion o un storyboard, el agente se detiene en el documento. Si pides un video terminado, trabaja hasta la entrega. Si un video nuevo supera los 60 segundos o las 15 tomas, espera a que apruebes el storyboard antes de producirlo; lo mismo pasa con cualquier video que pidas revisar antes. Si el video terminado dura más de unos dos minutos, primero hace una muestra de 30 a 60 segundos para que la apruebes y después el resto. Si escribe un guion que el video debe seguir palabra por palabra, primero te lo muestra; si el guion lo das tú, se produce tal como está escrito.
 
 ---
 
@@ -132,6 +152,22 @@ Esto funciona mejor para videos explicativos con motion graphics, demos de SaaS 
 
 **Requisitos previos:** Node ≥ 22 y `ffmpeg` + `ffprobe` en tu `PATH`. El paquete [HyperFrames](https://github.com/heygen-com/hyperframes) `0.7.60`, con versión fija, se instala como dependencia y renderiza las páginas en Chrome headless para las verificaciones y el renderizado; `npx` solo es una alternativa de compatibilidad. La generación es opcional y requiere tus propias claves.
 
+### npm
+
+```bash
+npm install -g @orkas-ai/video-studio
+ovs doctor                             # checks Node, ffmpeg and ffprobe
+ovs skills --install --target claude   # Claude Code; use --target codex for Codex
+```
+
+Luego pídele un video a tu agente, por ejemplo: *“Haz un anuncio vertical de 20 segundos para esta lámpara de escritorio a partir de estas fotos y la página del producto”.*
+
+Para iniciar el servidor MCP con npm, configura tu cliente MCP con el comando
+
+```bash
+npx --yes --package=@orkas-ai/video-studio ovs-mcp
+```
+
 ### Desde el código fuente
 
 ```bash
@@ -139,20 +175,7 @@ git clone https://github.com/Orkas-AI/Orkas-VideoStudio.git
 cd Orkas-VideoStudio
 pnpm install && pnpm build
 alias ovs="node $PWD/packages/cli/dist/index.js"
-ovs doctor          # checks Node, ffmpeg and ffprobe and explains how to install anything missing
-```
-
-### npm
-
-```bash
-npm install -g @orkas-ai/video-studio
 ovs doctor
-```
-
-Para iniciar el servidor MCP con npm, configura tu cliente MCP con el comando
-
-```bash
-npx --yes --package=@orkas-ai/video-studio ovs-mcp
 ```
 
 ---
@@ -173,9 +196,11 @@ El mismo paquete de skills aparece en [skills.sh](https://skills.sh/orkas-ai/ork
 **2) Herramientas MCP.** Registra el servidor:
 
 ```bash
-claude mcp add ovs -- node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js   # Claude Code
-codex  mcp add ovs -- node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js   # Codex
+claude mcp add ovs -- ovs-mcp   # Claude Code
+codex  mcp add ovs -- ovs-mcp   # Codex
 ```
+
+Si lo compilaste desde el código fuente, reemplaza `ovs-mcp` por `node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js`.
 
 **3) CLI autodescriptiva (cualquier agente con shell).** No se necesita ningún cargador:
 
@@ -227,12 +252,13 @@ Cuando aceptes explícitamente un hallazgo pendiente específico, pasa su códig
 
 ## Lienzo de video en el navegador
 
-Cuando `timeline import`, `timeline prepare`, `timeline render` o `timeline ship` terminan correctamente (desde la CLI o MCP), OVS abre el lienzo de esa producción en tu navegador predeterminado. Los comandos siguientes reutilizan la misma pestaña en vez de abrir otras. El lienzo edita los mismos archivos que la CLI y MCP, así que los cambios van en ambas direcciones. Mientras el agente está trabajando, el lienzo se muestra en modo de solo lectura.
+Cuando `timeline import`, `timeline storyboard`, `timeline prepare`, `timeline render` o `timeline ship` terminan correctamente (desde la CLI o MCP), OVS abre el lienzo de esa producción en tu navegador predeterminado. Los comandos siguientes reutilizan la misma pestaña en vez de abrir otras. El lienzo edita los mismos archivos que la CLI y MCP, así que los cambios van en ambas direcciones. Mientras el agente está trabajando, el lienzo se muestra en modo de solo lectura.
 
 En el lienzo puedes:
 
 - **Ver y exportar.** Reproducir el video, cambiar entre las versiones entregadas y descargar la que quieras.
 - **Organizar el material.** Subir, arrastrar y soltar o pegar grabaciones, y luego mover y conectar tarjetas en el tablero.
+- **Revisar el storyboard.** Abrir **Storyboard** en la tarjeta del video para repasar cada toma: acción, cámara, texto en pantalla, diálogo o narración, sonido y duración. Editar lo que haga falta, dejar comentarios, bloquear las tomas que quieras conservar y guardar. Si el video necesita tu aprobación, elegir **Approve this revision** (aprobar esta revisión). También puedes descargar el storyboard en JSON o enviárselo de nuevo a tu agente. La aprobación solo cubre el storyboard, no la generación con costo.
 - **Editar escenas.** Cambiar textos, orden e imágenes, y agregar, quitar o volver a poner escenas.
 - **Generar y rehacer tomas.** Crear una nueva toma de imagen o video a partir de una tarjeta, o volver a generar una toma existente. Tú eliges las referencias o el primer y último fotograma, además del modelo, la resolución y el sonido; las opciones que un modelo no soporta se desactivan. Puedes revisar uno por uno los resultados anteriores y elegir el que vas a usar. Antes de cada solicitud de pago, el lienzo te pide confirmación.
 - **Actualizar el video.** Las ediciones comunes de escenas se renderizan y se entregan localmente, y el progreso se muestra en la tarjeta del video. Cambiar un dato del producto, una línea de la narración o la voz de todo el video genera una solicitud para tu agente, porque esas ediciones requieren su criterio. Si la verificación de entrega detiene una actualización porque hay escenas con imágenes fijas, la tarjeta del video ofrece **Preview this version** (vista previa de esta versión), **Return to editing** (volver a editar) o **Update anyway** (actualizar de todos modos); Update anyway conserva ese render sin volver a renderizar.
@@ -248,7 +274,7 @@ El lienzo se abre en chino. Su botón de idioma cambia entre chino e inglés y r
 - **Claude Code.** Las solicitudes llegan a través de un canal MCP, que es una función de Claude Code en vista previa de investigación (research preview); una conexión MCP normal no es suficiente. Registra el servidor con `--claude-channel` y luego inicia Claude Code con el canal habilitado:
 
   ```bash
-  claude mcp add ovs -- node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js --claude-channel
+  claude mcp add ovs -- ovs-mcp --claude-channel
   claude --dangerously-load-development-channels server:ovs
   ```
 
@@ -309,8 +335,7 @@ Algunos proveedores necesitan unos ajustes más:
 - **Las voces disponibles solo por clonación** necesitan el ID de voz que registraste con el proveedor.
 - **La voz por WebSocket** pasa por `tts.proxy_url` solo si lo configuras.
 - **Las referencias de video** se pasan como URLs públicas de imagen o video. La cantidad admitida y el soporte para primer y último fotograma varían según el modelo.
-- **[MuAPI](https://muapi.ai)** se debe seleccionar explícitamente con `video.provider: "muapi"`. Cuando está seleccionado, `MUAPI_API_KEY` tiene prioridad sobre `OVS_VIDEO_API_KEY`; la clave nunca selecciona MuAPI por sí sola. `video.model` / `OVS_VIDEO_MODEL` soporta los endpoints validados de Kling v2.1 `kling-v2.1-master-t2v`, `kling-v2.1-master-i2v`, `kling-v2.1-standard-i2v` y `kling-v2.1-pro-i2v`. Otros slugs se rechazan en vez de enviarse con un cuerpo que no corresponde. Para texto a video, el valor predeterminado es `kling-v2.1-master-t2v`, y con un `image_url` de primer fotograma, el predeterminado es `kling-v2.1-master-i2v`. La duración es de 5 o 10 segundos y la relación de aspecto es `16:9`, `9:16` o `1:1`. Las entradas `resolution`, `generate_audio` y `quality`, que no dependen del proveedor, siguen siendo compatibles con los planes firmados: Kling ignora la resolución y el audio, y la calidad se valida pero no se envía. Los controles de edición y de referencias adicionales se rechazan hasta que se soporte un esquema de MuAPI equivalente. La URL base predeterminada incluye `/api/v1`, y una personalizada también debe incluirlo. Consulta la [referencia de la API de MuAPI](https://muapi.ai/docs/api-reference) para conocer el contrato de envío y consulta periódica (polling), y los parámetros específicos de cada modelo.
-- **[OpenRouter](https://openrouter.ai)** se debe seleccionar explícitamente con `image.provider: "openrouter"` y/o `video.provider: "openrouter"`. Cuando está seleccionado, `OPENROUTER_API_KEY` tiene prioridad sobre `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`; la clave nunca selecciona OpenRouter por sí sola. Las imágenes se envían a `POST {base}/images` (modelo predeterminado `black-forest-labs/flux.2-klein-4b`, con `input_references` para imágenes de referencia locales en data-URI y remotas) y el video a `POST {base}/videos` (modelo predeterminado `x-ai/grok-imagine-video-1.5-lite`, duración de 1–15 s, `frame_images`, `input_references`, `generate_audio`, `seed`). La creación de video devuelve una `polling_url` regional (con `{base}/videos/{id}` como alternativa); las URL de resultado firmadas se descargan sin autenticación y `unsigned_urls` se descargan con autenticación Bearer. Cada solicitud envía los encabezados de atribución `HTTP-Referer` / `X-Title` para que OpenRouter pueda informar el uso a este proyecto. La URL base predeterminada es `https://openrouter.ai/api/v1`.
+- **[MuAPI](https://muapi.ai)** (video) y **[OpenRouter](https://openrouter.ai)** (imagen y video) solo se usan si eliges `muapi` u `openrouter` como proveedor; una clave por sí sola nunca los selecciona. Sus claves, modelos predeterminados y límites están en [detalles de los proveedores](./docs/providers.md) (en inglés).
 - **[ImagineArt](https://platform.imagine.art)** debe seleccionarse explícitamente con `image.provider: "imagineart"` y/o `video.provider: "imagineart"`. Cuando se selecciona, `IMAGINE_API_KEY` tiene prioridad sobre `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`; la clave por sí sola nunca selecciona ImagineArt. La generación es asíncrona: las imágenes van a `POST {base}/image/generate` (modelo predeterminado `imagineart-2.0`, o `imagineart-2.0-edit` con imágenes de referencia) y el video a `POST {base}/video/generate` (predeterminado `seedance-2.0`, con sus variantes `-frames` / `-references` cuando pasas fotogramas o referencias), y luego se consulta `GET {base}/generations/{id}/status`. Las solicitudes se construyen desde el catálogo en vivo `GET {base}/models`, así que cada modelo solo recibe las entradas que declara. Las imágenes de referencia locales se suben primero como activos de ImagineArt, porque sus entradas de URL deben ser https públicas. La URL base es `https://api.imagine.art/v1`.
 
 Los catálogos de modelos de los proveedores describen el contrato de API de cada uno. No garantizan la disponibilidad en tiempo real ni los precios.
@@ -336,8 +361,8 @@ Ejecuta `ovs <command> --help` para ver la entrada tipada de cada comando. Las h
 | Área | Comandos |
 |---|---|
 | Configuración inicial | `doctor`, `skills [--install]`, `skill <name>` |
-| Producción | `timeline import · prepare · status · check · snapshot · render · ship`, `studio` |
-| Edición (ffmpeg) | `edit probe · trim · concat · reframe · captions · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
+| Producción | `timeline import · storyboard · prepare · status · check · snapshot · render · ship`, `studio` |
+| Edición (ffmpeg) | `edit probe · trim · concat · reframe · cutaways · captions · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
 | Análisis | `transcribe`, `phrases`, `silence`, `scenes`, `quality`, `beats`, `activity` |
 | Narración | `narration timing · fit`, `speech-capabilities`, `speak` |
 | Generación | `image`, `image-prepare`, `video`, `video-models`, `video-params` |
@@ -401,7 +426,7 @@ Para video: Seedance, Kling, Veo (mediante Google o Google Cloud), Runway, Wan, 
 
 ### ¿Cómo lo instalo?
 
-Instálalo desde el código fuente: clona el repositorio, ejecuta `pnpm install && pnpm build` y luego verifica tu configuración con `ovs doctor`. Necesitas Node 22 o posterior, pnpm, y ffmpeg y ffprobe. Consulta [Instalación](#instalación).
+Ejecuta `npm install -g @orkas-ai/video-studio` y verifica tu configuración con `ovs doctor`. Necesitas Node 22 o posterior, además de ffmpeg y ffprobe. También puedes compilarlo desde el código fuente. Consulta [Instalación](#instalación).
 
 ---
 
@@ -409,7 +434,8 @@ Instálalo desde el código fuente: clona el repositorio, ejecuta `pnpm install 
 
 OrkasVideoStudio empezó como el **agente de video integrado en [Orkas](https://orkas.ai?source=gh-orkas-vs)**, la app de escritorio con un equipo de IA. Ahí se probó de punta a punta y luego se extrajo a este kit de herramientas con licencia MIT, que funciona con cualquier agente.
 
-- **Dentro de Orkas**, viene como [agente integrado](https://orkas.ai/agents/video-studio/?source=gh-orkas-vs) y no requiere una instalación aparte. Chateas con él en una app de escritorio en lugar de una terminal, y la generación puede ejecutarse con los modelos integrados de Orkas (las cuentas nuevas reciben 500 créditos gratis) o con tus propias claves. [Descarga Orkas](https://orkas.ai/download/?source=gh-orkas-vs) para macOS o Windows.
+- **Dentro de Orkas**, viene como [agente integrado](https://orkas.ai/agents/video-studio/?source=gh-orkas-vs) y no requiere una instalación aparte. Chateas con él en una app de escritorio en lugar de una terminal, y la generación puede ejecutarse con los modelos integrados de Orkas (las cuentas nuevas reciben créditos iniciales gratis) o con tus propias claves. [Descarga Orkas](https://orkas.ai/download/?source=gh-orkas-vs) para macOS o Windows.
+- **En la web**, [VideoStudio](https://orkas.ai/video-studio/?source=gh-orkas-vs) funciona en tu navegador sin instalar nada. Inicias sesión con una cuenta de Orkas, y crear videos ahí usa créditos de Orkas. Es un servicio alojado de Orkas, independiente del [lienzo del navegador](#lienzo-de-video-en-el-navegador) local que abre `ovs`.
 - **En cualquier otro lugar**, lo instalas en tu propio agente de programación como se explica arriba y obtienes las mismas capacidades principales mediante la CLI `ovs`, el servidor MCP y el lienzo. Las funciones de la cuenta de Orkas, como los proveedores alojados, los créditos y la publicación de chats, no forman parte de este repositorio.
 
 Enlaces: **[orkas.ai](https://orkas.ai?source=gh-orkas-vs)** · **[github.com/Orkas-AI](https://github.com/Orkas-AI)** · **[este repositorio](https://github.com/Orkas-AI/Orkas-VideoStudio)**

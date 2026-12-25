@@ -1,16 +1,36 @@
 # OrkasVideoStudio
 
-> OrkasVideoStudio là một trình chỉnh sửa video AI mã nguồn mở, biến tác tử lập trình của bạn thành một xưởng video. Hãy yêu cầu Claude Code, Codex, Cursor hoặc bất kỳ tác tử nào có thể chạy shell hoặc hỗ trợ MCP làm ra một video hoàn chỉnh. Tác tử sẽ biên tập tư liệu quay của bạn, thiết kế motion graphic, thêm lời thuyết minh, nhạc và phụ đề, tạo các cảnh quay còn thiếu bằng khóa của riêng bạn, rồi bàn giao một tệp MP4 đã được kiểm tra. Bạn có thể tiếp tục chỉnh sửa tệp MP4 đó trên bảng vẽ (canvas) trong trình duyệt.
-
-**Một lựa chọn thay thế mã nguồn mở cho Claude Motion, CapCut và Higgsfield, do chính tác tử lập trình bạn đang dùng điều khiển.** Giấy phép MIT và ưu tiên cục bộ, không cần gói Claude Team hay Enterprise và không cần thuê bao nền tảng video: các cảnh quay do AI tạo đến từ Seedance, Kling, Veo và các mô hình video khác, dùng khóa của riêng bạn. [Xem so sánh ↓](#so-sánh)
-
-**Thích dùng ứng dụng hơn tác tử lập trình?** OrkasVideoStudio cũng là tác tử video tích hợp sẵn trong **[Orkas](https://orkas.ai/?source=gh-orkas-vs)**, ứng dụng desktop đội ngũ AI miễn phí cho macOS và Windows. Hãy mô tả video trong cuộc trò chuyện; việc tạo nội dung chạy trên các mô hình tích hợp sẵn của Orkas (tài khoản mới nhận 500 tín dụng miễn phí) hoặc trên khóa của riêng bạn. **[Tải Orkas →](https://orkas.ai/download/?source=gh-orkas-vs)** · [Quan hệ giữa hai sản phẩm ↓](#quan-hệ-với-orkas)
+<details>
+<summary>English · 简体中文 · 日本語 · 한국어 · Español · Français · Deutsch · …</summary>
 
 [English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Español](./README.es.md) · [Bahasa Indonesia](./README.id.md) · [Español (Latinoamérica)](./README.es-419.md) · [Русский](./README.ru.md) · [Português (Brasil)](./README.pt-BR.md) · [Türkçe](./README.tr.md) · [繁體中文](./README.zh-TW.md) · [Tiếng Việt](./README.vi.md) · [Deutsch](./README.de.md) · [ไทย](./README.th.md) · [Français](./README.fr.md) · [Italiano](./README.it.md) · [Português (Portugal)](./README.pt-PT.md) · [العربية](./README.ar.md)
+
+</details>
+
+**OrkasVideoStudio là một trình chỉnh sửa video AI mã nguồn mở, biến tác tử lập trình của bạn thành một xưởng video.**
+
+Hãy yêu cầu Claude Code, Codex, Cursor hoặc bất kỳ tác tử nào có thể chạy shell hoặc hỗ trợ MCP làm ra một video hoàn chỉnh. Tác tử sẽ biên tập tư liệu quay của bạn, thiết kế motion graphic, thêm lời thuyết minh, nhạc và phụ đề, tạo các cảnh quay còn thiếu bằng khóa của riêng bạn, rồi bàn giao một tệp MP4 đã được kiểm tra. Bạn có thể tiếp tục chỉnh sửa tệp MP4 đó trên bảng vẽ (canvas) trong trình duyệt.
+
+Đây là một lựa chọn thay thế mã nguồn mở cho Claude Motion, CapCut và Higgsfield, do chính tác tử lập trình bạn đang dùng điều khiển. Giấy phép MIT và ưu tiên cục bộ, không cần gói Claude Team hay Enterprise và không cần thuê bao nền tảng video: các cảnh quay do AI tạo đến từ Seedance, Kling, Veo và các mô hình video khác, dùng khóa của riêng bạn. [Xem so sánh ↓](#so-sánh)
+
+Bạn không dùng tác tử lập trình? Có hai cách khác để dùng VideoStudio:
+
+- **VideoStudio trên web.** Chạy ngay trong trình duyệt, không cần cài đặt gì. Mô tả video hoặc bắt đầu từ một mẫu, điều chỉnh cảnh quay trên bảng vẽ rồi xuất tệp MP4. Bạn cần có tài khoản Orkas và sẽ dùng tín dụng Orkas. [Mở phiên bản web →](https://orkas.ai/video-studio/?source=gh-orkas-vs)
+- **Ứng dụng desktop Orkas.** VideoStudio được tích hợp sẵn trong Orkas, ứng dụng đội ngũ AI miễn phí cho macOS và Windows. Chỉ cần mô tả video trong khung trò chuyện, Orkas sẽ làm cho bạn. [Trang web Orkas →](https://orkas.ai/?source=gh-orkas-vs) · [Tải Orkas →](https://orkas.ai/download/?source=gh-orkas-vs)
+
+Tải xuống và mã nguồn:
+
+- **Bộ cài ứng dụng máy tính** · Orkas (macOS · Windows) — [`.dmg` / `.exe` ↗](https://github.com/Orkas-AI/Orkas/releases)
+- **[Mã nguồn VideoStudio](#cài-đặt)** — dùng với Claude Code hoặc Codex
+- **Dự án mẫu (ZIP)** — [Tàu hỏa ven biển](https://orkas.ai/blog/gpt-63-astra-video-tutorial/) · [Quảng cáo nước hoa](https://orkas.ai/blog/gpt-63-astra-perfume-ad/) — Đây là tệp thực hành, không phải bộ cài.
 
 https://github.com/user-attachments/assets/3d60ad25-7f4d-4599-b842-e6e45cce9fdf
 
 *Video tổng quan dài 54 giây ở trên cho thấy một bản brief trở thành một video hoàn chỉnh: cắt tư liệu quay thật, thiết kế chuyển động, thêm giọng nói, nhạc và phụ đề, thử các cảnh quay trên bảng vẽ, rồi đổi chữ, thay cảnh quay hoặc sắp xếp lại các phân cảnh.*
+
+Để chỉnh sửa tiếp, hãy yêu cầu video MP4 và tệp phụ đề SRT riêng, không phải dự án gốc của CapCut.
+
+## Những gì nó mang lại cho tác tử của bạn
 
 OrkasVideoStudio **không phải là một tác tử video hộp đen**. Tác tử của bạn đảm nhận phần suy nghĩ. Dự án này cung cấp cho nó những phần mà nó không thể tự ứng biến:
 
@@ -18,7 +38,7 @@ OrkasVideoStudio **không phải là một tác tử video hộp đen**. Tác t�
 - **Công cụ tất định.** CLI `ovs` và một máy chủ MCP phản chiếu nó. Chúng bao gồm dòng thời gian sản xuất, biên tập bằng ffmpeg, chép lời, phân tích tư liệu quay và tạo nội dung qua tài khoản nhà cung cấp của riêng bạn. [HyperFrames](https://github.com/heygen-com/hyperframes) đảm nhận việc kết xuất trang và chụp khung hình; `ffmpeg` đảm nhận việc biên tập và đo lường.
 - **Một dự án sản xuất có thể chỉnh sửa.** Mỗi video là một thư mục thông thường: dòng thời gian phân cảnh (`videos/main/manifest.json`), sổ ghi tư liệu, thông tin sản phẩm có dẫn nguồn và một trang thiết kế tùy chọn. Bạn, tác tử của bạn và bảng vẽ trong trình duyệt đều chỉnh sửa cùng các tệp đó. Đổi một dòng chữ, thay một hình ảnh hoặc sắp xếp lại các phân cảnh, rồi kết xuất lại.
 
-Biên tập, motion graphic được thiết kế, phụ đề và chép lời **không cần khóa API**. Việc tạo hình ảnh, video và giọng nói chỉ chạy khi bạn chủ động bật và dùng tài khoản nhà cung cấp **của riêng bạn**. Không có backend lưu trữ trên đám mây và không cần tạo tài khoản.
+Biên tập, motion graphic được thiết kế, phụ đề và chép lời **không cần khóa API**. Việc tạo hình ảnh, video và giọng nói chỉ chạy khi bạn chủ động bật và dùng tài khoản nhà cung cấp **của riêng bạn**. Bản thân bộ công cụ không có backend lưu trữ trên đám mây và không cần tài khoản.
 
 ---
 
@@ -33,7 +53,7 @@ Bạn chỉ cần yêu cầu một lần và nhận về một video hoàn chỉ
 | **Âm thanh và phụ đề** | Lời thuyết minh cho từng phân cảnh, khớp với độ dài của phân cảnh đó. Nhạc nền có giấy phép tự giảm âm lượng khi có lời nói. Phụ đề lấy từ văn bản thuyết minh hoặc từ thời điểm từng từ đã đo. Điểm cắt khớp theo nhịp. |
 | **Cảnh quay do AI tạo** | Hình ảnh, clip video và người dẫn do AI tạo (talking-head) từ nhà cung cấp bạn đã cấu hình, cho những cảnh quay mà tư liệu của bạn không thể hiện được. Chúng chỉ được tạo trong phạm vi mức chi tiêu bạn phê duyệt. |
 
-Với kịch bản hoặc storyboard, tác tử dừng lại ở tài liệu. Với video hoàn chỉnh, tác tử làm đến tận khâu bàn giao. Tác tử chỉ cho bạn xem kế hoạch hoặc bản xem trước nếu bạn yêu cầu, hoặc nếu video dài hơn khoảng hai phút. Kịch bản do tác tử viết để video bám sát từng chữ sẽ được đưa cho bạn xem trước; kịch bản do bạn cung cấp sẽ được làm đúng như đã viết.
+Với kịch bản hoặc storyboard, tác tử dừng lại ở tài liệu. Với video hoàn chỉnh, tác tử làm đến tận khâu bàn giao. Nếu video mới dài hơn 60 giây hoặc có hơn 15 cảnh quay, tác tử chờ bạn duyệt storyboard rồi mới sản xuất; video nào bạn yêu cầu xem trước cũng vậy. Nếu video hoàn chỉnh dài hơn khoảng hai phút, tác tử làm trước một đoạn mẫu 30–60 giây để bạn duyệt, rồi mới làm phần còn lại. Kịch bản do tác tử viết để video bám sát từng chữ sẽ được đưa cho bạn xem trước; kịch bản do bạn cung cấp sẽ được làm đúng như đã viết.
 
 ---
 
@@ -132,6 +152,22 @@ Cách này hiệu quả nhất với video giải thích dạng motion graphic, 
 
 **Điều kiện tiên quyết:** Node ≥ 22 và `ffmpeg` + `ffprobe` trong `PATH` của bạn. Gói [HyperFrames](https://github.com/heygen-com/hyperframes) `0.7.60` đã ghim phiên bản được cài như một phụ thuộc và kết xuất trang trong Chrome headless để kiểm tra và kết xuất; `npx` chỉ là phương án dự phòng để tương thích. Việc tạo nội dung là tùy chọn và cần khóa của riêng bạn.
 
+### npm
+
+```bash
+npm install -g @orkas-ai/video-studio
+ovs doctor                             # checks Node, ffmpeg and ffprobe
+ovs skills --install --target claude   # Claude Code; use --target codex for Codex
+```
+
+Sau đó yêu cầu tác tử làm video, ví dụ: *"Làm một quảng cáo dọc dài 20 giây cho chiếc đèn bàn này từ những ảnh này và trang sản phẩm."*
+
+Để khởi chạy máy chủ MCP qua npm, cấu hình ứng dụng khách MCP chạy lệnh sau
+
+```bash
+npx --yes --package=@orkas-ai/video-studio ovs-mcp
+```
+
 ### Từ mã nguồn
 
 ```bash
@@ -139,20 +175,7 @@ git clone https://github.com/Orkas-AI/Orkas-VideoStudio.git
 cd Orkas-VideoStudio
 pnpm install && pnpm build
 alias ovs="node $PWD/packages/cli/dist/index.js"
-ovs doctor          # checks Node, ffmpeg and ffprobe and explains how to install anything missing
-```
-
-### npm
-
-```bash
-npm install -g @orkas-ai/video-studio
 ovs doctor
-```
-
-Để khởi chạy máy chủ MCP qua npm, cấu hình ứng dụng khách MCP chạy lệnh sau
-
-```bash
-npx --yes --package=@orkas-ai/video-studio ovs-mcp
 ```
 
 ---
@@ -173,9 +196,11 @@ Gói kỹ năng này cũng có trên [skills.sh](https://skills.sh/orkas-ai/orka
 **2) Công cụ MCP.** Đăng ký máy chủ:
 
 ```bash
-claude mcp add ovs -- node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js   # Claude Code
-codex  mcp add ovs -- node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js   # Codex
+claude mcp add ovs -- ovs-mcp   # Claude Code
+codex  mcp add ovs -- ovs-mcp   # Codex
 ```
+
+Nếu bạn build từ mã nguồn, hãy thay `ovs-mcp` bằng `node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js`.
 
 **3) CLI tự mô tả (mọi tác tử có shell).** Không cần trình nạp:
 
@@ -227,12 +252,13 @@ Khi bạn chủ động chấp nhận một phát hiện cụ thể còn tồn �
 
 ## Bảng vẽ video trên trình duyệt
 
-Khi `timeline import`, `timeline prepare`, `timeline render` hoặc `timeline ship` thành công (từ CLI hoặc MCP), OVS mở bảng vẽ của dự án sản xuất đó trong trình duyệt mặc định của bạn. Các lệnh sau dùng lại cùng tab đó thay vì mở tab mới. Bảng vẽ chỉnh sửa cùng các tệp với CLI và MCP, nên thay đổi được đồng bộ theo cả hai chiều. Bảng vẽ hiển thị trạng thái chỉ xem trong khi tác tử đang làm việc.
+Khi `timeline import`, `timeline storyboard`, `timeline prepare`, `timeline render` hoặc `timeline ship` thành công (từ CLI hoặc MCP), OVS mở bảng vẽ của dự án sản xuất đó trong trình duyệt mặc định của bạn. Các lệnh sau dùng lại cùng tab đó thay vì mở tab mới. Bảng vẽ chỉnh sửa cùng các tệp với CLI và MCP, nên thay đổi được đồng bộ theo cả hai chiều. Bảng vẽ hiển thị trạng thái chỉ xem trong khi tác tử đang làm việc.
 
 Trên bảng vẽ, bạn có thể:
 
 - **Xem và xuất.** Phát video, chuyển giữa các phiên bản đã bàn giao và tải xuống phiên bản bạn muốn.
 - **Sắp xếp tư liệu.** Tải lên, kéo thả hoặc dán tư liệu quay, rồi di chuyển và nối các thẻ trên bảng.
+- **Duyệt storyboard.** Mở **Storyboard** trên thẻ video để xem từng cảnh quay: hành động, máy quay, chữ trên màn hình, lời thoại hoặc lời dẫn, âm thanh và thời lượng. Chỉnh sửa nội dung, để lại góp ý, khóa các cảnh quay muốn giữ rồi lưu. Nếu video cần bạn duyệt, hãy chọn **Approve this revision** (duyệt bản này). Bạn cũng có thể tải storyboard xuống dạng JSON hoặc gửi lại cho tác tử. Việc duyệt chỉ áp dụng cho storyboard, không bao gồm việc tạo nội dung có trả phí.
 - **Chỉnh sửa phân cảnh.** Đổi chữ, thứ tự và hình ảnh, cũng như thêm, xóa hoặc khôi phục phân cảnh.
 - **Tạo và làm lại cảnh quay.** Tạo một cảnh quay hình ảnh hoặc video mới từ một thẻ, hoặc tạo lại một cảnh quay sẵn có. Bạn chọn tư liệu tham chiếu hoặc khung đầu và khung cuối, cùng mô hình, độ phân giải và âm thanh; các tùy chọn mà mô hình không hỗ trợ sẽ bị vô hiệu hóa. Duyệt qua các kết quả trước đó và chọn kết quả muốn dùng. Bảng vẽ hỏi bạn trước mọi yêu cầu trả phí.
 - **Cập nhật video.** Các chỉnh sửa phân cảnh thông thường được kết xuất và bàn giao cục bộ, với tiến độ hiển thị trên thẻ video. Thay đổi thông tin sản phẩm, một câu thuyết minh hoặc giọng cho cả video sẽ tạo ra một yêu cầu gửi tác tử của bạn, vì những chỉnh sửa đó cần đến sự đánh giá của nó. Nếu bước kiểm tra bàn giao dừng một lần cập nhật vì có phân cảnh giữ ảnh tĩnh, thẻ video sẽ hiện **Preview this version** (xem trước bản này), **Return to editing** (quay lại chỉnh sửa) hoặc **Update anyway** (vẫn cập nhật); Update anyway giữ bản kết xuất đó mà không kết xuất lại.
@@ -248,7 +274,7 @@ Bảng vẽ mở bằng tiếng Trung. Nút ngôn ngữ của bảng vẽ chuy�
 - **Claude Code.** Yêu cầu đến qua một channel MCP, vốn là một research preview của Claude Code, và một kết nối MCP thông thường là không đủ. Đăng ký máy chủ với `--claude-channel`, rồi khởi động Claude Code với channel được bật:
 
   ```bash
-  claude mcp add ovs -- node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js --claude-channel
+  claude mcp add ovs -- ovs-mcp --claude-channel
   claude --dangerously-load-development-channels server:ovs
   ```
 
@@ -309,8 +335,7 @@ Một số nhà cung cấp cần thêm vài cài đặt:
 - **Giọng chỉ dùng qua nhân bản (clone)** cần id giọng mà bạn đã đăng ký với nhà cung cấp.
 - **Giọng nói qua WebSocket** chỉ đi qua `tts.proxy_url` khi bạn cấu hình nó.
 - **Tham chiếu video** được truyền dưới dạng URL ảnh hoặc video công khai. Số lượng được hỗ trợ và việc hỗ trợ khung đầu/cuối khác nhau tùy mô hình.
-- **[MuAPI](https://muapi.ai)** phải được chọn rõ ràng bằng `video.provider: "muapi"`. Khi đã chọn, `MUAPI_API_KEY` được ưu tiên hơn `OVS_VIDEO_API_KEY`; chỉ có khóa thôi thì không bao giờ tự chọn MuAPI. `video.model` / `OVS_VIDEO_MODEL` hỗ trợ các endpoint Kling v2.1 đã được kiểm chứng là `kling-v2.1-master-t2v`, `kling-v2.1-master-i2v`, `kling-v2.1-standard-i2v` và `kling-v2.1-pro-i2v`. Các slug khác bị từ chối thay vì được gửi đi với phần thân không khớp. Text-to-video mặc định dùng `kling-v2.1-master-t2v`, còn yêu cầu có `image_url` khung đầu mặc định dùng `kling-v2.1-master-i2v`. Thời lượng là 5 hoặc 10 giây và tỷ lệ là `16:9`, `9:16` hoặc `1:1`. Các đầu vào `resolution`, `generate_audio` và `quality` trung lập với nhà cung cấp vẫn tương thích với các kế hoạch đã ký: Kling bỏ qua độ phân giải và âm thanh, còn chất lượng được kiểm tra hợp lệ nhưng không được gửi đi. Các điều khiển chỉnh sửa và tham chiếu bổ sung bị từ chối cho đến khi một schema MuAPI tương ứng được hỗ trợ. URL gốc mặc định có `/api/v1`, và URL tùy chỉnh cũng phải có. Xem [tài liệu tham khảo API của MuAPI](https://muapi.ai/docs/api-reference) để biết quy ước submit-and-poll (gửi rồi thăm dò kết quả) và các tham số riêng của từng mô hình.
-- **[OpenRouter](https://openrouter.ai)** phải được chọn rõ ràng bằng `image.provider: "openrouter"` và/hoặc `video.provider: "openrouter"`. Khi đã chọn, `OPENROUTER_API_KEY` được ưu tiên hơn `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`; bản thân khóa không bao giờ tự chọn OpenRouter. Hình ảnh được gửi đến `POST {base}/images` (mô hình mặc định `black-forest-labs/flux.2-klein-4b`, với `input_references` cho hình ảnh tham chiếu data-URI cục bộ và hình ảnh tham chiếu từ xa) còn video được gửi đến `POST {base}/videos` (mô hình mặc định `x-ai/grok-imagine-video-1.5-lite`, thời lượng 1–15 giây, `frame_images`, `input_references`, `generate_audio`, `seed`). Việc tạo video trả về `polling_url` theo khu vực (dự phòng về `{base}/videos/{id}`); các URL kết quả đã ký được tải xuống không cần xác thực, còn `unsigned_urls` được tải xuống bằng xác thực Bearer. Mọi yêu cầu đều gửi thông tin ghi nhận `HTTP-Referer` / `X-Title` để OpenRouter có thể báo cáo mức sử dụng cho dự án này. URL gốc mặc định là `https://openrouter.ai/api/v1`.
+- **[MuAPI](https://muapi.ai)** (video) và **[OpenRouter](https://openrouter.ai)** (hình ảnh và video) chỉ được dùng khi bạn chọn `muapi` hoặc `openrouter` làm nhà cung cấp; chỉ có khóa thôi thì không bao giờ tự chọn chúng. Khóa, mô hình mặc định và giới hạn nằm trong [chi tiết nhà cung cấp](./docs/providers.md) (tiếng Anh).
 - **[ImagineArt](https://platform.imagine.art)** phải được chọn rõ ràng bằng `image.provider: "imagineart"` và/hoặc `video.provider: "imagineart"`. Khi được chọn, `IMAGINE_API_KEY` được ưu tiên hơn `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`; riêng khóa không bao giờ tự chọn ImagineArt. Việc tạo là bất đồng bộ: hình ảnh gửi tới `POST {base}/image/generate` (mô hình mặc định `imagineart-2.0`, hoặc `imagineart-2.0-edit` khi có hình tham chiếu) và video tới `POST {base}/video/generate` (mặc định `seedance-2.0`, với các biến thể `-frames` / `-references` được chọn khi bạn truyền khung hình hoặc tham chiếu), rồi thăm dò `GET {base}/generations/{id}/status`. Các yêu cầu được xây dựng từ danh mục trực tiếp `GET {base}/models`, vì vậy mỗi mô hình chỉ nhận các đầu vào mà nó khai báo. Hình tham chiếu cục bộ được tải lên trước dưới dạng tài sản ImagineArt, vì đầu vào URL của nó phải là https công khai. URL cơ sở là `https://api.imagine.art/v1`.
 
 Danh mục mô hình của nhà cung cấp mô tả quy ước API của từng nhà cung cấp. Chúng không đảm bảo tình trạng khả dụng hay giá cả tại thời điểm thực tế.
@@ -336,8 +361,8 @@ Chạy `ovs <command> --help` để xem đầu vào có kiểu của từng lệ
 | Lĩnh vực | Lệnh |
 |---|---|
 | Thiết lập | `doctor`, `skills [--install]`, `skill <name>` |
-| Sản xuất | `timeline import · prepare · status · check · snapshot · render · ship`, `studio` |
-| Biên tập (ffmpeg) | `edit probe · trim · concat · reframe · captions · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
+| Sản xuất | `timeline import · storyboard · prepare · status · check · snapshot · render · ship`, `studio` |
+| Biên tập (ffmpeg) | `edit probe · trim · concat · reframe · cutaways · captions · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
 | Phân tích | `transcribe`, `phrases`, `silence`, `scenes`, `quality`, `beats`, `activity` |
 | Thuyết minh | `narration timing · fit`, `speech-capabilities`, `speak` |
 | Tạo nội dung | `image`, `image-prepare`, `video`, `video-models`, `video-params` |
@@ -401,7 +426,7 @@ Với video: Seedance, Kling, Veo (qua Google hoặc Google Cloud), Runway, Wan,
 
 ### Cài đặt như thế nào?
 
-Cài đặt từ mã nguồn: clone kho mã, chạy `pnpm install && pnpm build`, rồi kiểm tra thiết lập bằng `ovs doctor`. Bạn cần Node 22 trở lên, pnpm, cùng ffmpeg và ffprobe. Xem [Cài đặt](#cài-đặt).
+Chạy `npm install -g @orkas-ai/video-studio`, rồi kiểm tra thiết lập bằng `ovs doctor`. Bạn cần Node 22 trở lên, cùng ffmpeg và ffprobe. Bạn cũng có thể build từ mã nguồn. Xem [Cài đặt](#cài-đặt).
 
 ---
 
@@ -409,7 +434,8 @@ Cài đặt từ mã nguồn: clone kho mã, chạy `pnpm install && pnpm build`
 
 OrkasVideoStudio khởi đầu là **tác tử video tích hợp sẵn trong [Orkas](https://orkas.ai?source=gh-orkas-vs)**, ứng dụng desktop đội ngũ AI. Nó đã được kiểm chứng trọn vẹn từ đầu đến cuối ở đó, rồi được tách ra thành bộ công cụ giấy phép MIT này, không phụ thuộc vào tác tử cụ thể nào.
 
-- **Bên trong Orkas**, nó có sẵn dưới dạng một [tác tử tích hợp sẵn](https://orkas.ai/agents/video-studio/?source=gh-orkas-vs) mà không cần cài đặt riêng. Bạn trò chuyện với nó trong một ứng dụng desktop thay vì terminal, và việc tạo nội dung có thể chạy trên các mô hình tích hợp sẵn của Orkas (tài khoản mới nhận 500 tín dụng miễn phí) hoặc trên khóa của riêng bạn. [Tải Orkas](https://orkas.ai/download/?source=gh-orkas-vs) cho macOS hoặc Windows.
+- **Bên trong Orkas**, nó có sẵn dưới dạng một [tác tử tích hợp sẵn](https://orkas.ai/agents/video-studio/?source=gh-orkas-vs) mà không cần cài đặt riêng. Bạn trò chuyện với nó trong một ứng dụng desktop thay vì terminal, và việc tạo nội dung có thể chạy trên các mô hình tích hợp sẵn của Orkas (tài khoản mới nhận tín dụng khởi đầu miễn phí) hoặc trên khóa của riêng bạn. [Tải Orkas](https://orkas.ai/download/?source=gh-orkas-vs) cho macOS hoặc Windows.
+- **Trên web**, [VideoStudio](https://orkas.ai/video-studio/?source=gh-orkas-vs) chạy trong trình duyệt của bạn mà không cần cài đặt gì. Bạn đăng nhập bằng tài khoản Orkas, và việc làm video ở đó dùng tín dụng Orkas. Đây là dịch vụ do Orkas lưu trữ, tách biệt với [bảng vẽ trên trình duyệt](#bảng-vẽ-video-trên-trình-duyệt) cục bộ mà `ovs` mở ra.
 - **Ở mọi nơi khác**, bạn cài nó vào tác tử lập trình của riêng mình như mô tả ở trên và nhận được cùng các khả năng cốt lõi qua CLI `ovs`, máy chủ MCP và bảng vẽ. Các tính năng tài khoản Orkas, như nhà cung cấp được lưu trữ sẵn, tín dụng và xuất bản cuộc trò chuyện, không thuộc kho mã này.
 
 Liên kết: **[orkas.ai](https://orkas.ai?source=gh-orkas-vs)** · **[github.com/Orkas-AI](https://github.com/Orkas-AI)** · **[kho mã này](https://github.com/Orkas-AI/Orkas-VideoStudio)**
