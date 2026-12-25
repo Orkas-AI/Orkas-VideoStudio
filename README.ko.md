@@ -1,24 +1,36 @@
 # OrkasVideoStudio
 
-> OrkasVideoStudio는 코딩 에이전트를 동영상 스튜디오로 바꿔 주는 오픈소스 AI 동영상 편집기입니다. Claude Code, Codex, Cursor처럼 셸을 실행하거나 MCP를 지원하는 에이전트라면 어떤 에이전트에게든 완성된 동영상을 요청하세요. 에이전트가 영상 소스를 편집하고, 모션 그래픽을 디자인하고, 내레이션, 음악, 자막을 넣고, 부족한 샷은 내 키로 생성한 뒤, 검사를 마친 MP4를 전달합니다. 이 MP4는 브라우저 캔버스에서 계속 편집할 수 있습니다.
+<details>
+<summary>English · 简体中文 · 日本語 · 한국어 · Español · Français · Deutsch · …</summary>
 
-**Claude Motion, CapCut, Higgsfield의 오픈소스 대안으로, 이미 쓰고 있는 코딩 에이전트로 구동합니다.** MIT 라이선스이고 로컬 우선이며, Claude Team이나 Enterprise 플랜도, 동영상 플랫폼 구독도 필요 없습니다. 생성 샷은 자신의 키로 Seedance, Kling, Veo 등의 동영상 모델을 사용해 만듭니다. [비교 보기 ↓](#비교)
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Español](./README.es.md) · [Bahasa Indonesia](./README.id.md) · [Español (Latinoamérica)](./README.es-419.md) · [Русский](./README.ru.md) · [Português (Brasil)](./README.pt-BR.md) · [Türkçe](./README.tr.md) · [繁體中文](./README.zh-TW.md) · [Tiếng Việt](./README.vi.md) · [Deutsch](./README.de.md) · [ไทย](./README.th.md) · [Français](./README.fr.md) · [Italiano](./README.it.md) · [Português (Portugal)](./README.pt-PT.md) · [العربية](./README.ar.md)
 
-**설치하지 않고 먼저 써 보고 싶으신가요?** **[웹용 VideoStudio →](https://orkas.ai/video-studio/?source=gh-orkas-vs)** 에서는 브라우저로 동영상을 만들 수 있습니다. 원하는 동영상을 설명하거나 템플릿으로 시작하고, 캔버스에서 샷을 조정한 뒤 MP4로 내보내세요. Orkas 클라우드에서 실행되므로 Orkas 계정이 필요하고 Orkas 크레딧을 사용합니다.
+</details>
 
-**코딩 에이전트 대신 앱으로 쓰고 싶으신가요?** OrkasVideoStudio는 macOS와 Windows용 무료 AI 팀 데스크톱 앱인 [**Orkas**](https://orkas.ai/?source=gh-orkas-vs)에 기본 탑재된 동영상 에이전트이기도 합니다. 채팅으로 원하는 동영상을 설명하면, 생성은 Orkas 내장 모델(신규 계정에는 500 크레딧이 무료로 제공됩니다)이나 자신의 키로 실행됩니다. **[Orkas 다운로드 →](https://orkas.ai/download/?source=gh-orkas-vs)** · [둘의 관계 ↓](#orkas와의-관계)
+**OrkasVideoStudio는 코딩 에이전트를 동영상 스튜디오로 바꿔 주는 오픈소스 AI 동영상 편집기입니다.**
+
+Claude Code, Codex, Cursor처럼 셸을 실행하거나 MCP를 지원하는 에이전트라면 어떤 에이전트에게든 완성된 동영상을 요청하세요. 에이전트가 영상 소스를 편집하고, 모션 그래픽을 디자인하고, 내레이션, 음악, 자막을 넣고, 부족한 샷은 내 키로 생성한 뒤, 검사를 마친 MP4를 전달합니다. 이 MP4는 브라우저 캔버스에서 계속 편집할 수 있습니다.
+
+Claude Motion, CapCut, Higgsfield의 오픈소스 대안으로, 이미 쓰고 있는 코딩 에이전트로 구동합니다. MIT 라이선스이고 로컬 우선이며, Claude Team이나 Enterprise 플랜도, 동영상 플랫폼 구독도 필요 없습니다. 생성 샷은 자신의 키로 Seedance, Kling, Veo 등의 동영상 모델을 사용해 만듭니다. [비교 보기 ↓](#비교)
+
+코딩 에이전트를 쓰지 않는다면 다음 두 가지 방법으로도 VideoStudio를 사용할 수 있습니다.
+
+- **웹용 VideoStudio.** 설치 없이 브라우저에서 바로 사용합니다. 원하는 동영상을 설명하거나 템플릿으로 시작하고, 캔버스에서 샷을 조정한 뒤 MP4로 내보내세요. Orkas 계정이 필요하고 Orkas 크레딧을 사용합니다. [웹 버전 열기 →](https://orkas.ai/video-studio/?source=gh-orkas-vs)
+- **Orkas 데스크톱 앱.** VideoStudio는 macOS와 Windows용 무료 AI 팀 앱인 Orkas에 기본 탑재되어 있습니다. 채팅으로 원하는 동영상을 설명하면 만들어 줍니다. [Orkas 공식 사이트 →](https://orkas.ai/?source=gh-orkas-vs) · [Orkas 다운로드 →](https://orkas.ai/download/?source=gh-orkas-vs)
+
+다운로드와 소스 코드:
 
 - **데스크톱 설치 파일** · Orkas (macOS · Windows) — [`.dmg` / `.exe` ↗](https://github.com/Orkas-AI/Orkas/releases)
 - **[VideoStudio 소스 코드](#설치)** — Claude Code 또는 Codex와 함께 사용
 - **예제 프로젝트 (ZIP)** — [해변 열차](https://orkas.ai/blog/gpt-63-astra-video-tutorial/) · [향수 광고](https://orkas.ai/blog/gpt-63-astra-perfume-ad/) — 실습용 자료이며 설치 파일이 아닙니다.
 
-추가 편집이 필요하면 CapCut 전용 프로젝트가 아닌 MP4 영상과 별도의 SRT 자막 파일을 요청하세요.
-
-[English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Español](./README.es.md) · [Bahasa Indonesia](./README.id.md) · [Español (Latinoamérica)](./README.es-419.md) · [Русский](./README.ru.md) · [Português (Brasil)](./README.pt-BR.md) · [Türkçe](./README.tr.md) · [繁體中文](./README.zh-TW.md) · [Tiếng Việt](./README.vi.md) · [Deutsch](./README.de.md) · [ไทย](./README.th.md) · [Français](./README.fr.md) · [Italiano](./README.it.md) · [Português (Portugal)](./README.pt-PT.md) · [العربية](./README.ar.md)
-
 https://github.com/user-attachments/assets/3d60ad25-7f4d-4599-b842-e6e45cce9fdf
 
 *위의 54초짜리 개요 영상은 브리프 하나가 완성된 동영상이 되는 과정을 보여 줍니다. 실제 영상 소스를 자르고, 모션을 디자인하고, 음성, 음악, 자막을 넣고, 캔버스에서 여러 샷을 살펴본 뒤, 문구를 바꾸거나 샷을 교체하거나 장면 순서를 바꿉니다.*
+
+추가 편집이 필요하면 CapCut 전용 프로젝트가 아닌 MP4 영상과 별도의 SRT 자막 파일을 요청하세요.
+
+## 에이전트에 제공하는 것
 
 OrkasVideoStudio는 **블랙박스 동영상 에이전트가 아닙니다**. 생각하는 일은 내 에이전트가 맡습니다. 이 프로젝트는 에이전트가 즉석에서 만들어 낼 수 없는 부분을 제공합니다.
 
@@ -41,7 +53,7 @@ OrkasVideoStudio는 **블랙박스 동영상 에이전트가 아닙니다**. 생
 | **사운드와 자막** | 장면 길이에 맞춘 장면별 내레이션. 말소리가 나올 때 음량이 줄어드는(더킹) 라이선스 배경 음악. 내레이션 텍스트나 측정한 단어 타이밍으로 만드는 자막. 비트에 맞춘 컷. |
 | **생성 샷** | 가진 소재로는 보여 줄 수 없는 샷을 위해, 설정한 제공업체로 이미지, 동영상 클립, 생성 프레젠터(토킹 헤드)를 만듭니다. 생성은 사용자가 승인한 지출 범위 안에서만 이루어집니다. |
 
-대본이나 스토리보드를 요청하면 에이전트는 문서까지만 만듭니다. 완성된 동영상을 요청하면 전달까지 진행합니다. 계획이나 미리 보기는 사용자가 요청했거나 동영상 길이가 약 2분을 넘을 때만 보여 줍니다. 동영상이 글자 그대로 따라갈 대본을 에이전트가 직접 쓴 경우에는 먼저 보여 주고, 사용자가 준 대본은 쓰인 그대로 제작합니다.
+대본이나 스토리보드를 요청하면 에이전트는 문서까지만 만듭니다. 완성된 동영상을 요청하면 전달까지 진행합니다. 새 동영상이 60초 또는 샷 15개를 넘으면 스토리보드를 승인받은 뒤 제작을 시작하며, 먼저 검토하겠다고 요청한 동영상도 마찬가지입니다. 완성된 동영상이 약 2분을 넘으면 먼저 30~60초짜리 샘플을 만들어 승인을 받은 뒤 나머지를 제작합니다. 동영상이 글자 그대로 따라갈 대본을 에이전트가 직접 쓴 경우에는 먼저 보여 주고, 사용자가 준 대본은 쓰인 그대로 제작합니다.
 
 ---
 
@@ -140,6 +152,22 @@ Blender와 DaVinci Resolve를 쓰는 방법, 비용, 터미널 없이 Orkas 데�
 
 **사전 요구 사항:** Node ≥ 22가 필요하고, `PATH`에 `ffmpeg`, `ffprobe`가 있어야 합니다. 버전이 고정된 [HyperFrames](https://github.com/heygen-com/hyperframes) `0.7.60` 패키지가 의존성으로 설치되며, 검사와 렌더링을 위해 헤드리스 Chrome에서 페이지를 렌더링합니다. `npx`는 호환성을 위한 대체 경로일 뿐입니다. 생성은 선택 사항이며 자신의 키가 필요합니다.
 
+### npm
+
+```bash
+npm install -g @orkas-ai/video-studio
+ovs doctor                             # checks Node, ffmpeg and ffprobe
+ovs skills --install --target claude   # Claude Code; use --target codex for Codex
+```
+
+그런 다음 에이전트에게 동영상을 요청하세요. 예: *"이 사진들과 제품 페이지로 이 책상 조명의 20초짜리 세로형 광고를 만들어 줘."*
+
+npm으로 MCP 서버를 실행하려면 MCP 클라이언트에 다음 명령을 설정하세요.
+
+```bash
+npx --yes --package=@orkas-ai/video-studio ovs-mcp
+```
+
 ### 소스에서 설치
 
 ```bash
@@ -147,20 +175,7 @@ git clone https://github.com/Orkas-AI/Orkas-VideoStudio.git
 cd Orkas-VideoStudio
 pnpm install && pnpm build
 alias ovs="node $PWD/packages/cli/dist/index.js"
-ovs doctor          # checks Node, ffmpeg and ffprobe and explains how to install anything missing
-```
-
-### npm
-
-```bash
-npm install -g @orkas-ai/video-studio
 ovs doctor
-```
-
-npm으로 MCP 서버를 실행하려면 MCP 클라이언트에 다음 명령을 설정하세요.
-
-```bash
-npx --yes --package=@orkas-ai/video-studio ovs-mcp
 ```
 
 ---
@@ -181,9 +196,11 @@ ovs skills --install --target codex    # → ~/.agents/skills  (add --scope repo
 **2) MCP 도구.** 서버를 등록합니다.
 
 ```bash
-claude mcp add ovs -- node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js   # Claude Code
-codex  mcp add ovs -- node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js   # Codex
+claude mcp add ovs -- ovs-mcp   # Claude Code
+codex  mcp add ovs -- ovs-mcp   # Codex
 ```
+
+소스에서 빌드했다면 `ovs-mcp`를 `node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js`로 바꾸세요.
 
 **3) 자기 설명형 CLI(셸을 쓸 수 있는 모든 에이전트).** 로더가 필요 없습니다.
 
@@ -235,12 +252,13 @@ ovs timeline ship     --production lamp-ad --video-id main --input lamp-ad/rende
 
 ## 브라우저 동영상 캔버스
 
-CLI나 MCP에서 `timeline import`, `timeline prepare`, `timeline render`, `timeline ship` 중 하나가 성공하면, OVS가 기본 브라우저에서 해당 제작물의 캔버스를 엽니다. 이후 명령은 새 탭을 열지 않고 같은 탭을 다시 사용합니다. 캔버스는 CLI 및 MCP와 같은 파일을 편집하므로 변경 사항이 양방향으로 반영됩니다. 에이전트가 작업하는 동안에는 보기 전용 상태로 표시됩니다.
+CLI나 MCP에서 `timeline import`, `timeline storyboard`, `timeline prepare`, `timeline render`, `timeline ship` 중 하나가 성공하면, OVS가 기본 브라우저에서 해당 제작물의 캔버스를 엽니다. 이후 명령은 새 탭을 열지 않고 같은 탭을 다시 사용합니다. 캔버스는 CLI 및 MCP와 같은 파일을 편집하므로 변경 사항이 양방향으로 반영됩니다. 에이전트가 작업하는 동안에는 보기 전용 상태로 표시됩니다.
 
 캔버스에서는 다음과 같은 일을 할 수 있습니다.
 
 - **보기와 내보내기.** 동영상을 재생하고, 전달된 버전 사이를 전환하고, 원하는 버전을 다운로드합니다.
 - **소재 정리.** 영상 소스를 업로드하거나 끌어다 놓거나 붙여 넣은 뒤, 보드에서 카드를 옮기고 연결합니다.
+- **스토리보드 검토.** 동영상 카드에서 **Storyboard**(스토리보드)를 열면 샷마다 동작, 카메라, 화면 텍스트, 대사나 내레이션, 사운드, 길이를 확인할 수 있습니다. 내용을 고치고, 의견을 남기고, 유지할 샷을 잠근 뒤 저장하세요. 승인이 필요한 동영상이라면 **Approve this revision**(이 버전 승인)을 선택합니다. 스토리보드를 JSON으로 내려받거나 에이전트에게 다시 보낼 수도 있습니다. 승인은 스토리보드에만 적용되며 유료 생성은 포함하지 않습니다.
 - **장면 편집.** 문구, 순서, 그림을 바꾸고 장면을 추가, 삭제하거나 되돌려 놓습니다.
 - **샷 생성과 다시 만들기.** 카드에서 새 이미지 샷이나 동영상 샷을 만들거나 기존 샷을 다시 생성합니다. 참조 자료 또는 첫 프레임과 마지막 프레임을 고르고, 모델, 해상도, 소리도 선택합니다. 모델이 지원하지 않는 옵션은 비활성화됩니다. 이전 결과를 차례로 넘겨 보며 사용할 것을 고를 수 있습니다. 유료 요청 전에는 매번 확인을 받습니다.
 - **동영상 업데이트.** 일반적인 장면 편집은 로컬에서 렌더링되어 전달되고, 진행 상황은 동영상 카드에 표시됩니다. 제품 정보, 내레이션 한 줄, 동영상 전체의 목소리를 바꾸면 에이전트에게 보낼 요청이 만들어집니다. 이런 편집에는 에이전트의 판단이 필요하기 때문입니다. 장면이 정지 이미지로 멈춰 있다는 이유로 전달 검사가 업데이트를 멈추면, 동영상 카드에 **Preview this version**(이 버전 미리 보기), **Return to editing**(편집으로 돌아가기), **Update anyway**(그래도 업데이트)가 표시됩니다. 'Update anyway'를 고르면 다시 렌더링하지 않고 해당 렌더링을 유지합니다.
@@ -256,7 +274,7 @@ CLI나 MCP에서 `timeline import`, `timeline prepare`, `timeline render`, `time
 - **Claude Code.** 요청은 MCP 채널을 통해 도착합니다. MCP 채널은 Claude Code의 리서치 프리뷰 기능이며, 일반 MCP 연결로는 충분하지 않습니다. `--claude-channel`을 붙여 서버를 등록한 다음, 채널을 활성화한 상태로 Claude Code를 시작하세요.
 
   ```bash
-  claude mcp add ovs -- node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js --claude-channel
+  claude mcp add ovs -- ovs-mcp --claude-channel
   claude --dangerously-load-development-channels server:ovs
   ```
 
@@ -317,8 +335,7 @@ ovs video-params --request '{"duration":5,"ratio":"9:16"}' # what that request w
 - **클론 전용 음성**에는 제공업체에 등록한 음성 ID가 필요합니다.
 - **WebSocket 음성 합성**은 직접 설정한 경우에만 `tts.proxy_url`을 거칩니다.
 - **동영상 참조 자료**는 공개된 이미지 또는 동영상 URL로 전달됩니다. 지원 개수와 첫 프레임/마지막 프레임 지원 여부는 모델마다 다릅니다.
-- [**MuAPI**](https://muapi.ai)는 `video.provider: "muapi"`로 명시적으로 선택해야 합니다. 선택하면 `MUAPI_API_KEY`가 `OVS_VIDEO_API_KEY`보다 우선하지만, 키만으로 MuAPI가 선택되지는 않습니다. `video.model` / `OVS_VIDEO_MODEL`은 검증된 Kling v2.1 엔드포인트인 `kling-v2.1-master-t2v`, `kling-v2.1-master-i2v`, `kling-v2.1-standard-i2v`, `kling-v2.1-pro-i2v`를 지원합니다. 그 밖의 슬러그는 맞지 않는 요청 본문으로 보내지 않고 거부합니다. 텍스트-동영상 생성의 기본값은 `kling-v2.1-master-t2v`이고, 첫 프레임 `image_url`이 있으면 기본값은 `kling-v2.1-master-i2v`입니다. 길이는 5초 또는 10초이고, 화면비는 `16:9`, `9:16`, `1:1` 중 하나입니다. 제공업체 중립적인 `resolution`, `generate_audio`, `quality` 입력은 서명된 계획과 호환됩니다. Kling은 해상도와 오디오를 무시하고, quality는 검증만 하고 전송하지 않습니다. 편집 및 추가 참조 자료 컨트롤은 일치하는 MuAPI 스키마가 지원될 때까지 거부됩니다. 기본 base URL에는 `/api/v1`이 포함되어 있으며, 사용자 지정 base URL에도 이를 포함해야 합니다. 제출 후 폴링하는 방식의 사양과 모델별 매개변수는 [MuAPI API 레퍼런스](https://muapi.ai/docs/api-reference)를 참고하세요.
-- **[OpenRouter](https://openrouter.ai)**는 `image.provider: "openrouter"` 및/또는 `video.provider: "openrouter"`로 명시적으로 선택해야 합니다. 선택하면 `OPENROUTER_API_KEY`가 `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`보다 우선하지만, 키만으로 OpenRouter가 선택되지는 않습니다. 이미지는 `POST {base}/images`로 전송되고(기본 모델은 `black-forest-labs/flux.2-klein-4b`이며 로컬 data URI 및 원격 참조 이미지에는 `input_references` 사용), 동영상은 `POST {base}/videos`로 전송됩니다(기본 모델은 `x-ai/grok-imagine-video-1.5-lite`이며 길이는 1–15초이고 `frame_images`, `input_references`, `generate_audio`, `seed` 지원). 동영상 생성은 리전별 `polling_url`을 반환하며(없으면 `{base}/videos/{id}`로 대체), 서명된 결과 URL은 인증 없이 다운로드할 수 있고 `unsigned_urls`는 Bearer 인증으로 다운로드합니다. OpenRouter가 사용량을 이 프로젝트에 보고할 수 있도록 모든 요청에 `HTTP-Referer` / `X-Title` 귀속 정보를 전송합니다. 기본 base URL은 `https://openrouter.ai/api/v1`입니다.
+- **[MuAPI](https://muapi.ai)**(동영상)와 **[OpenRouter](https://openrouter.ai)**(이미지와 동영상)는 제공업체를 `muapi` 또는 `openrouter`로 지정했을 때만 사용됩니다. 키만 있다고 선택되지는 않습니다. 필요한 키, 기본 모델, 제한은 [제공업체 세부 정보](./docs/providers.md)(영어)를 참고하세요.
 
 제공업체 모델 카탈로그는 각 제공업체의 API 사양을 설명합니다. 실시간 이용 가능 여부나 가격을 보장하지는 않습니다.
 
@@ -343,8 +360,8 @@ ovs video-params --request '{"duration":5,"ratio":"9:16"}' # what that request w
 | 영역 | 명령 |
 |---|---|
 | 설정 | `doctor`, `skills [--install]`, `skill <name>` |
-| 제작 | `timeline import · prepare · status · check · snapshot · render · ship`, `studio` |
-| 편집(ffmpeg) | `edit probe · trim · concat · reframe · captions · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
+| 제작 | `timeline import · storyboard · prepare · status · check · snapshot · render · ship`, `studio` |
+| 편집(ffmpeg) | `edit probe · trim · concat · reframe · cutaways · captions · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
 | 분석 | `transcribe`, `phrases`, `silence`, `scenes`, `quality`, `beats`, `activity` |
 | 내레이션 | `narration timing · fit`, `speech-capabilities`, `speak` |
 | 생성 | `image`, `image-prepare`, `video`, `video-models`, `video-params` |
@@ -408,7 +425,7 @@ OrkasVideoStudio는 무료이며 MIT 라이선스입니다. 편집, 디자인된
 
 ### 어떻게 설치하나요?
 
-소스에서 설치합니다. 저장소를 클론하고 `pnpm install && pnpm build`를 실행한 다음 `ovs doctor`로 설정을 확인하세요. Node 22 이상, pnpm, ffmpeg와 ffprobe가 필요합니다. [설치](#설치)를 참고하세요.
+`npm install -g @orkas-ai/video-studio`를 실행한 다음 `ovs doctor`로 설정을 확인하세요. Node 22 이상과 ffmpeg, ffprobe가 필요합니다. 소스에서 빌드할 수도 있습니다. [설치](#설치)를 참고하세요.
 
 ---
 
@@ -416,7 +433,7 @@ OrkasVideoStudio는 무료이며 MIT 라이선스입니다. 편집, 디자인된
 
 OrkasVideoStudio는 AI 팀 데스크톱 앱인 **[Orkas](https://orkas.ai?source=gh-orkas-vs)의 기본 탑재 동영상 에이전트**로 시작했습니다. 그곳에서 처음부터 끝까지 검증된 뒤, 특정 에이전트에 얽매이지 않는 MIT 라이선스의 이 툴킷으로 분리되었습니다.
 
-- **Orkas 안에서는** 별도 설치 없이 [기본 제공 에이전트](https://orkas.ai/agents/video-studio/?source=gh-orkas-vs)로 제공됩니다. 터미널 대신 데스크톱 앱에서 대화하며, 생성은 Orkas 내장 모델(신규 계정에는 500 크레딧이 무료로 제공됩니다)이나 자신의 키로 실행할 수 있습니다. macOS 또는 Windows용 [Orkas를 다운로드](https://orkas.ai/download/?source=gh-orkas-vs)하세요.
+- **Orkas 안에서는** 별도 설치 없이 [기본 제공 에이전트](https://orkas.ai/agents/video-studio/?source=gh-orkas-vs)로 제공됩니다. 터미널 대신 데스크톱 앱에서 대화하며, 생성은 Orkas 내장 모델(신규 계정에는 시작 크레딧이 무료로 제공됩니다)이나 자신의 키로 실행할 수 있습니다. macOS 또는 Windows용 [Orkas를 다운로드](https://orkas.ai/download/?source=gh-orkas-vs)하세요.
 - **웹에서는** [VideoStudio](https://orkas.ai/video-studio/?source=gh-orkas-vs)가 브라우저에서 실행되어 설치할 필요가 없습니다. Orkas 계정으로 로그인하며, 동영상을 만들 때 Orkas 크레딧을 사용합니다. Orkas가 호스팅하는 서비스로, `ovs`가 로컬에서 여는 [브라우저 캔버스](#브라우저-동영상-캔버스)와는 별개입니다.
 - **그 밖의 환경에서는** 위에서 설명한 대로 내 코딩 에이전트에 설치하고, `ovs` CLI, MCP 서버, 캔버스를 통해 같은 핵심 기능을 사용할 수 있습니다. 호스팅 제공업체, 크레딧, 채팅 게시 같은 Orkas 계정 기능은 이 저장소에 포함되지 않습니다.
 

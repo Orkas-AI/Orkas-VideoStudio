@@ -1,24 +1,36 @@
 # OrkasVideoStudio
 
-> OrkasVideoStudio 是一款開源的 AI 影片編輯器，能把你的程式設計智能體變成影片工作室。向 Claude Code、Codex、Cursor，或任何能執行 shell 或支援 MCP 的智能體要一支成品影片：它會剪輯你的素材，設計動態圖形，加上旁白、音樂與字幕，用你自己的 Key 生成缺少的鏡頭，並交付一個經過檢查的 MP4。之後你還能在瀏覽器畫布中繼續編輯這個 MP4。
+<details>
+<summary>English · 简体中文 · 日本語 · 한국어 · Español · Français · Deutsch · …</summary>
 
-**Claude Motion、CapCut 與 Higgsfield 的開源替代方案，由你已在使用的程式設計智能體驅動。** 採用 MIT 授權、本地優先，不需要 Claude Team 或 Enterprise 方案，也不必訂閱影片平台：生成的鏡頭來自 Seedance、Kling、Veo 等影片模型，使用你自己的 Key。[比較一覽 ↓](#比較一覽)
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Español](./README.es.md) · [Bahasa Indonesia](./README.id.md) · [Español (Latinoamérica)](./README.es-419.md) · [Русский](./README.ru.md) · [Português (Brasil)](./README.pt-BR.md) · [Türkçe](./README.tr.md) · [繁體中文](./README.zh-TW.md) · [Tiếng Việt](./README.vi.md) · [Deutsch](./README.de.md) · [ไทย](./README.th.md) · [Français](./README.fr.md) · [Italiano](./README.it.md) · [Português (Portugal)](./README.pt-PT.md) · [العربية](./README.ar.md)
 
-**想先試試，又不想安裝？** 開啟 **[網頁版 VideoStudio →](https://orkas.ai/video-studio/?source=gh-orkas-vs)**，在瀏覽器裡就能製作影片：描述你想要的影片，或從範本開始，在畫布上調整鏡頭，然後匯出 MP4。它在 Orkas 雲端執行，需要登入 Orkas 帳號，並使用 Orkas 積分。
+</details>
 
-**比起程式設計智能體，更想用應用程式？** OrkasVideoStudio 也是 **[Orkas](https://orkas.ai/?source=gh-orkas-vs)** 內建的影片智能體；Orkas 是一款適用於 macOS 與 Windows 的免費 AI 團隊桌面應用程式。在對話中描述你想要的影片即可；生成可以使用 Orkas 的內建模型（新帳號贈送 500 積分），也可以使用你自己的 Key。**[下載 Orkas →](https://orkas.ai/download/?source=gh-orkas-vs)** · [兩者的關係 ↓](#與-orkas-的關係)
+**OrkasVideoStudio 是一款開源的 AI 影片編輯器，能把你的程式設計智能體變成影片工作室。**
+
+向 Claude Code、Codex、Cursor，或任何能執行 shell 或支援 MCP 的智能體要一支成品影片：它會剪輯你的素材，設計動態圖形，加上旁白、音樂與字幕，用你自己的 Key 生成缺少的鏡頭，並交付一個經過檢查的 MP4。之後你還能在瀏覽器畫布中繼續編輯這個 MP4。
+
+它是 Claude Motion、CapCut 與 Higgsfield 的開源替代方案，由你已在使用的程式設計智能體驅動。採用 MIT 授權、本地優先，不需要 Claude Team 或 Enterprise 方案，也不必訂閱影片平台：生成的鏡頭來自 Seedance、Kling、Veo 等影片模型，使用你自己的 Key。[比較一覽 ↓](#比較一覽)
+
+沒有程式設計智能體，也可以這樣使用 VideoStudio：
+
+- **網頁版 VideoStudio**：打開瀏覽器就能用，不必安裝。描述你想要的影片，或從範本開始，在畫布上調整鏡頭，然後匯出 MP4。需要登入 Orkas 帳號，使用 Orkas 積分。[打開網頁版 →](https://orkas.ai/video-studio/?source=gh-orkas-vs)
+- **Orkas 桌面應用程式**：Orkas 是免費的 AI 團隊應用程式，支援 macOS 與 Windows，內建 VideoStudio，在對話中描述需求就能製作影片。[Orkas 官網 →](https://orkas.ai/?source=gh-orkas-vs) · [下載 Orkas →](https://orkas.ai/download/?source=gh-orkas-vs)
+
+下載與原始碼：
 
 - **桌面版安裝程式** · Orkas (macOS · Windows) — [`.dmg` / `.exe` ↗](https://github.com/Orkas-AI/Orkas/releases)
 - **[VideoStudio 開源專案](#安裝)** — 搭配 Claude Code 或 Codex 使用
 - **範例專案 (ZIP)** — [海邊列車](https://orkas.ai/blog/gpt-63-astra-video-tutorial/) · [香水廣告](https://orkas.ai/blog/gpt-63-astra-perfume-ad/) — 練習素材，並非安裝程式。
 
-若要繼續剪輯，請指定交付 MP4 影片與獨立的 SRT 字幕檔，而非剪映原生專案。
-
-[English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Español](./README.es.md) · [Bahasa Indonesia](./README.id.md) · [Español (Latinoamérica)](./README.es-419.md) · [Русский](./README.ru.md) · [Português (Brasil)](./README.pt-BR.md) · [Türkçe](./README.tr.md) · [繁體中文](./README.zh-TW.md) · [Tiếng Việt](./README.vi.md) · [Deutsch](./README.de.md) · [ไทย](./README.th.md) · [Français](./README.fr.md) · [Italiano](./README.it.md) · [Português (Portugal)](./README.pt-PT.md) · [العربية](./README.ar.md)
-
 https://github.com/user-attachments/assets/3d60ad25-7f4d-4599-b842-e6e45cce9fdf
 
 *上方這段 54 秒的概覽影片，展示了一份需求如何變成一支成品影片：剪輯真實素材，設計動態圖形，加上配音、音樂與字幕，在畫布上嘗試不同的鏡頭，接著修改文字、替換鏡頭或調整場景順序。*
+
+若要繼續剪輯，請指定交付 MP4 影片與獨立的 SRT 字幕檔，而非剪映原生專案。
+
+## 它為你的智能體提供什麼
 
 OrkasVideoStudio **不是黑盒式的影片智能體**。思考由你的智能體負責；這個專案則提供它無法臨場即興發揮的部分：
 
@@ -41,7 +53,7 @@ OrkasVideoStudio **不是黑盒式的影片智能體**。思考由你的智能�
 | **聲音與字幕** | 為每個場景配上旁白，並配合該場景的長度。使用已授權的背景音樂，人聲出現時自動降低音量。字幕可以來自旁白文字，也可以來自實測的逐字時間。剪接點對齊節拍。 |
 | **生成鏡頭** | 用你設定的服務商生成圖片、影片片段與出鏡主持人（口播），補上你的素材拍不到的鏡頭。只會在你核准的花費範圍內生成。 |
 
-如果你要的是腳本或分鏡，智能體交出文件就會停下；如果你要的是成品影片，它會一路做到交付。只有在你要求，或影片長度超過約兩分鐘時，它才會先給你看計畫或預覽。由它撰寫、需讓影片逐字照念的腳本，會先給你過目；你自己提供的腳本，則照原文製作。
+如果你要的是腳本或分鏡，智能體交出文件就會停下；如果你要的是成品影片，它會一路做到交付。新影片超過 60 秒或 15 個鏡頭時，會先請你確認分鏡再開始製作；你要求先看的影片也一樣。成品超過約兩分鐘時，它會先做一段 30–60 秒的樣片，經你同意後再完成整支影片。由它撰寫、需讓影片逐字照念的腳本，會先給你過目；你自己提供的腳本，則照原文製作。
 
 ---
 
@@ -140,6 +152,22 @@ Blender 與 DaVinci Resolve 的用法、費用，以及不開終端機、在 Ork
 
 **前置需求**：Node ≥ 22，以及 `PATH` 中可用的 `ffmpeg` + `ffprobe`。固定版本的 [HyperFrames](https://github.com/heygen-com/hyperframes) `0.7.60` 套件會作為相依套件安裝，並在無頭 Chrome 中渲染頁面，供檢查與渲染使用；`npx` 只是相容性備援。生成功能為選用，需要你自己的 Key。
 
+### npm
+
+```bash
+npm install -g @orkas-ai/video-studio
+ovs doctor                             # checks Node, ffmpeg and ffprobe
+ovs skills --install --target claude   # Claude Code; use --target codex for Codex
+```
+
+接著直接向智能體要影片，例如：*「用這些照片和產品頁面，幫這盞檯燈做一支 20 秒的直式廣告。」*
+
+若要透過 npm 啟動 MCP 伺服器，請在 MCP 用戶端中設定以下指令。
+
+```bash
+npx --yes --package=@orkas-ai/video-studio ovs-mcp
+```
+
 ### 從原始碼安裝
 
 ```bash
@@ -147,20 +175,7 @@ git clone https://github.com/Orkas-AI/Orkas-VideoStudio.git
 cd Orkas-VideoStudio
 pnpm install && pnpm build
 alias ovs="node $PWD/packages/cli/dist/index.js"
-ovs doctor          # checks Node, ffmpeg and ffprobe and explains how to install anything missing
-```
-
-### npm
-
-```bash
-npm install -g @orkas-ai/video-studio
 ovs doctor
-```
-
-若要透過 npm 啟動 MCP 伺服器，請在 MCP 用戶端中設定以下指令。
-
-```bash
-npx --yes --package=@orkas-ai/video-studio ovs-mcp
 ```
 
 ---
@@ -181,9 +196,11 @@ ovs skills --install --target codex    # → ~/.agents/skills  (add --scope repo
 **2) MCP 工具。** 註冊伺服器：
 
 ```bash
-claude mcp add ovs -- node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js   # Claude Code
-codex  mcp add ovs -- node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js   # Codex
+claude mcp add ovs -- ovs-mcp   # Claude Code
+codex  mcp add ovs -- ovs-mcp   # Codex
 ```
+
+如果是從原始碼建置的，請把 `ovs-mcp` 換成 `node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js`。
 
 **3) 自我描述的 CLI（適用於任何能使用 shell 的智能體）。** 不需要載入器：
 
@@ -235,12 +252,13 @@ ovs timeline ship     --production lamp-ad --video-id main --input lamp-ad/rende
 
 ## 瀏覽器影片畫布
 
-當 `timeline import`、`timeline prepare`、`timeline render` 或 `timeline ship` 執行成功時（無論來自 CLI 或 MCP），OVS 會在你的預設瀏覽器中開啟該製作專案的畫布。之後的指令會沿用同一個分頁，而不會開啟新分頁。畫布編輯的檔案與 CLI 和 MCP 相同，因此變更會雙向同步。智能體工作期間，畫布會顯示為唯讀狀態。
+當 `timeline import`、`timeline storyboard`、`timeline prepare`、`timeline render` 或 `timeline ship` 執行成功時（無論來自 CLI 或 MCP），OVS 會在你的預設瀏覽器中開啟該製作專案的畫布。之後的指令會沿用同一個分頁，而不會開啟新分頁。畫布編輯的檔案與 CLI 和 MCP 相同，因此變更會雙向同步。智能體工作期間，畫布會顯示為唯讀狀態。
 
 在畫布中你可以：
 
 - **觀看與匯出**：播放影片、在已交付的各個版本之間切換，並下載你想要的那一版。
 - **整理素材**：上傳、拖放或貼上素材，然後在畫布上移動與連接卡片。
+- **審閱分鏡**：點影片卡片上的 **分鏡**，逐一查看每個鏡頭的畫面動作、鏡頭運動、畫面文字、台詞或旁白、聲音設計與長度。可以直接修改、寫下修改意見、鎖定想保留的鏡頭，然後儲存。影片需要你確認時，點 **確認這版分鏡**。也可以把分鏡下載成 JSON 檔案，或送回給智能體。確認只針對分鏡，不包括付費生成。
 - **編輯場景**：修改文字、順序與圖片，新增、移除場景，或把移除的場景放回來。
 - **生成與重做鏡頭**：從一張卡片生成新的圖片或影片鏡頭，或重新生成既有的鏡頭。你可以選擇參考素材或首尾影格，以及模型、解析度與聲音；模型無法支援的選項會停用。你可以逐一瀏覽先前的結果，挑出要使用的那一個。每次付費請求之前，它都會先詢問你。
 - **更新影片**：一般的場景編輯會在本地渲染並交付，進度顯示在影片卡片上。修改產品資訊、旁白台詞或全片音色時，會產生一則交給智能體的請求，因為這些修改需要它的判斷。如果交付檢查因場景中有靜止畫面而中止更新，影片卡片會提供 **預覽本版**、**返回編輯** 或 **仍然更新**；選擇「仍然更新」會保留這次的渲染結果，不再重新渲染。
@@ -256,7 +274,7 @@ ovs timeline ship     --production lamp-ad --video-id main --input lamp-ad/rende
 - **Claude Code**：請求透過 MCP 頻道（channel）送達，這是 Claude Code 的研究預覽功能，一般的 MCP 連線並不足夠。以 `--claude-channel` 註冊伺服器，然後在啟用頻道的情況下啟動 Claude Code：
 
   ```bash
-  claude mcp add ovs -- node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js --claude-channel
+  claude mcp add ovs -- ovs-mcp --claude-channel
   claude --dangerously-load-development-channels server:ovs
   ```
 
@@ -317,8 +335,7 @@ ovs video-params --request '{"duration":5,"ratio":"9:16"}' # what that request w
 - **僅限複製的音色**需要你在服務商註冊的音色 ID。
 - **WebSocket 語音**只有在你設定了 `tts.proxy_url` 時才會經由它連線。
 - **影片參考素材**以公開的圖片或影片 URL 傳入。支援的數量與是否支援首尾影格，依模型而異。
-- **[MuAPI](https://muapi.ai)** 必須透過 `video.provider: "muapi"` 明確選取。選取後，`MUAPI_API_KEY` 的優先順序高於 `OVS_VIDEO_API_KEY`；光有這個 Key 絕不會自動選取 MuAPI。`video.model` / `OVS_VIDEO_MODEL` 支援已驗證的 Kling v2.1 端點 `kling-v2.1-master-t2v`、`kling-v2.1-master-i2v`、`kling-v2.1-standard-i2v` 與 `kling-v2.1-pro-i2v`。其他模型識別碼會直接遭到拒絕，而不會帶著不相符的請求主體送出。文字生成影片預設使用 `kling-v2.1-master-t2v`，帶有首影格 `image_url` 時預設使用 `kling-v2.1-master-i2v`。長度為 5 或 10 秒，畫面比例為 `16:9`、`9:16` 或 `1:1`。與服務商無關的 `resolution`、`generate_audio` 與 `quality` 輸入仍與已簽署的計畫相容：Kling 會忽略解析度與音訊，品質參數會經過驗證但不會送出。在支援對應的 MuAPI schema 之前，編輯與額外參考素材相關的控制項都會遭到拒絕。預設的 base URL 包含 `/api/v1`，自訂的 base URL 也必須包含它。提交與輪詢的流程約定以及各模型的專屬參數，請參閱 [MuAPI API 參考文件](https://muapi.ai/docs/api-reference)。
-- **[OpenRouter](https://openrouter.ai)** 必須透過 `image.provider: "openrouter"` 和／或 `video.provider: "openrouter"` 明確選取。選取後，`OPENROUTER_API_KEY` 的優先順序高於 `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`；光有這個 Key 絕不會自動選取 OpenRouter。影像請求會送往 `POST {base}/images`（預設模型為 `black-forest-labs/flux.2-klein-4b`，並以 `input_references` 處理本機 data URI 與遠端參考影像），影片請求會送往 `POST {base}/videos`（預設模型為 `x-ai/grok-imagine-video-1.5-lite`，長度 1–15 秒，支援 `frame_images`、`input_references`、`generate_audio`、`seed`）。建立影片會回傳區域性的 `polling_url`（無法取得時回退至 `{base}/videos/{id}`）；已簽署的結果 URL 無需驗證即可下載，`unsigned_urls` 則需使用 Bearer 驗證下載。每個請求都會傳送 `HTTP-Referer` / `X-Title` 歸屬資訊，讓 OpenRouter 能向本專案回報用量。預設 base URL 為 `https://openrouter.ai/api/v1`。
+- **[MuAPI](https://muapi.ai)**（影片）與 **[OpenRouter](https://openrouter.ai)**（圖片和影片）只有在你把服務商設為 `muapi` 或 `openrouter` 時才會啟用，單憑 Key 不會自動選中。所需的 Key、預設模型與限制請見[服務商詳細設定](./docs/providers.md)（英文）。
 
 服務商的模型目錄描述的是各服務商的 API 約定，並不保證即時可用性或價格。
 
@@ -343,8 +360,8 @@ ovs video-params --request '{"duration":5,"ratio":"9:16"}' # what that request w
 | 類別 | 指令 |
 |---|---|
 | 設定 | `doctor`、`skills [--install]`、`skill <name>` |
-| 製作 | `timeline import · prepare · status · check · snapshot · render · ship`、`studio` |
-| 剪輯（ffmpeg） | `edit probe · trim · concat · reframe · captions · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
+| 製作 | `timeline import · storyboard · prepare · status · check · snapshot · render · ship`、`studio` |
+| 剪輯（ffmpeg） | `edit probe · trim · concat · reframe · cutaways · captions · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
 | 分析 | `transcribe`、`phrases`、`silence`、`scenes`、`quality`、`beats`、`activity` |
 | 旁白 | `narration timing · fit`、`speech-capabilities`、`speak` |
 | 生成 | `image`、`image-prepare`、`video`、`video-models`、`video-params` |
@@ -408,7 +425,7 @@ OrkasVideoStudio 免費，並採用 MIT 授權。剪輯、設計動態圖形、�
 
 ### 要怎麼安裝？
 
-從原始碼安裝：複製儲存庫，執行 `pnpm install && pnpm build`，再用 `ovs doctor` 檢查你的環境。你需要 Node 22 或更新版本、pnpm，以及 ffmpeg 與 ffprobe。請參閱[安裝](#安裝)。
+執行 `npm install -g @orkas-ai/video-studio`，再用 `ovs doctor` 檢查你的環境。你需要 Node 22 或更新版本，以及 ffmpeg 與 ffprobe。也可以從原始碼安裝，請參閱[安裝](#安裝)。
 
 ---
 
@@ -416,7 +433,7 @@ OrkasVideoStudio 免費，並採用 MIT 授權。剪輯、設計動態圖形、�
 
 OrkasVideoStudio 最初是內建於 **[Orkas](https://orkas.ai?source=gh-orkas-vs) 的影片智能體**；Orkas 是一款 AI 團隊桌面應用程式。它先在 Orkas 中完成端到端的驗證，之後才抽離成這個不綁定特定智能體、採用 MIT 授權的工具包。
 
-- **在 Orkas 中**，它以[內建智能體](https://orkas.ai/agents/video-studio/?source=gh-orkas-vs)的形式提供，不需要另外安裝。你在桌面應用程式而不是終端機中與它對話，生成可以使用 Orkas 的內建模型（新帳號贈送 500 積分），也可以使用你自己的 Key。可[下載 Orkas](https://orkas.ai/download/?source=gh-orkas-vs) 的 macOS 或 Windows 版。
+- **在 Orkas 中**，它以[內建智能體](https://orkas.ai/agents/video-studio/?source=gh-orkas-vs)的形式提供，不需要另外安裝。你在桌面應用程式而不是終端機中與它對話，生成可以使用 Orkas 的內建模型（新帳號贈送入門積分），也可以使用你自己的 Key。可[下載 Orkas](https://orkas.ai/download/?source=gh-orkas-vs) 的 macOS 或 Windows 版。
 - **在網頁上**，[VideoStudio](https://orkas.ai/video-studio/?source=gh-orkas-vs) 直接在瀏覽器中執行，不需要安裝。登入 Orkas 帳號即可使用，製作影片會消耗 Orkas 積分。它是 Orkas 的託管服務，與 `ovs` 在本機開啟的[瀏覽器畫布](#瀏覽器影片畫布)相互獨立。
 - **在其他任何地方**，你可以依上述說明把它安裝到你自己的程式設計智能體，透過 `ovs` CLI、MCP 伺服器與畫布取得相同的核心能力。Orkas 的帳號功能，例如託管服務商、積分與對話發布，不包含在本儲存庫中。
 

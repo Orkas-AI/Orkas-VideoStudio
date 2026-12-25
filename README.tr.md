@@ -1,24 +1,36 @@
 # OrkasVideoStudio
 
-> OrkasVideoStudio, kodlama ajanınızı bir video stüdyosuna dönüştüren açık kaynaklı bir yapay zekâ video düzenleyicisidir. Claude Code, Codex, Cursor veya kabuk (shell) komutu çalıştırabilen ya da MCP destekleyen herhangi bir ajandan tamamlanmış bir video isteyin. Görüntülerinizi kurgular, hareketli grafikler tasarlar, anlatım, müzik ve altyazı ekler, eksik çekimleri kendi anahtarlarınızla üretir ve kontrol edilmiş bir MP4 teslim eder. Bu MP4'ü bir tarayıcı tuvalinde düzenlemeye devam edebilirsiniz.
+<details>
+<summary>English · 简体中文 · 日本語 · 한국어 · Español · Français · Deutsch · …</summary>
 
-**Claude Motion, CapCut ve Higgsfield için zaten kullandığınız kodlama ajanının yönettiği, açık kaynaklı bir alternatif.** MIT lisanslı ve yerel önceliklidir; Claude Team veya Enterprise planı ya da video platformu aboneliği gerektirmez: üretilen çekimler, kendi anahtarlarınızla Seedance, Kling, Veo ve diğer video modellerinden gelir. [Karşılaştırma ↓](#karşılaştırma)
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Español](./README.es.md) · [Bahasa Indonesia](./README.id.md) · [Español (Latinoamérica)](./README.es-419.md) · [Русский](./README.ru.md) · [Português (Brasil)](./README.pt-BR.md) · [Türkçe](./README.tr.md) · [繁體中文](./README.zh-TW.md) · [Tiếng Việt](./README.vi.md) · [Deutsch](./README.de.md) · [ไทย](./README.th.md) · [Français](./README.fr.md) · [Italiano](./README.it.md) · [Português (Portugal)](./README.pt-PT.md) · [العربية](./README.ar.md)
 
-**Hiçbir şey kurmadan denemek ister misiniz?** **[Web'de VideoStudio →](https://orkas.ai/video-studio/?source=gh-orkas-vs)** ile tarayıcınızda video hazırlayın. Videoyu tarif edin veya bir şablonla başlayın, çekimleri tuvalde ayarlayın ve MP4 olarak dışa aktarın. Orkas'ın bulutunda çalıştığı için bir Orkas hesabı gerektirir ve Orkas kredisi kullanır.
+</details>
 
-**Kodlama ajanı yerine bir uygulama mı tercih edersiniz?** OrkasVideoStudio, macOS ve Windows için ücretsiz yapay zekâ ekibi masaüstü uygulaması **[Orkas](https://orkas.ai/?source=gh-orkas-vs)** içinde yerleşik video ajanı olarak da yer alır. Videoyu sohbette tarif edin; üretim, Orkas'ın yerleşik modelleriyle (yeni hesaplar 500 ücretsiz kredi alır) ya da kendi anahtarlarınızla yapılır. **[Orkas'ı indirin →](https://orkas.ai/download/?source=gh-orkas-vs)** · [İkisi nasıl ilişkili ↓](#orkas-ile-ilişkisi)
+**OrkasVideoStudio, kodlama ajanınızı bir video stüdyosuna dönüştüren açık kaynaklı bir yapay zekâ video düzenleyicisidir.**
+
+Claude Code, Codex, Cursor veya kabuk (shell) komutu çalıştırabilen ya da MCP destekleyen herhangi bir ajandan tamamlanmış bir video isteyin. Görüntülerinizi kurgular, hareketli grafikler tasarlar, anlatım, müzik ve altyazı ekler, eksik çekimleri kendi anahtarlarınızla üretir ve kontrol edilmiş bir MP4 teslim eder. Bu MP4'ü bir tarayıcı tuvalinde düzenlemeye devam edebilirsiniz.
+
+Claude Motion, CapCut ve Higgsfield için zaten kullandığınız kodlama ajanının yönettiği, açık kaynaklı bir alternatiftir. MIT lisanslı ve yerel önceliklidir; Claude Team veya Enterprise planı ya da video platformu aboneliği gerektirmez: üretilen çekimler, kendi anahtarlarınızla Seedance, Kling, Veo ve diğer video modellerinden gelir. [Karşılaştırma ↓](#karşılaştırma)
+
+Kodlama ajanı kullanmıyor musunuz? VideoStudio'yu iki farklı yolla daha kullanabilirsiniz:
+
+- **Web'de VideoStudio.** Hiçbir şey kurmadan tarayıcınızda çalışır. Videoyu tarif edin veya bir şablonla başlayın, çekimleri tuvalde düzenleyin ve MP4 olarak dışa aktarın. Orkas hesabı gerekir ve Orkas kredisi kullanılır. [Web sürümünü açın →](https://orkas.ai/video-studio/?source=gh-orkas-vs)
+- **Orkas masaüstü uygulaması.** VideoStudio, macOS ve Windows için ücretsiz yapay zekâ ekibi uygulaması Orkas'ın içinde yerleşik gelir. Videoyu sohbette tarif edin, Orkas hazırlasın. [Orkas web sitesi →](https://orkas.ai/?source=gh-orkas-vs) · [Orkas'ı indirin →](https://orkas.ai/download/?source=gh-orkas-vs)
+
+İndirmeler ve kaynak kod:
 
 - **Masaüstü yükleyicisi** · Orkas (macOS · Windows) — [`.dmg` / `.exe` ↗](https://github.com/Orkas-AI/Orkas/releases)
 - **[VideoStudio kaynak kodu](#kurulum)** — Claude Code veya Codex ile kullanım için
 - **Örnek projeler (ZIP)** — [Sahil treni](https://orkas.ai/blog/gpt-63-astra-video-tutorial/) · [Parfüm reklamı](https://orkas.ai/blog/gpt-63-astra-perfume-ad/) — Bunlar alıştırma dosyalarıdır, yükleyici değildir.
 
-Düzenlemeye devam etmek için CapCut proje dosyası yerine MP4 video ve ayrı bir SRT altyazı dosyası isteyin.
-
-[English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Español](./README.es.md) · [Bahasa Indonesia](./README.id.md) · [Español (Latinoamérica)](./README.es-419.md) · [Русский](./README.ru.md) · [Português (Brasil)](./README.pt-BR.md) · [Türkçe](./README.tr.md) · [繁體中文](./README.zh-TW.md) · [Tiếng Việt](./README.vi.md) · [Deutsch](./README.de.md) · [ไทย](./README.th.md) · [Français](./README.fr.md) · [Italiano](./README.it.md) · [Português (Portugal)](./README.pt-PT.md) · [العربية](./README.ar.md)
-
 https://github.com/user-attachments/assets/3d60ad25-7f4d-4599-b842-e6e45cce9fdf
 
 *Yukarıdaki 54 saniyelik genel bakış, tek bir brifin nasıl tamamlanmış bir videoya dönüştüğünü gösteriyor: gerçek görüntüleri kurgulama, hareket tasarlama, seslendirme, müzik ve altyazı ekleme, tuvalde çekim seçeneklerini keşfetme ve ardından sözcükleri değiştirme, çekimlerin yerine başkalarını koyma veya sahneleri yeniden sıralama.*
+
+Düzenlemeye devam etmek için CapCut proje dosyası yerine MP4 video ve ayrı bir SRT altyazı dosyası isteyin.
+
+## Ajanınıza ne sağlar
 
 OrkasVideoStudio **kara kutu bir video ajanı değildir**. Düşünme işini ajanınız yapar. Bu proje ona doğaçlama yapamayacağı parçaları sağlar:
 
@@ -41,7 +53,7 @@ Bir kez istersiniz ve tamamlanmış tek bir video alırsınız. Ajan, isteğin g
 | **Ses ve altyazılar** | Her sahne için o sahnenin uzunluğuna uydurulmuş anlatım. Konuşma sırasında sesi kısılan lisanslı fon müzikleri. Anlatım metninden veya ölçülen kelime zamanlamasından altyazılar. Müziğin vuruşlarına hizalanmış kesmeler. |
 | **Üretilen çekimler** | Malzemenizin gösteremediği çekimler için yapılandırdığınız sağlayıcıdan görseller, video klipler ve üretilmiş sunucular (kameraya konuşan kişi). Yalnızca onayladığınız harcama sınırları içinde üretilirler. |
 
-Bir senaryo veya storyboard istediğinizde ajan belgede durur. Tamamlanmış bir video istediğinizde teslime kadar ilerler. Size bir plan veya önizleme yalnızca bunu istediyseniz ya da video yaklaşık iki dakikadan uzunsa gösterir. Videonun kelimesi kelimesine uyacağı, ajanın yazdığı bir senaryo önce size gösterilir; sizin verdiğiniz bir senaryo ise yazıldığı gibi hayata geçirilir.
+Bir senaryo veya storyboard istediğinizde ajan belgede durur. Tamamlanmış bir video istediğinizde teslime kadar ilerler. Yeni bir video 60 saniyeyi veya 15 çekimi aşarsa, üretime başlamadan önce storyboard'u onaylamanızı bekler; önce incelemek istediğiniz her video için de aynısı geçerlidir. Tamamlanan video yaklaşık iki dakikadan uzunsa, önce onayınız için 30–60 saniyelik bir örnek hazırlar, ardından kalanını tamamlar. Videonun kelimesi kelimesine uyacağı, ajanın yazdığı bir senaryo önce size gösterilir; sizin verdiğiniz bir senaryo ise yazıldığı gibi hayata geçirilir.
 
 ---
 
@@ -140,6 +152,22 @@ Bu yöntem en iyi sonucu hareketli grafikli açıklayıcı videolarda, SaaS ve u
 
 **Ön koşullar:** Node ≥ 22 ve `PATH` değişkeninizde `ffmpeg` + `ffprobe`. Sürümü sabitlenmiş [HyperFrames](https://github.com/heygen-com/hyperframes) `0.7.60` paketi bağımlılık olarak kurulur ve kontroller ile render için sayfaları başsız (headless) Chrome'da işler; `npx` yalnızca bir uyumluluk yedeğidir. Üretim isteğe bağlıdır ve kendi anahtarlarınızı gerektirir.
 
+### npm
+
+```bash
+npm install -g @orkas-ai/video-studio
+ovs doctor                             # checks Node, ffmpeg and ffprobe
+ovs skills --install --target claude   # Claude Code; use --target codex for Codex
+```
+
+Ardından ajanınızdan bir video isteyin, örneğin: *"Bu fotoğraflardan ve ürün sayfasından bu masa lambası için 20 saniyelik dikey bir reklam hazırla."*
+
+MCP sunucusunu npm üzerinden başlatmak için MCP istemcinizi şu komutu çalıştıracak şekilde yapılandırın
+
+```bash
+npx --yes --package=@orkas-ai/video-studio ovs-mcp
+```
+
 ### Kaynak koddan
 
 ```bash
@@ -147,20 +175,7 @@ git clone https://github.com/Orkas-AI/Orkas-VideoStudio.git
 cd Orkas-VideoStudio
 pnpm install && pnpm build
 alias ovs="node $PWD/packages/cli/dist/index.js"
-ovs doctor          # checks Node, ffmpeg and ffprobe and explains how to install anything missing
-```
-
-### npm
-
-```bash
-npm install -g @orkas-ai/video-studio
 ovs doctor
-```
-
-MCP sunucusunu npm üzerinden başlatmak için MCP istemcinizi şu komutu çalıştıracak şekilde yapılandırın
-
-```bash
-npx --yes --package=@orkas-ai/video-studio ovs-mcp
 ```
 
 ---
@@ -181,9 +196,11 @@ Aynı beceri paketi [skills.sh](https://skills.sh/orkas-ai/orkas-videostudio) ü
 **2) MCP araçları.** Sunucuyu kaydedin:
 
 ```bash
-claude mcp add ovs -- node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js   # Claude Code
-codex  mcp add ovs -- node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js   # Codex
+claude mcp add ovs -- ovs-mcp   # Claude Code
+codex  mcp add ovs -- ovs-mcp   # Codex
 ```
+
+Kaynak koddan derlediyseniz `ovs-mcp` yerine `node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js` yazın.
 
 **3) Kendini tanımlayan CLI (kabuk erişimi olan her ajan).** Yükleyici gerekmez:
 
@@ -235,12 +252,13 @@ Kalan belirli bir bulguyu açıkça kabul ettiğinizde, o bulgunun tam kodunu `-
 
 ## Tarayıcıdaki video tuvali
 
-`timeline import`, `timeline prepare`, `timeline render` veya `timeline ship` başarılı olduğunda (CLI'dan ya da MCP'den), OVS o prodüksiyonun tuvalini varsayılan tarayıcınızda açar. Sonraki komutlar yeni sekmeler açmak yerine aynı sekmeyi yeniden kullanır. Tuval, CLI ve MCP ile aynı dosyaları düzenler; bu yüzden değişiklikler iki yönde de akar. Ajan çalışırken tuval salt görüntüleme durumunda gösterilir.
+`timeline import`, `timeline storyboard`, `timeline prepare`, `timeline render` veya `timeline ship` başarılı olduğunda (CLI'dan ya da MCP'den), OVS o prodüksiyonun tuvalini varsayılan tarayıcınızda açar. Sonraki komutlar yeni sekmeler açmak yerine aynı sekmeyi yeniden kullanır. Tuval, CLI ve MCP ile aynı dosyaları düzenler; bu yüzden değişiklikler iki yönde de akar. Ajan çalışırken tuval salt görüntüleme durumunda gösterilir.
 
 Tuvalde şunları yapabilirsiniz:
 
 - **İzleyin ve dışa aktarın.** Videoyu oynatın, teslim edilmiş sürümler arasında geçiş yapın ve istediğiniz sürümü indirin.
 - **Malzemeyi yerleştirin.** Görüntüleri yükleyin, sürükleyip bırakın veya yapıştırın; ardından çalışma alanındaki kartları taşıyın ve birbirine bağlayın.
+- **Storyboard'u inceleyin.** Video kartında **Storyboard** düğmesini açıp her çekime bakın: hareket, kamera, ekrandaki metin, diyalog veya anlatım, ses ve süre. İçeriği düzenleyin, geri bildirim yazın, korumak istediğiniz çekimleri kilitleyin ve kaydedin. Video onayınızı bekliyorsa **Approve this revision** (bu sürümü onayla) seçeneğini kullanın. Storyboard'u JSON olarak indirebilir veya ajanınıza geri gönderebilirsiniz. Onay yalnızca storyboard için geçerlidir, ücretli üretimi kapsamaz.
 - **Sahneleri düzenleyin.** Sözcükleri, sırayı ve görselleri değiştirin; sahne ekleyin, kaldırın veya kaldırılan sahneleri geri koyun.
 - **Çekim üretin ve yeniden yapın.** Bir karttan yeni bir görsel veya video çekimi oluşturun ya da mevcut bir çekimi yeniden üretin. Referansları veya ilk ve son kareleri, ayrıca modeli, çözünürlüğü ve sesi siz seçersiniz; bir modelin destekleyemediği seçenekler devre dışı bırakılır. Önceki sonuçlar arasında gezinin ve kullanılacak olanı seçin. Tuval her ücretli istekten önce size sorar.
 - **Videoyu güncelleyin.** Sıradan sahne düzenlemeleri yerelde render edilip teslim edilir; ilerleme video kartında gösterilir. Bir ürün bilgisini, bir anlatım satırını veya tüm videonun seslendirme sesini değiştirmek ajanınız için bir istek oluşturur, çünkü bu düzenlemeler onun muhakemesini gerektirir. Sahnelerde durağan görüntüler olduğu için teslim kontrolü bir güncellemeyi durdurursa video kartı **Preview this version** (Bu sürümü önizle), **Return to editing** (Düzenlemeye dön) veya **Update anyway** (Yine de güncelle) seçeneklerini sunar; Update anyway seçeneği, yeniden render almadan o render'ı korur.
@@ -256,7 +274,7 @@ Tuval Çince açılır. Dil düğmesi Çince ile İngilizce arasında geçiş ya
 - **Claude Code.** İstekler, bir Claude Code araştırma önizlemesi (research preview) olan MCP kanalı üzerinden gelir; sıradan bir MCP bağlantısı yeterli değildir. Sunucuyu `--claude-channel` ile kaydedin, ardından Claude Code'u kanal etkinken başlatın:
 
   ```bash
-  claude mcp add ovs -- node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js --claude-channel
+  claude mcp add ovs -- ovs-mcp --claude-channel
   claude --dangerously-load-development-channels server:ovs
   ```
 
@@ -317,8 +335,7 @@ Bazı sağlayıcılar birkaç ek ayar gerektirir:
 - **Yalnızca klonlama yoluyla kullanılabilen sesler**, sağlayıcıya kaydettirdiğiniz ses kimliğini gerektirir.
 - **WebSocket üzerinden konuşma**, yalnızca siz yapılandırdığınızda `tts.proxy_url` üzerinden geçer.
 - **Video referansları** herkese açık görsel veya video URL'leri olarak iletilir. Desteklenen referans sayısı ve ilk/son kare desteği modele göre değişir.
-- **[MuAPI](https://muapi.ai)**, `video.provider: "muapi"` ile açıkça seçilmelidir. Seçildiğinde `MUAPI_API_KEY`, `OVS_VIDEO_API_KEY` değerinden önceliklidir; anahtar tek başına hiçbir zaman MuAPI'yi seçmez. `video.model` / `OVS_VIDEO_MODEL`, doğrulanmış Kling v2.1 uç noktaları olan `kling-v2.1-master-t2v`, `kling-v2.1-master-i2v`, `kling-v2.1-standard-i2v` ve `kling-v2.1-pro-i2v` değerlerini destekler. Diğer slug'lar, uyumsuz bir gövdeyle gönderilmek yerine reddedilir. Metinden videoya üretimde varsayılan `kling-v2.1-master-t2v`, ilk kare olarak bir `image_url` verildiğinde varsayılan `kling-v2.1-master-i2v` olur. Süre 5 veya 10 saniyedir; oran `16:9`, `9:16` veya `1:1` olur. Sağlayıcıdan bağımsız `resolution`, `generate_audio` ve `quality` girdileri imzalı planlarla uyumlu kalır: Kling çözünürlüğü ve sesi yok sayar; kalite doğrulanır ancak gönderilmez. Düzenleme ve ek referans seçenekleri, eşleşen bir MuAPI şeması desteklenene kadar reddedilir. Varsayılan temel URL `/api/v1` içerir; özel bir temel URL de bunu içermelidir. Gönderme ve yoklama (submit-and-poll) sözleşmesi ve modele özgü parametreler için [MuAPI API başvurusuna](https://muapi.ai/docs/api-reference) bakın.
-- **[OpenRouter](https://openrouter.ai)**, `image.provider: "openrouter"` ve/veya `video.provider: "openrouter"` ile açıkça seçilmelidir. Seçildiğinde `OPENROUTER_API_KEY`, `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY` değerlerinden önceliklidir; anahtar tek başına hiçbir zaman OpenRouter'ı seçmez. Görseller `POST {base}/images` adresine gider (varsayılan model `black-forest-labs/flux.2-klein-4b`, yerel data-URI ve uzak referans görselleri için `input_references` ile), video ise `POST {base}/videos` adresine gider (varsayılan model `x-ai/grok-imagine-video-1.5-lite`, süre 1–15 sn, `frame_images`, `input_references`, `generate_audio`, `seed`). Video oluşturma, bölgesel bir `polling_url` döndürür (yedek olarak `{base}/videos/{id}`); imzalı sonuç URL'leri kimlik doğrulaması olmadan indirilir, `unsigned_urls` ise Bearer kimlik doğrulamasıyla indirilir. Her istek, OpenRouter'ın kullanımı bu projeye bildirebilmesi için `HTTP-Referer` / `X-Title` atıf bilgilerini gönderir. Varsayılan temel URL `https://openrouter.ai/api/v1` değeridir.
+- **[MuAPI](https://muapi.ai)** (video) ve **[OpenRouter](https://openrouter.ai)** (görsel ve video) yalnızca sağlayıcı olarak `muapi` veya `openrouter` seçtiğinizde kullanılır; tek başına bir anahtar onları seçmez. Anahtarları, varsayılan modelleri ve sınırları için [sağlayıcı ayrıntılarına](./docs/providers.md) (İngilizce) bakın.
 
 Sağlayıcı model katalogları her sağlayıcının API sözleşmesini tanımlar. Anlık erişilebilirliği veya fiyatlandırmayı garanti etmez.
 
@@ -343,8 +360,8 @@ Her komutun tipli girdileri için `ovs <command> --help` çalıştırın. MCP ar
 | Alan | Komutlar |
 |---|---|
 | Kurulum | `doctor`, `skills [--install]`, `skill <name>` |
-| Prodüksiyon | `timeline import · prepare · status · check · snapshot · render · ship`, `studio` |
-| Kurgu (ffmpeg) | `edit probe · trim · concat · reframe · captions · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
+| Prodüksiyon | `timeline import · storyboard · prepare · status · check · snapshot · render · ship`, `studio` |
+| Kurgu (ffmpeg) | `edit probe · trim · concat · reframe · cutaways · captions · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
 | Analiz | `transcribe`, `phrases`, `silence`, `scenes`, `quality`, `beats`, `activity` |
 | Anlatım | `narration timing · fit`, `speech-capabilities`, `speak` |
 | Üretim | `image`, `image-prepare`, `video`, `video-models`, `video-params` |
@@ -408,7 +425,7 @@ Video için: Seedance, Kling, Veo (Google veya Google Cloud üzerinden), Runway,
 
 ### OrkasVideoStudio nasıl kurulur?
 
-Kaynak koddan kurun: depoyu klonlayın, `pnpm install && pnpm build` komutunu çalıştırın, ardından kurulumunuzu `ovs doctor` ile kontrol edin. Node 22 veya daha yenisi, pnpm, ayrıca ffmpeg ve ffprobe gerekir. [Kurulum](#kurulum) bölümüne bakın.
+`npm install -g @orkas-ai/video-studio` komutunu çalıştırın, ardından kurulumunuzu `ovs doctor` ile kontrol edin. Node 22 veya daha yenisi ile ffmpeg ve ffprobe gerekir. Kaynak koddan da derleyebilirsiniz. [Kurulum](#kurulum) bölümüne bakın.
 
 ---
 
@@ -416,7 +433,7 @@ Kaynak koddan kurun: depoyu klonlayın, `pnpm install && pnpm build` komutunu ç
 
 OrkasVideoStudio, yapay zekâ ekibi masaüstü uygulaması **[Orkas](https://orkas.ai?source=gh-orkas-vs) içindeki yerleşik video ajanı** olarak başladı. Orada uçtan uca kanıtlandı, ardından oradan ayrılarak ajandan bağımsız, MIT lisanslı bu araç setine dönüştürüldü.
 
-- **Orkas içinde**, ayrı bir kurulum gerektirmeyen [yerleşik bir ajan](https://orkas.ai/agents/video-studio/?source=gh-orkas-vs) olarak gelir. Onunla terminal yerine bir masaüstü uygulamasında sohbet edersiniz; üretim, Orkas'ın yerleşik modelleriyle (yeni hesaplar 500 ücretsiz kredi alır) veya kendi anahtarlarınızla çalışabilir. macOS veya Windows için [Orkas'ı indirin](https://orkas.ai/download/?source=gh-orkas-vs).
+- **Orkas içinde**, ayrı bir kurulum gerektirmeyen [yerleşik bir ajan](https://orkas.ai/agents/video-studio/?source=gh-orkas-vs) olarak gelir. Onunla terminal yerine bir masaüstü uygulamasında sohbet edersiniz; üretim, Orkas'ın yerleşik modelleriyle (yeni hesaplar ücretsiz başlangıç kredisi alır) veya kendi anahtarlarınızla çalışabilir. macOS veya Windows için [Orkas'ı indirin](https://orkas.ai/download/?source=gh-orkas-vs).
 - **Web'de**, [VideoStudio](https://orkas.ai/video-studio/?source=gh-orkas-vs) hiçbir şey kurmadan tarayıcınızda çalışır. Bir Orkas hesabıyla oturum açarsınız ve orada video hazırlamak Orkas kredisi kullanır. Orkas'ın barındırdığı bir hizmettir ve `ovs` komutunun yerel olarak açtığı [tarayıcı tuvalinden](#tarayıcıdaki-video-tuvali) ayrıdır.
 - **Diğer her yerde**, yukarıda anlatıldığı gibi kendi kodlama ajanınıza kurarsınız ve aynı temel yetenekleri `ovs` CLI'ı, MCP sunucusu ve tuval üzerinden elde edersiniz. Barındırılan sağlayıcılar, krediler ve sohbet yayınlama gibi Orkas hesap özellikleri bu deponun parçası değildir.
 
