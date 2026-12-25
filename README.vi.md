@@ -1,5 +1,7 @@
 # OrkasVideoStudio
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-orkas-ai-orkas-videostudio-c6264443/badge.svg)](https://www.tensorblock.co/mcp/servers/github-orkas-ai-orkas-videostudio-c6264443)
+
 > OrkasVideoStudio là một trình chỉnh sửa video AI mã nguồn mở, biến tác tử lập trình của bạn thành một xưởng video. Hãy yêu cầu Claude Code, Codex, Cursor hoặc bất kỳ tác tử nào có thể chạy shell hoặc hỗ trợ MCP làm ra một video hoàn chỉnh. Tác tử sẽ biên tập tư liệu quay của bạn, thiết kế motion graphic, thêm lời thuyết minh, nhạc và phụ đề, tạo các cảnh quay còn thiếu bằng khóa của riêng bạn, rồi bàn giao một tệp MP4 đã được kiểm tra. Bạn có thể tiếp tục chỉnh sửa tệp MP4 đó trên bảng vẽ (canvas) trong trình duyệt.
 
 **Một lựa chọn thay thế mã nguồn mở cho Claude Motion, CapCut và Higgsfield, do chính tác tử lập trình bạn đang dùng điều khiển.** Giấy phép MIT và ưu tiên cục bộ, không cần gói Claude Team hay Enterprise và không cần thuê bao nền tảng video: các cảnh quay do AI tạo đến từ Seedance, Kling, Veo và các mô hình video khác, dùng khóa của riêng bạn. [Xem so sánh ↓](#so-sánh)

@@ -1,5 +1,7 @@
 # OrkasVideoStudio
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-orkas-ai-orkas-videostudio-c6264443/badge.svg)](https://www.tensorblock.co/mcp/servers/github-orkas-ai-orkas-videostudio-c6264443)
+
 > OrkasVideoStudio, kodlama ajanınızı bir video stüdyosuna dönüştüren açık kaynaklı bir yapay zekâ video düzenleyicisidir. Claude Code, Codex, Cursor veya kabuk (shell) komutu çalıştırabilen ya da MCP destekleyen herhangi bir ajandan tamamlanmış bir video isteyin. Görüntülerinizi kurgular, hareketli grafikler tasarlar, anlatım, müzik ve altyazı ekler, eksik çekimleri kendi anahtarlarınızla üretir ve kontrol edilmiş bir MP4 teslim eder. Bu MP4'ü bir tarayıcı tuvalinde düzenlemeye devam edebilirsiniz.
 
 **Claude Motion, CapCut ve Higgsfield için zaten kullandığınız kodlama ajanının yönettiği, açık kaynaklı bir alternatif.** MIT lisanslı ve yerel önceliklidir; Claude Team veya Enterprise planı ya da video platformu aboneliği gerektirmez: üretilen çekimler, kendi anahtarlarınızla Seedance, Kling, Veo ve diğer video modellerinden gelir. [Karşılaştırma ↓](#karşılaştırma)

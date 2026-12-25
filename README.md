@@ -1,5 +1,7 @@
 # OrkasVideoStudio
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-orkas-ai-orkas-videostudio-c6264443/badge.svg)](https://www.tensorblock.co/mcp/servers/github-orkas-ai-orkas-videostudio-c6264443)
+
 > OrkasVideoStudio is an open-source AI video editor that turns your coding agent into a video
 > studio. Ask Claude Code, Codex, Cursor or any agent that can run a shell or speak MCP for a
 > finished video. It edits your footage, designs motion graphics, adds narration, music and
