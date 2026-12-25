@@ -1,5 +1,7 @@
 # OrkasVideoStudio
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-orkas-ai-orkas-videostudio-c6264443/badge.svg)](https://www.tensorblock.co/mcp/servers/github-orkas-ai-orkas-videostudio-c6264443)
+
 > OrkasVideoStudio adalah editor video AI sumber terbuka yang mengubah agen pemrograman Anda menjadi studio video. Mintalah video jadi kepada Claude Code, Codex, Cursor, atau agen apa pun yang dapat menjalankan shell atau mendukung MCP. Agen akan menyunting rekaman Anda, merancang motion graphic, menambahkan narasi, musik, dan caption, membuat cuplikan yang belum ada dengan kunci Anda sendiri, lalu menyerahkan MP4 yang sudah diperiksa. Anda dapat terus menyunting MP4 itu di kanvas browser.
 
 **Alternatif sumber terbuka untuk Claude Motion, CapCut, dan Higgsfield, yang dikendalikan oleh agen pemrograman yang sudah Anda gunakan.** Berlisensi MIT dan mengutamakan lokal, tanpa perlu paket Claude Team atau Enterprise dan tanpa langganan platform video: cuplikan buatan AI berasal dari Seedance, Kling, Veo, dan model video lain dengan kunci Anda sendiri. [Lihat perbandingannya ↓](#perbandingan)

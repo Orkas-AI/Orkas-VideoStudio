@@ -1,5 +1,7 @@
 # OrkasVideoStudio
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-orkas-ai-orkas-videostudio-c6264443/badge.svg)](https://www.tensorblock.co/mcp/servers/github-orkas-ai-orkas-videostudio-c6264443)
+
 > OrkasVideoStudio 是一款开源的 AI 视频编辑器，可以把你的编程智能体变成视频工作室。向 Claude Code、Codex、Cursor，或任何能运行 shell 或支持 MCP 的智能体要一条成片：它会剪辑你的素材，设计动态图形，加上旁白、音乐和字幕，用你自己的 Key 生成缺少的镜头，并交付一个经过检查的 MP4。之后你还可以在浏览器画布中继续编辑这个 MP4。
 
 **Claude Motion、CapCut 和 Higgsfield 的开源替代方案，由你已经在用的编程智能体驱动。** 采用 MIT 许可证、本地优先，不需要 Claude Team 或 Enterprise 套餐，也不需要订阅视频平台：生成的镜头来自 Seedance、Kling、Veo 等视频模型，使用你自己的 Key。[对比一览 ↓](#对比一览)

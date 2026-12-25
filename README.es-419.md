@@ -1,5 +1,7 @@
 # OrkasVideoStudio
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-orkas-ai-orkas-videostudio-c6264443/badge.svg)](https://www.tensorblock.co/mcp/servers/github-orkas-ai-orkas-videostudio-c6264443)
+
 > OrkasVideoStudio es un editor de video con IA de código abierto que convierte tu agente de programación en un estudio de video. Pídele un video terminado a Claude Code, Codex, Cursor o cualquier agente que pueda ejecutar una shell o comunicarse por MCP. El agente edita tus grabaciones, diseña motion graphics, agrega narración, música y subtítulos, genera con tus propias claves las tomas que faltan y entrega un MP4 verificado. Puedes seguir editando ese MP4 en un lienzo desde el navegador.
 
 **Una alternativa de código abierto a Claude Motion, CapCut y Higgsfield, controlada por el agente de programación que ya usas.** Tiene licencia MIT y prioridad local, y no requiere un plan Claude Team o Enterprise ni una suscripción a una plataforma de video: las tomas generadas vienen de Seedance, Kling, Veo y otros modelos de video que usas con tus propias claves. [Cómo se compara ↓](#cómo-se-compara)

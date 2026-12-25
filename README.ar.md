@@ -1,5 +1,7 @@
 # OrkasVideoStudio
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-orkas-ai-orkas-videostudio-c6264443/badge.svg)](https://www.tensorblock.co/mcp/servers/github-orkas-ai-orkas-videostudio-c6264443)
+
 > يُعدّ OrkasVideoStudio محرّر فيديو بالذكاء الاصطناعي مفتوح المصدر يحوّل وكيل البرمجة الخاص بك إلى استوديو فيديو. اطلب فيديو مكتملًا من Claude Code أو Codex أو Cursor أو أي وكيل يستطيع تشغيل shell أو يدعم MCP. فهو يُجري مونتاج لقطاتك، ويصمّم الرسوم المتحركة، ويضيف التعليق الصوتي والموسيقى والتسميات التوضيحية، ويولّد اللقطات الناقصة بمفاتيحك الخاصة، ثم يسلّمك ملف MP4 بعد فحصه. ويمكنك مواصلة تعديل ملف MP4 هذا في لوحة داخل المتصفح.
 
 **بديل مفتوح المصدر لـ Claude Motion وCapCut وHiggsfield، يقوده وكيل البرمجة الذي تستخدمه بالفعل.** مرخّص بموجب MIT ويعطي الأولوية للعمل المحلي، ولا يتطلب خطة Claude Team أو Enterprise ولا اشتراكًا في منصة فيديو: إذ تأتي اللقطات المولَّدة من Seedance وKling وVeo وغيرها من نماذج الفيديو عبر مفاتيحك الخاصة. [المقارنة مع الأدوات الأخرى ↓](#المقارنة-مع-الأدوات-الأخرى)
