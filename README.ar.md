@@ -1,22 +1,36 @@
 # OrkasVideoStudio
 
-> يُعدّ OrkasVideoStudio محرّر فيديو بالذكاء الاصطناعي مفتوح المصدر يحوّل وكيل البرمجة الخاص بك إلى استوديو فيديو. اطلب فيديو مكتملًا من Claude Code أو Codex أو Cursor أو أي وكيل يستطيع تشغيل shell أو يدعم MCP. فهو يُجري مونتاج لقطاتك، ويصمّم الرسوم المتحركة، ويضيف التعليق الصوتي والموسيقى والتسميات التوضيحية، ويولّد اللقطات الناقصة بمفاتيحك الخاصة، ثم يسلّمك ملف MP4 بعد فحصه. ويمكنك مواصلة تعديل ملف MP4 هذا في لوحة داخل المتصفح.
+<details>
+<summary>English · 简体中文 · 日本語 · 한국어 · Español · Français · Deutsch · …</summary>
 
-**بديل مفتوح المصدر لـ Claude Motion وCapCut وHiggsfield، يقوده وكيل البرمجة الذي تستخدمه بالفعل.** مرخّص بموجب MIT ويعطي الأولوية للعمل المحلي، ولا يتطلب خطة Claude Team أو Enterprise ولا اشتراكًا في منصة فيديو: إذ تأتي اللقطات المولَّدة من Seedance وKling وVeo وغيرها من نماذج الفيديو عبر مفاتيحك الخاصة. [المقارنة مع الأدوات الأخرى ↓](#المقارنة-مع-الأدوات-الأخرى)
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Español](./README.es.md) · [Bahasa Indonesia](./README.id.md) · [Español (Latinoamérica)](./README.es-419.md) · [Русский](./README.ru.md) · [Português (Brasil)](./README.pt-BR.md) · [Türkçe](./README.tr.md) · [繁體中文](./README.zh-TW.md) · [Tiếng Việt](./README.vi.md) · [Deutsch](./README.de.md) · [ไทย](./README.th.md) · [Français](./README.fr.md) · [Italiano](./README.it.md) · [Português (Portugal)](./README.pt-PT.md) · [العربية](./README.ar.md)
 
-**تفضّل تطبيقًا على وكيل برمجة؟** يُعدّ OrkasVideoStudio أيضًا وكيل الفيديو المدمج في **[Orkas](https://orkas.ai/?source=gh-orkas-vs)**، تطبيق سطح المكتب المجاني لفريق الذكاء الاصطناعي على نظامَي macOS وWindows. صِف الفيديو في المحادثة؛ ويعمل التوليد على نماذج Orkas المدمجة (تحصل الحسابات الجديدة على 500 رصيد مجاني) أو على مفاتيحك الخاصة. **[نزّل Orkas ←](https://orkas.ai/download/?source=gh-orkas-vs)** · [العلاقة بين المشروعين ↓](#العلاقة-مع-orkas)
+</details>
+
+**يُعدّ OrkasVideoStudio محرّر فيديو بالذكاء الاصطناعي مفتوح المصدر يحوّل وكيل البرمجة الخاص بك إلى استوديو فيديو.**
+
+اطلب فيديو مكتملًا من Claude Code أو Codex أو Cursor أو أي وكيل يستطيع تشغيل shell أو يدعم MCP. فهو يُجري مونتاج لقطاتك، ويصمّم الرسوم المتحركة، ويضيف التعليق الصوتي والموسيقى والتسميات التوضيحية، ويولّد اللقطات الناقصة بمفاتيحك الخاصة، ثم يسلّمك ملف MP4 بعد فحصه. ويمكنك مواصلة تعديل ملف MP4 هذا في لوحة داخل المتصفح.
+
+وهو بديل مفتوح المصدر لـ Claude Motion وCapCut وHiggsfield، يقوده وكيل البرمجة الذي تستخدمه بالفعل. مرخّص بموجب MIT ويعطي الأولوية للعمل المحلي، ولا يتطلب خطة Claude Team أو Enterprise ولا اشتراكًا في منصة فيديو: إذ تأتي اللقطات المولَّدة من Seedance وKling وVeo وغيرها من نماذج الفيديو عبر مفاتيحك الخاصة. [المقارنة مع الأدوات الأخرى ↓](#المقارنة-مع-الأدوات-الأخرى)
+
+لا تستخدم وكيل برمجة؟ يمكنك استخدام VideoStudio بطريقتين أخريين:
+
+- **VideoStudio على الويب.** يعمل في متصفحك دون تثبيت أي شيء. صِف الفيديو أو ابدأ من قالب، واضبط اللقطات على لوحة، ثم صدّر ملف MP4. يتطلب حساب Orkas ويستخدم رصيد Orkas. [افتح نسخة الويب ←](https://orkas.ai/video-studio/?source=gh-orkas-vs)
+- **تطبيق Orkas لسطح المكتب.** يأتي VideoStudio مدمجًا في Orkas، التطبيق المجاني لفريق الذكاء الاصطناعي على macOS وWindows. صِف الفيديو في المحادثة ليُنشئه Orkas. [موقع Orkas ←](https://orkas.ai/?source=gh-orkas-vs) · [نزّل Orkas ←](https://orkas.ai/download/?source=gh-orkas-vs)
+
+التنزيلات والشفرة المصدرية:
 
 - **مثبّت تطبيق سطح المكتب** · Orkas (macOS · Windows) — [`.dmg` / `.exe` ↗](https://github.com/Orkas-AI/Orkas/releases)
 - **[الشفرة المصدرية لـ VideoStudio](#التثبيت)** — للاستخدام مع Claude Code أو Codex
 - **مشاريع نموذجية (ZIP)** — [قطار على شاطئ البحر](https://orkas.ai/blog/gpt-63-astra-video-tutorial/) · [إعلان عطر](https://orkas.ai/blog/gpt-63-astra-perfume-ad/) — ملفات للتدريب وليست برامج تثبيت.
 
-لمتابعة المونتاج، اطلب فيديو بصيغة MP4 وملف ترجمة منفصلًا بصيغة SRT، وليس مشروعًا بصيغة CapCut الأصلية.
-
-[English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Español](./README.es.md) · [Bahasa Indonesia](./README.id.md) · [Español (Latinoamérica)](./README.es-419.md) · [Русский](./README.ru.md) · [Português (Brasil)](./README.pt-BR.md) · [Türkçe](./README.tr.md) · [繁體中文](./README.zh-TW.md) · [Tiếng Việt](./README.vi.md) · [Deutsch](./README.de.md) · [ไทย](./README.th.md) · [Français](./README.fr.md) · [Italiano](./README.it.md) · [Português (Portugal)](./README.pt-PT.md) · [العربية](./README.ar.md)
-
 https://github.com/user-attachments/assets/3d60ad25-7f4d-4599-b842-e6e45cce9fdf
 
 *يُظهر العرض التعريفي أعلاه، ومدته 54 ثانية، كيف يتحول موجز واحد إلى فيديو مكتمل: مونتاج لقطات حقيقية، وتصميم الحركة، وإضافة صوت المعلّق والموسيقى والتسميات التوضيحية، واستكشاف اللقطات على لوحة، ثم تغيير الكلمات أو استبدال اللقطات أو إعادة ترتيب المشاهد.*
+
+لمتابعة المونتاج، اطلب فيديو بصيغة MP4 وملف ترجمة منفصلًا بصيغة SRT، وليس مشروعًا بصيغة CapCut الأصلية.
+
+## ما الذي يقدّمه لوكيلك
 
 لا يُعدّ OrkasVideoStudio **وكيل فيديو على هيئة صندوق أسود**. فوكيلك هو من يتولى التفكير، ويمنحه هذا المشروع الأجزاء التي لا يستطيع ارتجالها:
 
@@ -24,7 +38,7 @@ https://github.com/user-attachments/assets/3d60ad25-7f4d-4599-b842-e6e45cce9fdf
 - **أدوات حتمية.** واجهة سطر الأوامر `ovs` وخادم MCP يطابقها. وتغطي هذه الأدوات الخط الزمني للإنتاج، والمونتاج عبر ffmpeg، والتفريغ النصي، وتحليل اللقطات، والتوليد عبر حساباتك الخاصة لدى المزوّدين. يتولى [HyperFrames](https://github.com/heygen-com/hyperframes) تصيير الصفحات والتقاط الإطارات؛ ويتولى `ffmpeg` المونتاج والقياس.
 - **إنتاج قابل للتحرير.** كل فيديو هو مجلد عادي: خط زمني للمشاهد (`videos/main/manifest.json`)، وسجل للأصول، وحقائق المنتج مع مصادرها، وصفحة مصمَّمة اختيارية. وتحرّر أنت ووكيلك ولوحة المتصفح الملفات نفسها. غيّر سطرًا واحدًا من النص، أو استبدل صورة، أو أعد ترتيب المشاهد، ثم أعد التصيير.
 
-لا يحتاج المونتاج والرسوم المتحركة المصمَّمة والتسميات التوضيحية والتفريغ النصي إلى **أي مفاتيح API**. أما توليد الصور والفيديو والكلام فهو اختياري تفعّله بنفسك، ويستخدم حسابات المزوّدين **الخاصة بك**. لا توجد واجهة خلفية مستضافة، ولا حساب يلزمك إنشاؤه.
+لا يحتاج المونتاج والرسوم المتحركة المصمَّمة والتسميات التوضيحية والتفريغ النصي إلى **أي مفاتيح API**. أما توليد الصور والفيديو والكلام فهو اختياري تفعّله بنفسك، ويستخدم حسابات المزوّدين **الخاصة بك**. مجموعة الأدوات نفسها ليس لها واجهة خلفية مستضافة، ولا تتطلب حسابًا.
 
 ---
 
@@ -39,7 +53,7 @@ https://github.com/user-attachments/assets/3d60ad25-7f4d-4599-b842-e6e45cce9fdf
 | **الصوت والتسميات التوضيحية** | تعليق صوتي لكل مشهد، مضبوط على طول ذلك المشهد. وموسيقى خلفية مرخّصة ينخفض صوتها تحت الكلام. وتسميات توضيحية من نص التعليق الصوتي أو من توقيت الكلمات المقيس. وقطعات متزامنة مع الإيقاع. |
 | **اللقطات المولَّدة** | صور ومقاطع فيديو ومقدّمون مولَّدون (talking-head) من المزوّد الذي ضبطته، للّقطات التي لا تستطيع موادك إظهارها. ولا تُنشأ إلا ضمن الإنفاق الذي توافق عليه. |
 
-عند طلب سيناريو أو لوحة قصة (storyboard)، يتوقف الوكيل عند المستند. أما عند طلب فيديو مكتمل فيواصل العمل حتى التسليم. ولا يعرض عليك خطة أو معاينة إلا إذا طلبت ذلك، أو إذا تجاوزت مدة الفيديو دقيقتين تقريبًا. وإذا كتب الوكيل سيناريو سيتبعه الفيديو كلمة بكلمة، فإنه يعرضه عليك أولًا؛ أما السيناريو الذي تقدّمه أنت فيُنفَّذ كما كتبته.
+عند طلب سيناريو أو لوحة قصة (storyboard)، يتوقف الوكيل عند المستند. أما عند طلب فيديو مكتمل فيواصل العمل حتى التسليم. وإذا تجاوز الفيديو الجديد 60 ثانية أو 15 لقطة، ينتظر موافقتك على لوحة القصة قبل بدء الإنتاج، وكذلك أي فيديو تطلب مراجعته أولًا. وإذا تجاوزت مدة الفيديو المكتمل دقيقتين تقريبًا، يُعدّ أولًا عيّنة مدتها 30–60 ثانية لتوافق عليها، ثم يُكمل الباقي. وإذا كتب الوكيل سيناريو سيتبعه الفيديو كلمة بكلمة، فإنه يعرضه عليك أولًا؛ أما السيناريو الذي تقدّمه أنت فيُنفَّذ كما كتبته.
 
 ---
 
@@ -138,6 +152,22 @@ https://github.com/user-attachments/assets/3d60ad25-7f4d-4599-b842-e6e45cce9fdf
 
 **المتطلبات المسبقة:** Node ≥ 22، و`ffmpeg` + `ffprobe` ضمن `PATH` لديك. تُثبَّت حزمة [HyperFrames](https://github.com/heygen-com/hyperframes) بإصدارها المحدد `0.7.60` كتبعية، وهي تصيّر الصفحات في Chrome بلا واجهة (headless) لأغراض الفحص والتصيير؛ أما `npx` فليس إلا حلًا احتياطيًا للتوافق. والتوليد اختياري ويتطلب مفاتيحك الخاصة.
 
+### npm
+
+```bash
+npm install -g @orkas-ai/video-studio
+ovs doctor                             # checks Node, ffmpeg and ffprobe
+ovs skills --install --target claude   # Claude Code; use --target codex for Codex
+```
+
+ثم اطلب من وكيلك فيديو، مثلًا: *«أنشئ إعلانًا عموديًا مدته 20 ثانية لمصباح المكتب هذا من هذه الصور ومن صفحة المنتج.»*
+
+لتشغيل خادم MCP عبر npm، اضبط عميل MCP لتشغيل
+
+```bash
+npx --yes --package=@orkas-ai/video-studio ovs-mcp
+```
+
 ### من المصدر
 
 ```bash
@@ -145,20 +175,7 @@ git clone https://github.com/Orkas-AI/Orkas-VideoStudio.git
 cd Orkas-VideoStudio
 pnpm install && pnpm build
 alias ovs="node $PWD/packages/cli/dist/index.js"
-ovs doctor          # checks Node, ffmpeg and ffprobe and explains how to install anything missing
-```
-
-### npm
-
-```bash
-npm install -g @orkas-ai/video-studio
 ovs doctor
-```
-
-لتشغيل خادم MCP عبر npm، اضبط عميل MCP لتشغيل
-
-```bash
-npx --yes --package=@orkas-ai/video-studio ovs-mcp
 ```
 
 ---
@@ -179,9 +196,11 @@ ovs skills --install --target codex    # → ~/.agents/skills  (add --scope repo
 **2) أدوات MCP.** سجّل الخادم:
 
 ```bash
-claude mcp add ovs -- node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js   # Claude Code
-codex  mcp add ovs -- node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js   # Codex
+claude mcp add ovs -- ovs-mcp   # Claude Code
+codex  mcp add ovs -- ovs-mcp   # Codex
 ```
+
+إذا بنيته من المصدر، فاستخدم `node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js` بدلًا من `ovs-mcp`.
 
 **3) واجهة سطر أوامر تصف نفسها (لأي وكيل لديه shell).** لا حاجة إلى أداة تحميل:
 
@@ -233,12 +252,13 @@ ovs timeline ship     --production lamp-ad --video-id main --input lamp-ad/rende
 
 ## لوحة الفيديو في المتصفح
 
-عندما ينجح أحد الأوامر `timeline import` أو `timeline prepare` أو `timeline render` أو `timeline ship` (من واجهة سطر الأوامر أو من MCP)، يفتح OVS لوحة ذلك الإنتاج في متصفحك الافتراضي. وتعيد الأوامر اللاحقة استخدام علامة التبويب نفسها بدلًا من فتح علامات تبويب جديدة. وتحرّر اللوحة الملفات نفسها التي تحرّرها واجهة سطر الأوامر وMCP، لذا تنتقل التغييرات في الاتجاهين. وتعرض اللوحة حالة للعرض فقط أثناء عمل الوكيل.
+عندما ينجح أحد الأوامر `timeline import` أو `timeline storyboard` أو `timeline prepare` أو `timeline render` أو `timeline ship` (من واجهة سطر الأوامر أو من MCP)، يفتح OVS لوحة ذلك الإنتاج في متصفحك الافتراضي. وتعيد الأوامر اللاحقة استخدام علامة التبويب نفسها بدلًا من فتح علامات تبويب جديدة. وتحرّر اللوحة الملفات نفسها التي تحرّرها واجهة سطر الأوامر وMCP، لذا تنتقل التغييرات في الاتجاهين. وتعرض اللوحة حالة للعرض فقط أثناء عمل الوكيل.
 
 في اللوحة يمكنك:
 
 - **المشاهدة والتصدير.** شغّل الفيديو، وبدّل بين الإصدارات المسلَّمة، ونزّل الإصدار الذي تريده.
 - **ترتيب المواد.** ارفع اللقطات المصوّرة أو أفلتها أو الصقها، ثم انقل البطاقات على اللوحة واربط بينها.
+- **مراجعة لوحة القصة.** افتح **Storyboard** (لوحة القصة) على بطاقة الفيديو لمراجعة كل لقطة: الحركة والكاميرا والنص على الشاشة والحوار أو التعليق الصوتي والصوت والمدة. عدّل ما تريد، واترك ملاحظاتك، واقفل اللقطات التي تريد الاحتفاظ بها، ثم احفظ. وإذا كان الفيديو ينتظر موافقتك، فاختر **Approve this revision** (الموافقة على هذه النسخة). ويمكنك أيضًا تنزيل لوحة القصة بصيغة JSON أو إعادة إرسالها إلى وكيلك. تشمل الموافقة لوحة القصة فقط، لا التوليد المدفوع.
 - **تحرير المشاهد.** غيّر الكلمات والترتيب والصور، وأضف مشاهد أو احذفها أو أعدها.
 - **توليد اللقطات وإعادتها.** أنشئ لقطة صورة أو فيديو جديدة من بطاقة، أو ولّد لقطة موجودة من جديد. وتختار المراجع أو الإطارين الأول والأخير، إضافة إلى النموذج والدقة والصوت؛ وتُعطَّل الخيارات التي لا يدعمها النموذج. تنقّل بين النتائج السابقة واختر النتيجة التي تريد استخدامها. وتطلب اللوحة موافقتك قبل كل طلب مدفوع.
 - **تحديث الفيديو.** تُصيَّر تعديلات المشاهد العادية وتُسلَّم محليًا، مع عرض التقدم على بطاقة الفيديو. أما تغيير حقيقة من حقائق المنتج أو سطر من التعليق الصوتي أو صوت المعلّق في الفيديو كله، فيُنشئ طلبًا موجّهًا إلى وكيلك، لأن هذه التعديلات تحتاج إلى تقديره. وإذا أوقف فحص التسليم تحديثًا لأن مشاهد تحتوي على صور ثابتة، فإن بطاقة الفيديو تعرض **Preview this version** (معاينة هذا الإصدار) أو **Return to editing** (العودة إلى التحرير) أو **Update anyway** (التحديث على أي حال)؛ ويحتفظ خيار «Update anyway» بذلك التصيير دون إعادة التصيير.
@@ -254,7 +274,7 @@ ovs timeline ship     --production lamp-ad --video-id main --input lamp-ad/rende
 - **مع Claude Code.** تصل الطلبات عبر قناة MCP، وهي ميزة في مرحلة المعاينة البحثية (research preview) في Claude Code، ولا يكفي اتصال MCP عادي. سجّل الخادم باستخدام `--claude-channel`، ثم شغّل Claude Code مع تفعيل القناة:
 
   ```bash
-  claude mcp add ovs -- node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js --claude-channel
+  claude mcp add ovs -- ovs-mcp --claude-channel
   claude --dangerously-load-development-channels server:ovs
   ```
 
@@ -315,8 +335,7 @@ ovs video-params --request '{"duration":5,"ratio":"9:16"}' # what that request w
 - تحتاج **الأصوات المتاحة بالاستنساخ فقط** إلى معرّف الصوت الذي سجّلته لدى المزوّد.
 - لا يمرّ **الكلام عبر WebSocket** من خلال `tts.proxy_url` إلا عندما تضبطه.
 - تُمرَّر **مراجع الفيديو** كعناوين URL عامة لصور أو مقاطع فيديو. ويختلف العدد المدعوم ودعم الإطار الأول/الأخير باختلاف النموذج.
-- يجب اختيار **[MuAPI](https://muapi.ai)** صراحةً عبر `video.provider: "muapi"`. وعند اختياره، تكون الأولوية لـ `MUAPI_API_KEY` على `OVS_VIDEO_API_KEY`؛ ولا يؤدي وجود المفتاح وحده إلى اختيار MuAPI أبدًا. ويدعم `video.model` / `OVS_VIDEO_MODEL` نقاط نهاية Kling v2.1 التي جرى التحقق منها: `kling-v2.1-master-t2v` و`kling-v2.1-master-i2v` و`kling-v2.1-standard-i2v` و`kling-v2.1-pro-i2v`. وتُرفض المعرّفات (slugs) الأخرى بدلًا من إرسالها بجسم طلب غير مطابق. ويكون النموذج الافتراضي لتحويل النص إلى فيديو `kling-v2.1-master-t2v`، وعند تمرير `image_url` للإطار الأول يكون الافتراضي `kling-v2.1-master-i2v`. وتكون المدة 5 أو 10 ثوانٍ، والنسبة `16:9` أو `9:16` أو `1:1`. وتبقى المدخلات المحايدة تجاه المزوّد `resolution` و`generate_audio` و`quality` متوافقة مع الخطط الموقّعة: إذ يتجاهل Kling الدقة والصوت، ويُتحقق من الجودة دون إرسالها. وتُرفض عناصر التحكم في التعديل والمراجع الإضافية إلى أن يُدعم مخطط MuAPI مطابق. ويتضمن عنوان URL الأساسي الافتراضي `/api/v1`، ويجب أن يتضمنه أي عنوان مخصص أيضًا. راجع [مرجع MuAPI API](https://muapi.ai/docs/api-reference) لمعرفة عقد الإرسال والاستطلاع والمعاملات الخاصة بكل نموذج.
-- **[OpenRouter](https://openrouter.ai)** يجب اختياره صراحةً باستخدام `image.provider: "openrouter"` و/أو `video.provider: "openrouter"`. وعند اختياره، تكون الأولوية لـ `OPENROUTER_API_KEY` على `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`؛ ولا يؤدي وجود المفتاح وحده إلى اختيار OpenRouter أبدًا. وتنتقل الصور إلى `POST {base}/images` (النموذج الافتراضي `black-forest-labs/flux.2-klein-4b`، مع `input_references` لصور المراجع المحلية بصيغة data-URI وصور المراجع البعيدة)، وينتقل الفيديو إلى `POST {base}/videos` (النموذج الافتراضي `x-ai/grok-imagine-video-1.5-lite`، ومدة 1–15 ثانية، و`frame_images` و`input_references` و`generate_audio` و`seed`). ويعيد إنشاء الفيديو `polling_url` إقليميًا (مع الرجوع إلى `{base}/videos/{id}` عند غيابه)؛ وتُنزّل عناوين URL الموقّعة للنتائج دون مصادقة، بينما تُنزّل الروابط في `unsigned_urls` باستخدام مصادقة Bearer. ويرسل كل طلب بيانات الإسناد `HTTP-Referer` / `X-Title` ليتمكن OpenRouter من إبلاغ هذا المشروع ببيانات الاستخدام. وعنوان URL الأساسي الافتراضي هو `https://openrouter.ai/api/v1`.
+- لا يُستخدم **[MuAPI](https://muapi.ai)** (للفيديو) و **[OpenRouter](https://openrouter.ai)** (للصور والفيديو) إلا عندما تختار `muapi` أو `openrouter` مزوّدًا؛ ووجود مفتاح وحده لا يختارهما أبدًا. تجد المفاتيح والنماذج الافتراضية والحدود في [تفاصيل المزوّدين](./docs/providers.md) (بالإنجليزية).
 
 تصف كتالوجات نماذج المزوّدين عقد API الخاص بكل مزوّد. ولا تضمن التوفر الفعلي أو الأسعار.
 
@@ -341,8 +360,8 @@ ovs video-params --request '{"duration":5,"ratio":"9:16"}' # what that request w
 | المجال | الأوامر |
 |---|---|
 | الإعداد | `doctor`، `skills [--install]`، `skill <name>` |
-| الإنتاج | `timeline import · prepare · status · check · snapshot · render · ship`، `studio` |
-| المونتاج (ffmpeg) | `edit probe · trim · concat · reframe · captions · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
+| الإنتاج | `timeline import · storyboard · prepare · status · check · snapshot · render · ship`، `studio` |
+| المونتاج (ffmpeg) | `edit probe · trim · concat · reframe · cutaways · captions · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
 | التحليل | `transcribe`، `phrases`، `silence`، `scenes`، `quality`، `beats`، `activity` |
 | التعليق الصوتي | `narration timing · fit`، `speech-capabilities`، `speak` |
 | التوليد | `image`، `image-prepare`، `video`، `video-models`، `video-params` |
@@ -406,7 +425,7 @@ ovs plan promise-check project/plan.json --probe-produced --video project/render
 
 ### كيف أثبّته؟
 
-ثبّته من المصدر: انسخ المستودع (clone)، وشغّل `pnpm install && pnpm build`، ثم افحص إعدادك باستخدام `ovs doctor`. وتحتاج إلى Node 22 أو أحدث، وpnpm، وffmpeg وffprobe. راجع [التثبيت](#التثبيت).
+شغّل `npm install -g @orkas-ai/video-studio`، ثم افحص إعدادك باستخدام `ovs doctor`. وتحتاج إلى Node 22 أو أحدث، وإلى ffmpeg وffprobe. ويمكنك أيضًا بناؤه من المصدر. راجع [التثبيت](#التثبيت).
 
 ---
 
@@ -414,7 +433,8 @@ ovs plan promise-check project/plan.json --probe-produced --video project/render
 
 بدأ OrkasVideoStudio بوصفه **وكيل الفيديو المدمج في [Orkas](https://orkas.ai?source=gh-orkas-vs)**، تطبيق سطح المكتب لفريق الذكاء الاصطناعي. وهناك أُثبتت فعاليته من البداية إلى النهاية، ثم استُخرج ليصبح مجموعة الأدوات هذه المرخّصة بموجب MIT والتي لا ترتبط بوكيل معيّن.
 
-- **داخل Orkas**، يأتي بوصفه [وكيلًا مدمجًا](https://orkas.ai/agents/video-studio/?source=gh-orkas-vs) دون تثبيت منفصل. وتتحدث معه في تطبيق لسطح المكتب بدلًا من الطرفية، ويمكن أن يعمل التوليد على نماذج Orkas المدمجة (تحصل الحسابات الجديدة على 500 رصيد مجاني) أو على مفاتيحك الخاصة. [نزّل Orkas](https://orkas.ai/download/?source=gh-orkas-vs) لنظام macOS أو Windows.
+- **داخل Orkas**، يأتي بوصفه [وكيلًا مدمجًا](https://orkas.ai/agents/video-studio/?source=gh-orkas-vs) دون تثبيت منفصل. وتتحدث معه في تطبيق لسطح المكتب بدلًا من الطرفية، ويمكن أن يعمل التوليد على نماذج Orkas المدمجة (تحصل الحسابات الجديدة على رصيد مجاني للبدء) أو على مفاتيحك الخاصة. [نزّل Orkas](https://orkas.ai/download/?source=gh-orkas-vs) لنظام macOS أو Windows.
+- **على الويب**، يعمل [VideoStudio](https://orkas.ai/video-studio/?source=gh-orkas-vs) في متصفحك دون تثبيت أي شيء. تسجّل الدخول بحساب Orkas، ويستخدم إنشاء الفيديو هناك رصيد Orkas. وهو خدمة مستضافة من Orkas، ومنفصلة عن [لوحة المتصفح](#لوحة-الفيديو-في-المتصفح) المحلية التي يفتحها `ovs`.
 - **في أي مكان آخر**، تثبّته في وكيل البرمجة الخاص بك كما هو موضح أعلاه، وتحصل على القدرات الأساسية نفسها عبر واجهة سطر الأوامر `ovs` وخادم MCP واللوحة. أما ميزات حساب Orkas، مثل المزوّدين المستضافين والرصيد والنشر من المحادثة، فليست جزءًا من هذا المستودع.
 
 روابط: **[orkas.ai](https://orkas.ai?source=gh-orkas-vs)** · **[github.com/Orkas-AI](https://github.com/Orkas-AI)** · **[هذا المستودع](https://github.com/Orkas-AI/Orkas-VideoStudio)**

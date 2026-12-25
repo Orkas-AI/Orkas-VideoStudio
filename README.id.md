@@ -1,22 +1,36 @@
 # OrkasVideoStudio
 
-> OrkasVideoStudio adalah editor video AI sumber terbuka yang mengubah agen pemrograman Anda menjadi studio video. Mintalah video jadi kepada Claude Code, Codex, Cursor, atau agen apa pun yang dapat menjalankan shell atau mendukung MCP. Agen akan menyunting rekaman Anda, merancang motion graphic, menambahkan narasi, musik, dan caption, membuat cuplikan yang belum ada dengan kunci Anda sendiri, lalu menyerahkan MP4 yang sudah diperiksa. Anda dapat terus menyunting MP4 itu di kanvas browser.
+<details>
+<summary>English · 简体中文 · 日本語 · 한국어 · Español · Français · Deutsch · …</summary>
 
-**Alternatif sumber terbuka untuk Claude Motion, CapCut, dan Higgsfield, yang dikendalikan oleh agen pemrograman yang sudah Anda gunakan.** Berlisensi MIT dan mengutamakan lokal, tanpa perlu paket Claude Team atau Enterprise dan tanpa langganan platform video: cuplikan buatan AI berasal dari Seedance, Kling, Veo, dan model video lain dengan kunci Anda sendiri. [Lihat perbandingannya ↓](#perbandingan)
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Español](./README.es.md) · [Bahasa Indonesia](./README.id.md) · [Español (Latinoamérica)](./README.es-419.md) · [Русский](./README.ru.md) · [Português (Brasil)](./README.pt-BR.md) · [Türkçe](./README.tr.md) · [繁體中文](./README.zh-TW.md) · [Tiếng Việt](./README.vi.md) · [Deutsch](./README.de.md) · [ไทย](./README.th.md) · [Français](./README.fr.md) · [Italiano](./README.it.md) · [Português (Portugal)](./README.pt-PT.md) · [العربية](./README.ar.md)
 
-**Lebih suka aplikasi daripada agen pemrograman?** OrkasVideoStudio juga merupakan agen video bawaan di **[Orkas](https://orkas.ai/?source=gh-orkas-vs)**, aplikasi desktop tim AI gratis untuk macOS dan Windows. Jelaskan videonya di obrolan; pembuatan konten berjalan dengan model bawaan Orkas (akun baru mendapat 500 kredit gratis) atau dengan kunci Anda sendiri. **[Unduh Orkas →](https://orkas.ai/download/?source=gh-orkas-vs)** · [Hubungan keduanya ↓](#hubungan-dengan-orkas)
+</details>
+
+**OrkasVideoStudio adalah editor video AI sumber terbuka yang mengubah agen pemrograman Anda menjadi studio video.**
+
+Mintalah video jadi kepada Claude Code, Codex, Cursor, atau agen apa pun yang dapat menjalankan shell atau mendukung MCP. Agen akan menyunting rekaman Anda, merancang motion graphic, menambahkan narasi, musik, dan caption, membuat cuplikan yang belum ada dengan kunci Anda sendiri, lalu menyerahkan MP4 yang sudah diperiksa. Anda dapat terus menyunting MP4 itu di kanvas browser.
+
+Ini adalah alternatif sumber terbuka untuk Claude Motion, CapCut, dan Higgsfield, yang dikendalikan oleh agen pemrograman yang sudah Anda gunakan. Berlisensi MIT dan mengutamakan lokal, tanpa perlu paket Claude Team atau Enterprise dan tanpa langganan platform video: cuplikan buatan AI berasal dari Seedance, Kling, Veo, dan model video lain dengan kunci Anda sendiri. [Lihat perbandingannya ↓](#perbandingan)
+
+Tidak memakai agen pemrograman? Ada dua cara lain untuk menggunakan VideoStudio:
+
+- **VideoStudio versi web.** Berjalan di browser tanpa perlu memasang apa pun. Jelaskan videonya atau mulai dari templat, atur cuplikan di kanvas, lalu ekspor MP4. Anda memerlukan akun Orkas, dan pembuatannya memakai kredit Orkas. [Buka versi web →](https://orkas.ai/video-studio/?source=gh-orkas-vs)
+- **Aplikasi desktop Orkas.** VideoStudio sudah tersedia di dalam Orkas, aplikasi tim AI gratis untuk macOS dan Windows. Jelaskan videonya lewat obrolan, dan Orkas akan membuatnya. [Situs web Orkas →](https://orkas.ai/?source=gh-orkas-vs) · [Unduh Orkas →](https://orkas.ai/download/?source=gh-orkas-vs)
+
+Unduhan dan kode sumber:
 
 - **Penginstal desktop** · Orkas (macOS · Windows) — [`.dmg` / `.exe` ↗](https://github.com/Orkas-AI/Orkas/releases)
 - **[Kode sumber VideoStudio](#instalasi)** — untuk Claude Code atau Codex
 - **Contoh proyek (ZIP)** — [Kereta di tepi laut](https://orkas.ai/blog/gpt-63-astra-video-tutorial/) · [Iklan parfum](https://orkas.ai/blog/gpt-63-astra-perfume-ad/) — Berkas latihan, bukan penginstal.
 
-Untuk melanjutkan penyuntingan, minta video MP4 dan berkas takarir SRT terpisah, bukan proyek asli CapCut.
-
-[English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Español](./README.es.md) · [Bahasa Indonesia](./README.id.md) · [Español (Latinoamérica)](./README.es-419.md) · [Русский](./README.ru.md) · [Português (Brasil)](./README.pt-BR.md) · [Türkçe](./README.tr.md) · [繁體中文](./README.zh-TW.md) · [Tiếng Việt](./README.vi.md) · [Deutsch](./README.de.md) · [ไทย](./README.th.md) · [Français](./README.fr.md) · [Italiano](./README.it.md) · [Português (Portugal)](./README.pt-PT.md) · [العربية](./README.ar.md)
-
 https://github.com/user-attachments/assets/3d60ad25-7f4d-4599-b842-e6e45cce9fdf
 
 *Video ikhtisar berdurasi 54 detik di atas menunjukkan bagaimana satu brief menjadi video jadi: memotong rekaman asli, merancang animasi, menambahkan suara, musik, dan caption, menjelajahi cuplikan di kanvas, lalu mengubah kata-kata, mengganti cuplikan, atau menyusun ulang adegan.*
+
+Untuk melanjutkan penyuntingan, minta video MP4 dan berkas takarir SRT terpisah, bukan proyek asli CapCut.
+
+## Apa yang diberikannya kepada agen Anda
 
 OrkasVideoStudio **bukan agen video kotak hitam**. Agen Anda yang berpikir. Proyek ini memberinya bagian-bagian yang tidak bisa ia improvisasikan:
 
@@ -24,7 +38,7 @@ OrkasVideoStudio **bukan agen video kotak hitam**. Agen Anda yang berpikir. Proy
 - **Alat deterministik.** CLI `ovs` dan server MCP yang mencerminkannya. Keduanya mencakup timeline produksi, penyuntingan dengan ffmpeg, transkripsi, analisis rekaman, dan pembuatan konten melalui akun penyedia Anda sendiri. [HyperFrames](https://github.com/heygen-com/hyperframes) menangani perenderan halaman dan pengambilan frame; `ffmpeg` menangani penyuntingan dan pengukuran.
 - **Produksi yang dapat diedit.** Setiap video adalah folder biasa: timeline adegan (`videos/main/manifest.json`), daftar aset, fakta produk beserta sumbernya, dan halaman rancangan opsional. Anda, agen Anda, dan kanvas browser semuanya mengedit file yang sama. Ubah satu baris teks, ganti gambar, atau susun ulang adegan, lalu render ulang.
 
-Penyuntingan, motion graphic rancangan, caption, dan transkripsi **tidak memerlukan kunci API**. Pembuatan gambar, video, dan suara ucapan hanya berjalan jika Anda mengaktifkannya dan menggunakan akun penyedia **milik Anda sendiri**. Tidak ada backend yang di-hosting dan tidak ada akun yang perlu dibuat.
+Penyuntingan, motion graphic rancangan, caption, dan transkripsi **tidak memerlukan kunci API**. Pembuatan gambar, video, dan suara ucapan hanya berjalan jika Anda mengaktifkannya dan menggunakan akun penyedia **milik Anda sendiri**. Toolkit ini sendiri tidak memiliki backend yang di-hosting dan tidak memerlukan akun.
 
 ---
 
@@ -39,7 +53,7 @@ Anda cukup meminta sekali dan mendapatkan satu video jadi. Agen menggabungkan ap
 | **Suara dan caption** | Narasi untuk setiap adegan, disesuaikan dengan durasi adegan tersebut. Musik latar berlisensi yang volumenya otomatis turun saat ada ucapan. Caption dari teks narasi atau dari waktu kata yang diukur. Potongan yang diselaraskan dengan ketukan. |
 | **Cuplikan buatan AI** | Gambar, klip video, dan presenter buatan AI (talking-head) dari penyedia yang Anda konfigurasi, untuk cuplikan yang tidak dapat ditampilkan oleh materi Anda. Semuanya hanya dibuat dalam batas pengeluaran yang Anda setujui. |
 
-Untuk naskah atau storyboard, agen berhenti di dokumen. Untuk video jadi, agen bekerja sampai penyerahan. Agen hanya menunjukkan rencana atau pratinjau jika Anda memintanya, atau jika durasi video lebih dari sekitar dua menit. Naskah yang ditulis agen untuk diikuti video kata demi kata akan ditunjukkan kepada Anda terlebih dahulu; naskah yang Anda berikan dibuat persis seperti yang tertulis.
+Untuk naskah atau storyboard, agen berhenti di dokumen. Untuk video jadi, agen bekerja sampai penyerahan. Jika video baru lebih dari 60 detik atau 15 cuplikan, agen menunggu Anda menyetujui storyboard sebelum memproduksinya; begitu juga video apa pun yang ingin Anda tinjau lebih dulu. Jika video jadi lebih dari sekitar dua menit, agen membuat sampel 30–60 detik terlebih dahulu untuk Anda setujui, lalu mengerjakan sisanya. Naskah yang ditulis agen untuk diikuti video kata demi kata akan ditunjukkan kepada Anda terlebih dahulu; naskah yang Anda berikan dibuat persis seperti yang tertulis.
 
 ---
 
@@ -138,6 +152,22 @@ Cara ini paling cocok untuk video penjelasan motion graphic, demo SaaS dan aplik
 
 **Prasyarat:** Node ≥ 22 serta `ffmpeg` + `ffprobe` di `PATH` Anda. Paket [HyperFrames](https://github.com/heygen-com/hyperframes) `0.7.60` dengan versi yang dipatok diinstal sebagai dependensi dan merender halaman di Chrome headless untuk pemeriksaan dan perenderan; `npx` hanya merupakan fallback kompatibilitas. Pembuatan konten bersifat opsional dan memerlukan kunci Anda sendiri.
 
+### npm
+
+```bash
+npm install -g @orkas-ai/video-studio
+ovs doctor                             # checks Node, ffmpeg and ffprobe
+ovs skills --install --target claude   # Claude Code; use --target codex for Codex
+```
+
+Lalu minta video kepada agen Anda, misalnya: *"Buat iklan vertikal 20 detik untuk lampu meja ini dari foto-foto ini dan halaman produknya."*
+
+Untuk menjalankan server MCP melalui npm, atur klien MCP agar menjalankan
+
+```bash
+npx --yes --package=@orkas-ai/video-studio ovs-mcp
+```
+
 ### Dari kode sumber
 
 ```bash
@@ -145,20 +175,7 @@ git clone https://github.com/Orkas-AI/Orkas-VideoStudio.git
 cd Orkas-VideoStudio
 pnpm install && pnpm build
 alias ovs="node $PWD/packages/cli/dist/index.js"
-ovs doctor          # checks Node, ffmpeg and ffprobe and explains how to install anything missing
-```
-
-### npm
-
-```bash
-npm install -g @orkas-ai/video-studio
 ovs doctor
-```
-
-Untuk menjalankan server MCP melalui npm, atur klien MCP agar menjalankan
-
-```bash
-npx --yes --package=@orkas-ai/video-studio ovs-mcp
 ```
 
 ---
@@ -179,9 +196,11 @@ Paket keterampilan yang sama tercantum di [skills.sh](https://skills.sh/orkas-ai
 **2) Alat MCP.** Daftarkan servernya:
 
 ```bash
-claude mcp add ovs -- node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js   # Claude Code
-codex  mcp add ovs -- node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js   # Codex
+claude mcp add ovs -- ovs-mcp   # Claude Code
+codex  mcp add ovs -- ovs-mcp   # Codex
 ```
+
+Jika Anda membangunnya dari kode sumber, ganti `ovs-mcp` dengan `node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js`.
 
 **3) CLI yang menjelaskan dirinya sendiri (agen apa pun yang memiliki shell).** Tidak perlu loader:
 
@@ -233,12 +252,13 @@ Jika Anda secara eksplisit menerima satu temuan tertentu yang masih tersisa, ber
 
 ## Kanvas video di browser
 
-Ketika `timeline import`, `timeline prepare`, `timeline render`, atau `timeline ship` berhasil (dari CLI atau MCP), OVS membuka kanvas produksi tersebut di browser default Anda. Perintah berikutnya memakai tab yang sama alih-alih membuka tab baru. Kanvas mengedit file yang sama dengan CLI dan MCP, sehingga perubahan mengalir ke dua arah. Kanvas menampilkan mode hanya-lihat selama agen sedang bekerja.
+Ketika `timeline import`, `timeline storyboard`, `timeline prepare`, `timeline render`, atau `timeline ship` berhasil (dari CLI atau MCP), OVS membuka kanvas produksi tersebut di browser default Anda. Perintah berikutnya memakai tab yang sama alih-alih membuka tab baru. Kanvas mengedit file yang sama dengan CLI dan MCP, sehingga perubahan mengalir ke dua arah. Kanvas menampilkan mode hanya-lihat selama agen sedang bekerja.
 
 Di kanvas, Anda dapat:
 
 - **Menonton dan mengekspor.** Memutar video, beralih di antara versi yang sudah diserahkan, dan mengunduh versi yang Anda inginkan.
 - **Menata materi.** Mengunggah, menyeret masuk, atau menempelkan rekaman, lalu memindahkan dan menghubungkan kartu di papan.
+- **Meninjau storyboard.** Membuka **Storyboard** pada kartu video untuk memeriksa setiap cuplikan: aksi, kamera, teks di layar, dialog atau narasi, suara, dan durasi. Mengubah isinya, menulis masukan, mengunci cuplikan yang ingin dipertahankan, lalu menyimpannya. Jika video memerlukan persetujuan Anda, pilih **Approve this revision** (setujui revisi ini). Anda juga dapat mengunduh storyboard sebagai JSON atau mengirimkannya kembali ke agen Anda. Persetujuan hanya berlaku untuk storyboard, bukan untuk pembuatan konten berbayar.
 - **Mengedit adegan.** Mengubah kata, urutan, dan gambar, serta menambah, menghapus, atau mengembalikan adegan.
 - **Membuat dan mengulang cuplikan.** Membuat cuplikan gambar atau video baru dari sebuah kartu, atau membuat ulang cuplikan yang sudah ada. Anda memilih referensi atau frame pertama dan terakhir, ditambah model, resolusi, dan audio; opsi yang tidak didukung suatu model akan dinonaktifkan. Telusuri hasil-hasil sebelumnya dan pilih yang akan dipakai. Kanvas meminta persetujuan sebelum setiap permintaan berbayar.
 - **Memperbarui video.** Suntingan adegan biasa dirender dan diserahkan secara lokal, dengan progres yang ditampilkan di kartu video. Mengubah fakta produk, baris narasi, atau suara untuk seluruh video akan menghasilkan permintaan untuk agen Anda, karena suntingan tersebut membutuhkan penilaiannya. Jika pemeriksaan penyerahan menghentikan pembaruan karena ada adegan yang berisi gambar diam, kartu video menawarkan **Preview this version** (pratinjau versi ini), **Return to editing** (kembali mengedit), atau **Update anyway** (tetap perbarui); Update anyway mempertahankan render tersebut tanpa merender ulang.
@@ -254,7 +274,7 @@ Tombol **Send** (Kirim) hanya mengirimkan permintaan ke percakapan yang membuat 
 - **Claude Code.** Permintaan masuk melalui channel MCP, yang merupakan research preview Claude Code, dan koneksi MCP biasa tidak cukup. Daftarkan server dengan `--claude-channel`, lalu jalankan Claude Code dengan channel diaktifkan:
 
   ```bash
-  claude mcp add ovs -- node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js --claude-channel
+  claude mcp add ovs -- ovs-mcp --claude-channel
   claude --dangerously-load-development-channels server:ovs
   ```
 
@@ -315,8 +335,7 @@ Beberapa penyedia memerlukan beberapa pengaturan tambahan:
 - **Suara khusus kloning** memerlukan ID suara yang Anda daftarkan pada penyedia.
 - **Suara ucapan via WebSocket** melewati `tts.proxy_url` hanya jika Anda mengonfigurasinya.
 - **Referensi video** diberikan sebagai URL gambar atau video publik. Jumlah yang didukung dan dukungan frame pertama/terakhir berbeda-beda menurut model.
-- **[MuAPI](https://muapi.ai)** harus dipilih secara eksplisit dengan `video.provider: "muapi"`. Saat dipilih, `MUAPI_API_KEY` didahulukan daripada `OVS_VIDEO_API_KEY`; keberadaan kunci itu saja tidak pernah membuat MuAPI terpilih. `video.model` / `OVS_VIDEO_MODEL` mendukung endpoint Kling v2.1 yang sudah divalidasi, yaitu `kling-v2.1-master-t2v`, `kling-v2.1-master-i2v`, `kling-v2.1-standard-i2v`, dan `kling-v2.1-pro-i2v`. Slug lain ditolak alih-alih dikirim dengan body yang tidak sesuai. Text-to-video secara default memakai `kling-v2.1-master-t2v`, dan permintaan dengan `image_url` frame pertama secara default memakai `kling-v2.1-master-i2v`. Durasinya 5 atau 10 detik dan rasionya `16:9`, `9:16`, atau `1:1`. Input `resolution`, `generate_audio`, dan `quality` yang netral terhadap penyedia tetap kompatibel dengan rencana yang ditandatangani: Kling mengabaikan resolusi dan audio, sedangkan kualitas divalidasi tetapi tidak dikirim. Kontrol edit dan referensi tambahan ditolak sampai skema MuAPI yang sesuai didukung. URL dasar default menyertakan `/api/v1`, dan URL kustom juga harus menyertakannya. Lihat [referensi API MuAPI](https://muapi.ai/docs/api-reference) untuk kontrak submit-and-poll dan parameter khusus model.
-- **[OpenRouter](https://openrouter.ai)** harus dipilih secara eksplisit dengan `image.provider: "openrouter"` dan/atau `video.provider: "openrouter"`. Saat dipilih, `OPENROUTER_API_KEY` didahulukan daripada `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`; keberadaan kunci itu saja tidak pernah membuat OpenRouter terpilih. Gambar dikirim ke `POST {base}/images` (model default `black-forest-labs/flux.2-klein-4b`, dengan `input_references` untuk gambar referensi data-URI lokal dan gambar referensi jarak jauh) dan video ke `POST {base}/videos` (model default `x-ai/grok-imagine-video-1.5-lite`, durasi 1–15 detik, `frame_images`, `input_references`, `generate_audio`, `seed`). Pembuatan video mengembalikan `polling_url` regional (dengan fallback ke `{base}/videos/{id}`); URL hasil bertanda tangan diunduh tanpa autentikasi, sedangkan `unsigned_urls` diunduh dengan autentikasi Bearer. Setiap permintaan mengirim atribusi `HTTP-Referer` / `X-Title` agar OpenRouter dapat melaporkan penggunaan kembali ke proyek ini. URL dasar default adalah `https://openrouter.ai/api/v1`.
+- **[MuAPI](https://muapi.ai)** (video) dan **[OpenRouter](https://openrouter.ai)** (gambar dan video) hanya dipakai jika Anda memilih `muapi` atau `openrouter` sebagai penyedia; kunci saja tidak pernah memilihnya. Kunci, model default, dan batasannya ada di [detail penyedia](./docs/providers.md) (dalam bahasa Inggris).
 
 Katalog model penyedia menjelaskan kontrak API setiap penyedia. Katalog ini tidak menjamin ketersediaan atau harga yang berlaku saat ini.
 
@@ -341,8 +360,8 @@ Jalankan `ovs <command> --help` untuk melihat input bertipe setiap perintah. Ala
 | Area | Perintah |
 |---|---|
 | Penyiapan | `doctor`, `skills [--install]`, `skill <name>` |
-| Produksi | `timeline import · prepare · status · check · snapshot · render · ship`, `studio` |
-| Edit (ffmpeg) | `edit probe · trim · concat · reframe · captions · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
+| Produksi | `timeline import · storyboard · prepare · status · check · snapshot · render · ship`, `studio` |
+| Edit (ffmpeg) | `edit probe · trim · concat · reframe · cutaways · captions · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
 | Analisis | `transcribe`, `phrases`, `silence`, `scenes`, `quality`, `beats`, `activity` |
 | Narasi | `narration timing · fit`, `speech-capabilities`, `speak` |
 | Pembuatan konten | `image`, `image-prepare`, `video`, `video-models`, `video-params` |
@@ -406,7 +425,7 @@ Untuk video: Seedance, Kling, Veo (melalui Google atau Google Cloud), Runway, Wa
 
 ### Bagaimana cara menginstalnya?
 
-Instal dari kode sumber: kloning repositorinya, jalankan `pnpm install && pnpm build`, lalu periksa penyiapan Anda dengan `ovs doctor`. Anda memerlukan Node 22 atau yang lebih baru, pnpm, serta ffmpeg dan ffprobe. Lihat [Instalasi](#instalasi).
+Jalankan `npm install -g @orkas-ai/video-studio`, lalu periksa penyiapan Anda dengan `ovs doctor`. Anda memerlukan Node 22 atau yang lebih baru, serta ffmpeg dan ffprobe. Anda juga dapat membangunnya dari kode sumber. Lihat [Instalasi](#instalasi).
 
 ---
 
@@ -414,7 +433,8 @@ Instal dari kode sumber: kloning repositorinya, jalankan `pnpm install && pnpm b
 
 OrkasVideoStudio berawal sebagai **agen video bawaan di [Orkas](https://orkas.ai?source=gh-orkas-vs)**, aplikasi desktop tim AI. Di sana ia teruji secara menyeluruh, lalu diekstrak menjadi toolkit berlisensi MIT ini yang tidak terikat pada agen tertentu.
 
-- **Di dalam Orkas**, ia hadir sebagai [agen bawaan](https://orkas.ai/agents/video-studio/?source=gh-orkas-vs) tanpa instalasi terpisah. Anda mengobrol dengannya di aplikasi desktop alih-alih terminal, dan pembuatan konten dapat berjalan dengan model bawaan Orkas (akun baru mendapat 500 kredit gratis) atau dengan kunci Anda sendiri. [Unduh Orkas](https://orkas.ai/download/?source=gh-orkas-vs) untuk macOS atau Windows.
+- **Di dalam Orkas**, ia hadir sebagai [agen bawaan](https://orkas.ai/agents/video-studio/?source=gh-orkas-vs) tanpa instalasi terpisah. Anda mengobrol dengannya di aplikasi desktop alih-alih terminal, dan pembuatan konten dapat berjalan dengan model bawaan Orkas (akun baru mendapat kredit awal gratis) atau dengan kunci Anda sendiri. [Unduh Orkas](https://orkas.ai/download/?source=gh-orkas-vs) untuk macOS atau Windows.
+- **Di web**, [VideoStudio](https://orkas.ai/video-studio/?source=gh-orkas-vs) berjalan di browser Anda tanpa perlu menginstal apa pun. Anda masuk dengan akun Orkas, dan pembuatan video di sana memakai kredit Orkas. Ini adalah layanan yang di-hosting Orkas, terpisah dari [kanvas di browser](#kanvas-video-di-browser) lokal yang dibuka `ovs`.
 - **Di tempat lain**, Anda menginstalnya ke agen pemrograman Anda sendiri seperti dijelaskan di atas dan mendapatkan kemampuan inti yang sama melalui CLI `ovs`, server MCP, dan kanvas. Fitur akun Orkas, seperti penyedia yang di-hosting, kredit, dan publikasi obrolan, bukan bagian dari repositori ini.
 
 Tautan: **[orkas.ai](https://orkas.ai?source=gh-orkas-vs)** · **[github.com/Orkas-AI](https://github.com/Orkas-AI)** · **[repositori ini](https://github.com/Orkas-AI/Orkas-VideoStudio)**

@@ -1,37 +1,52 @@
 # OrkasVideoStudio
 
-> OrkasVideoStudio is an open-source AI video editor that turns your coding agent into a video
-> studio. Ask Claude Code, Codex, Cursor or any agent that can run a shell or speak MCP for a
-> finished video. It edits your footage, designs motion graphics, adds narration, music and
-> captions, generates missing shots with your own keys, and delivers a checked MP4. You can
-> keep editing that MP4 in a browser canvas.
+<details>
+<summary>English · 简体中文 · 日本語 · 한국어 · Español · Français · Deutsch · …</summary>
 
-**An open-source alternative to Claude Motion, CapCut and Higgsfield, driven by the coding
-agent you already use.** MIT-licensed and local-first, with no Claude Team or Enterprise plan
-and no video-platform subscription needed: generated shots come from Seedance, Kling, Veo and
-other video models on your own keys.
-[How it compares ↓](#how-it-compares)
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Español](./README.es.md) · [Bahasa Indonesia](./README.id.md) · [Español (Latinoamérica)](./README.es-419.md) · [Русский](./README.ru.md) · [Português (Brasil)](./README.pt-BR.md) · [Türkçe](./README.tr.md) · [繁體中文](./README.zh-TW.md) · [Tiếng Việt](./README.vi.md) · [Deutsch](./README.de.md) · [ไทย](./README.th.md) · [Français](./README.fr.md) · [Italiano](./README.it.md) · [Português (Portugal)](./README.pt-PT.md) · [العربية](./README.ar.md)
 
-**Prefer an app to a coding agent?** OrkasVideoStudio is also the built-in video agent in
-**[Orkas](https://orkas.ai/?source=gh-orkas-vs)**, the free AI-team desktop app for macOS and
-Windows. Describe the video in chat; generation runs on Orkas's built-in models (new accounts
-get 500 free credits) or on your own keys.
-**[Download Orkas →](https://orkas.ai/download/?source=gh-orkas-vs)** ·
-[How the two relate ↓](#relationship-to-orkas)
+</details>
+
+**OrkasVideoStudio is an open-source AI video editor that turns your coding agent into a video
+studio.**
+
+Ask Claude Code, Codex, Cursor or any agent that can run a shell or speak MCP for a finished
+video. It edits your footage, designs motion graphics, adds narration, music and captions,
+generates missing shots with your own keys, and delivers a checked MP4. You can keep editing
+that MP4 in a browser canvas.
+
+It is an open-source alternative to Claude Motion, CapCut and Higgsfield, driven by the coding
+agent you already use. MIT-licensed and local-first, with no Claude Team or Enterprise plan and
+no video-platform subscription needed: generated shots come from Seedance, Kling, Veo and other
+video models on your own keys. [How it compares ↓](#how-it-compares)
+
+Don't use a coding agent? There are two other ways to use VideoStudio:
+
+- **VideoStudio on the web.** Works in your browser with nothing to install. Describe the video
+  or start from a template, adjust shots on a canvas and export an MP4. It needs an Orkas
+  account and uses Orkas credits.
+  [Open the web version →](https://orkas.ai/video-studio/?source=gh-orkas-vs)
+- **The Orkas desktop app.** VideoStudio is built into Orkas, the free AI-team app for macOS
+  and Windows. Describe the video in chat to get it made.
+  [Orkas website →](https://orkas.ai/?source=gh-orkas-vs) ·
+  [Download Orkas →](https://orkas.ai/download/?source=gh-orkas-vs)
+
+Downloads and source code:
 
 - **Desktop installer** · Orkas (macOS · Windows) — [`.dmg` / `.exe` ↗](https://github.com/Orkas-AI/Orkas/releases)
 - **[VideoStudio source](#install)** — for Claude Code or Codex
 - **Sample projects (ZIP)** — [Train animation](https://orkas.ai/blog/gpt-63-astra-video-tutorial/) · [Perfume ad](https://orkas.ai/blog/gpt-63-astra-perfume-ad/) — Practice files, not installers.
-
-For further editing, ask for an MP4 and a separate SRT subtitle file, not a native CapCut project.
-
-[English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Español](./README.es.md) · [Bahasa Indonesia](./README.id.md) · [Español (Latinoamérica)](./README.es-419.md) · [Русский](./README.ru.md) · [Português (Brasil)](./README.pt-BR.md) · [Türkçe](./README.tr.md) · [繁體中文](./README.zh-TW.md) · [Tiếng Việt](./README.vi.md) · [Deutsch](./README.de.md) · [ไทย](./README.th.md) · [Français](./README.fr.md) · [Italiano](./README.it.md) · [Português (Portugal)](./README.pt-PT.md) · [العربية](./README.ar.md)
 
 https://github.com/user-attachments/assets/3d60ad25-7f4d-4599-b842-e6e45cce9fdf
 
 *The 54-second overview above shows one brief becoming a finished video: cutting real
 footage, designing motion, adding voice, music and captions, exploring shots on a canvas, and
 then changing the words, swapping shots or reordering scenes.*
+
+For further editing, ask for an MP4 and a separate SRT subtitle file, not a native CapCut
+project.
+
+## What it gives your agent
 
 OrkasVideoStudio is **not a black-box video agent**. Your agent does the thinking. This
 project gives it the parts it can't improvise:
@@ -50,8 +65,8 @@ project gives it the parts it can't improvise:
   line of text, swap a picture or reorder scenes, then re-render.
 
 Editing, designed motion graphics, captions and transcription need **no API keys**. Image,
-video and speech generation are opt-in and use **your own** provider accounts. There is no
-hosted backend and no account to create.
+video and speech generation are opt-in and use **your own** provider accounts. The toolkit
+itself has no hosted backend and needs no account.
 
 ---
 
@@ -68,9 +83,11 @@ single timeline:
 | **Generated shots** | Images, video clips and generated presenters (talking-head) from your configured provider, for shots your material can't show. They are made only within the spending you approve. |
 
 For a script or storyboard, the agent stops at the document. For a finished video it works
-through to delivery. It shows you a plan or preview only if you asked for one, or if the
-video runs longer than about two minutes. A script it writes for the video to follow word
-for word is shown to you first; a script you give it is made as written.
+through to delivery. A new video over 60 seconds or 15 shots waits for you to approve its
+storyboard before production, and so does any video you ask to review first. If the finished
+video runs longer than about two minutes, it makes a 30–60 second sample for you to approve,
+then the rest. A script it writes for the video to follow word for word is shown to you first;
+a script you give it is made as written.
 
 ---
 
@@ -217,6 +234,23 @@ result matches the reference. For details, see the
 dependency and renders pages in headless Chrome for checks and rendering; `npx` is only a
 compatibility fallback. Generation is optional and needs your own keys.
 
+### npm
+
+```bash
+npm install -g @orkas-ai/video-studio
+ovs doctor                             # checks Node, ffmpeg and ffprobe
+ovs skills --install --target claude   # Claude Code; use --target codex for Codex
+```
+
+Then ask your agent for a video, for example: *"Make a 20-second vertical ad for this desk lamp
+from these photos and the product page."*
+
+To launch the MCP server through npm, configure your MCP client to run
+
+```bash
+npx --yes --package=@orkas-ai/video-studio ovs-mcp
+```
+
 ### From source
 
 ```bash
@@ -224,20 +258,7 @@ git clone https://github.com/Orkas-AI/Orkas-VideoStudio.git
 cd Orkas-VideoStudio
 pnpm install && pnpm build
 alias ovs="node $PWD/packages/cli/dist/index.js"
-ovs doctor          # checks Node, ffmpeg and ffprobe and explains how to install anything missing
-```
-
-### npm
-
-```bash
-npm install -g @orkas-ai/video-studio
 ovs doctor
-```
-
-To launch the MCP server through npm, configure your MCP client to run
-
-```bash
-npx --yes --package=@orkas-ai/video-studio ovs-mcp
 ```
 
 ---
@@ -262,9 +283,12 @@ install that first as described above.
 **2) MCP tools.** Register the server:
 
 ```bash
-claude mcp add ovs -- node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js   # Claude Code
-codex  mcp add ovs -- node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js   # Codex
+claude mcp add ovs -- ovs-mcp   # Claude Code
+codex  mcp add ovs -- ovs-mcp   # Codex
 ```
+
+If you built from source, replace `ovs-mcp` with
+`node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js`.
 
 **3) Self-describing CLI (any agent with a shell).** No loader needed:
 
@@ -335,11 +359,11 @@ cache rendered scenes.
 
 ## Browser video canvas
 
-When `timeline import`, `timeline prepare`, `timeline render` or `timeline ship` succeeds
-(from the CLI or MCP), OVS opens that production's canvas in your default browser. Later
-commands reuse the same tab instead of opening new ones. The canvas edits the same files as
-the CLI and MCP, so changes flow both ways. It shows a view-only state while the agent is
-working.
+When `timeline import`, `timeline storyboard`, `timeline prepare`, `timeline render` or
+`timeline ship` succeeds (from the CLI or MCP), OVS opens that production's canvas in your
+default browser. Later commands reuse the same tab instead of opening new ones. The canvas
+edits the same files as the CLI and MCP, so changes flow both ways. It shows a view-only state
+while the agent is working.
 
 In the canvas you can:
 
@@ -347,6 +371,11 @@ In the canvas you can:
   one you want.
 - **Arrange material.** Upload, drop or paste footage, then move and connect cards on the
   board.
+- **Review the storyboard.** Open **Storyboard** on the video card to go through every shot:
+  action, camera, on-screen text, dialogue or narration, sound and length. Edit any of them,
+  leave feedback, lock the shots you want to keep, then save. If the video needs your approval,
+  choose **Approve this revision**. You can also download the storyboard as JSON or send it
+  back to your agent. Approval covers the storyboard only, not paid generation.
 - **Edit scenes.** Change words, order and pictures, and add, remove or put back scenes.
 - **Generate and redo shots.** Make a new image or video shot from a card, or generate an
   existing shot again. You choose references or first and last frames, plus the model,
@@ -379,7 +408,7 @@ keep working without a connected agent.
   `--claude-channel`, then start Claude Code with the channel enabled:
 
   ```bash
-  claude mcp add ovs -- node /path/to/Orkas-VideoStudio/packages/mcp/dist/index.js --claude-channel
+  claude mcp add ovs -- ovs-mcp --claude-channel
   claude --dangerously-load-development-channels server:ovs
   ```
 
@@ -458,32 +487,10 @@ Some providers need a few more settings:
 - **WebSocket speech** goes through `tts.proxy_url` only when you configure it.
 - **Video references** are passed as public image or video URLs. Supported counts and
   first/last-frame support vary by model.
-- **[MuAPI](https://muapi.ai)** must be selected explicitly with `video.provider: "muapi"`.
-  When it is selected, `MUAPI_API_KEY` takes precedence over `OVS_VIDEO_API_KEY`; the key
-  never selects MuAPI by itself. `video.model` / `OVS_VIDEO_MODEL` supports the validated
-  Kling v2.1 endpoints `kling-v2.1-master-t2v`, `kling-v2.1-master-i2v`,
-  `kling-v2.1-standard-i2v` and `kling-v2.1-pro-i2v`. Other slugs are rejected rather than
-  sent with a mismatched body. Text-to-video defaults to `kling-v2.1-master-t2v`, and a
-  first-frame `image_url` defaults to `kling-v2.1-master-i2v`. Duration is 5 or 10 seconds
-  and ratio is `16:9`, `9:16` or `1:1`. Provider-neutral `resolution`, `generate_audio` and
-  `quality` inputs stay compatible with signed plans: Kling ignores resolution and audio,
-  and quality is validated but not sent. Edit and additional-reference controls are
-  rejected until a matching MuAPI schema is supported. The default base URL includes
-  `/api/v1`, and a custom one must include it too. See the
-  [MuAPI API reference](https://muapi.ai/docs/api-reference) for the submit-and-poll
-  contract and model-specific parameters.
-- **[OpenRouter](https://openrouter.ai)** must be selected explicitly with
-  `image.provider: "openrouter"` and/or `video.provider: "openrouter"`. When selected,
-  `OPENROUTER_API_KEY` takes precedence over `OVS_IMAGE_API_KEY` / `OVS_VIDEO_API_KEY`;
-  the key never selects OpenRouter by itself. Images go to `POST {base}/images` (default
-  model `black-forest-labs/flux.2-klein-4b`, with `input_references` for local data-URI
-  and remote reference images) and video to `POST {base}/videos` (default model
-  `x-ai/grok-imagine-video-1.5-lite`, duration 1–15s, `frame_images`, `input_references`,
-  `generate_audio`, `seed`). Video creation returns a regional `polling_url` (falling back
-  to `{base}/videos/{id}`); signed result URLs download without auth and `unsigned_urls`
-  download with Bearer auth. Every request sends `HTTP-Referer` / `X-Title` attribution so
-  OpenRouter can report usage back to this project. The default base URL is
-  `https://openrouter.ai/api/v1`.
+- **[MuAPI](https://muapi.ai)** (video) and **[OpenRouter](https://openrouter.ai)** (image and
+  video) run only when you select `muapi` or `openrouter` as the provider; a key alone never
+  selects them. Their keys, default models and limits are in
+  [provider details](./docs/providers.md).
 
 Provider model catalogs describe each provider's API contract. They don't guarantee live
 availability or pricing.
@@ -521,8 +528,8 @@ underscores, for example `timeline_prepare` and `edit_trim_silence`.
 | Area | Commands |
 |---|---|
 | Setup | `doctor`, `skills [--install]`, `skill <name>` |
-| Production | `timeline import · prepare · status · check · snapshot · render · ship`, `studio` |
-| Edit (ffmpeg) | `edit probe · trim · concat · reframe · captions · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
+| Production | `timeline import · storyboard · prepare · status · check · snapshot · render · ship`, `studio` |
+| Edit (ffmpeg) | `edit probe · trim · concat · reframe · cutaways · captions · burnsubs · overlay · extract-frame · loudness · normalize-loudness · mix · select · trim-silence · remove-fillers` |
 | Analyze | `transcribe`, `phrases`, `silence`, `scenes`, `quality`, `beats`, `activity` |
 | Narration | `narration timing · fit`, `speech-capabilities`, `speak` |
 | Generation | `image`, `image-prepare`, `video`, `video-models`, `video-params` |
@@ -625,8 +632,9 @@ your own keys. See [BYO generation providers](#byo-generation-providers).
 
 ### How do I install it?
 
-Install it from source: clone the repository, run `pnpm install && pnpm build`, then check
-your setup with `ovs doctor`. You need Node 22 or newer, pnpm, and ffmpeg and ffprobe. See [Install](#install).
+Run `npm install -g @orkas-ai/video-studio`, then check your setup with `ovs doctor`. You need
+Node 22 or newer, plus ffmpeg and ffprobe. You can also build it from source. See
+[Install](#install).
 
 ---
 
@@ -638,8 +646,12 @@ agent-agnostic, MIT-licensed toolkit.
 
 - **Inside Orkas**, it ships as a [built-in agent](https://orkas.ai/agents/video-studio/?source=gh-orkas-vs)
   with no separate install. You chat with it in a desktop app instead of a terminal, and
-  generation can run on Orkas's built-in models (new accounts get 500 free credits) or on your
+  generation can run on Orkas's built-in models (new accounts get free starter credits) or on your
   own keys. [Download Orkas](https://orkas.ai/download/?source=gh-orkas-vs) for macOS or Windows.
+- **On the web**, [VideoStudio](https://orkas.ai/video-studio/?source=gh-orkas-vs) runs in your
+  browser with nothing to install. You sign in with an Orkas account, and making videos there
+  uses Orkas credits. It is a hosted Orkas service, separate from the local
+  [browser canvas](#browser-video-canvas) that `ovs` opens.
 - **Everywhere else**, you install it into your own coding agent as described above and get
   the same core capabilities through the `ovs` CLI, the MCP server and the canvas. Orkas
   account features, such as hosted providers, credits and chat publishing, are not part of
