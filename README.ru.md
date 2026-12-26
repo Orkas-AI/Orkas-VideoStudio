@@ -314,7 +314,7 @@ ovs studio --production ./lamp-ad --agent claude    # canvas with its own Claude
 |---|---|---|
 | Речь (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
 | Изображения (`ovs image`) | `openai` (любой эндпоинт, совместимый с OpenAI, включая Seedream), `gemini`, `minimax`, `openrouter`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| Видео (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Видео (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas`, `loopling` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 Для публичного API Orkas выберите `orkas` в `image.provider` или `video.provider` и задайте `ORKAS_API_KEY`. Для видео запросите оценку командой `ovs video --quote`. После подтверждения стоимости используйте ту же модель и параметры вместе с `--quote-id`.
 
@@ -335,7 +335,7 @@ ovs video-params --request '{"duration":5,"ratio":"9:16"}' # what that request w
 - **Голосам, доступным только через клонирование**, нужен идентификатор голоса, который вы зарегистрировали у провайдера.
 - **Речь через WebSocket** идёт через `tts.proxy_url`, только если вы его настроили.
 - **Видеореференсы** передаются как публичные URL изображений или видео. Поддерживаемое количество и поддержка первого/последнего кадра зависят от модели.
-- **[MuAPI](https://muapi.ai)** (видео) и **[OpenRouter](https://openrouter.ai)** (изображения и видео) используются, только если вы выбрали провайдера `muapi` или `openrouter`; сам по себе ключ их не включает. Ключи, модели по умолчанию и ограничения описаны в [сведениях о провайдерах](./docs/providers.md) (на английском).
+- **[MuAPI](https://muapi.ai)** (видео), **[OpenRouter](https://openrouter.ai)** (изображения и видео) и **[loopling](https://loopling.ai/developers)** (видео) используются, только если вы выбрали провайдера `muapi`, `openrouter` или `loopling`; сам по себе ключ их не включает. Ключи, модели по умолчанию и ограничения описаны в [сведениях о провайдерах](./docs/providers.md) (на английском).
 
 Каталоги моделей провайдеров описывают контракт API каждого провайдера. Они не гарантируют фактическую доступность или цены.
 
@@ -421,7 +421,7 @@ OrkasVideoStudio бесплатен и распространяется по л�
 
 ### Какие модели для видео, изображений и речи можно использовать?
 
-Для видео: Seedance, Kling, Veo (через Google или Google Cloud), Runway, Wan, MiniMax и Vidu, а также Atlas, MuAPI и OpenRouter. Для изображений: Gemini, а также OpenAI или любой эндпоинт, совместимый с OpenAI, включая Seedream, и OpenRouter. Для речи: OpenAI, Doubao, MiniMax, Alibaba (Qwen и CosyVoice), Google, ElevenLabs и эндпоинты, совместимые с OpenAI. Все они работают по вашим собственным ключам. См. [Свои провайдеры генерации (BYO)](#свои-провайдеры-генерации-byo).
+Для видео: Seedance, Kling, Veo (через Google или Google Cloud), Runway, Wan, MiniMax и Vidu, а также Atlas, MuAPI, OpenRouter и loopling. Для изображений: Gemini, а также OpenAI или любой эндпоинт, совместимый с OpenAI, включая Seedream, и OpenRouter. Для речи: OpenAI, Doubao, MiniMax, Alibaba (Qwen и CosyVoice), Google, ElevenLabs и эндпоинты, совместимые с OpenAI. Все они работают по вашим собственным ключам. См. [Свои провайдеры генерации (BYO)](#свои-провайдеры-генерации-byo).
 
 ### Как установить OrkasVideoStudio?
 

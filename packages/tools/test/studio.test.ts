@@ -723,3 +723,32 @@ describe('web storyboard', () => {
     expect(await fs.readdir(root)).not.toContain('versions.json');
   });
 });
+
+it('offers the loopling models on the canvas and takes a local first frame', async () => {
+  useVideoService('loopling', 'seedance-2.5-flash');
+  await addTake('loopling-take');
+  await fs.mkdir(join(root, 'media'));
+  await fs.writeFile(join(root, 'media/start.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64'));
+  const ledgerFile = join(root, 'assets.json');
+  const ledger = JSON.parse(await fs.readFile(ledgerFile, 'utf8'));
+  ledger.assets.push({ id: 'starting-image', kind: 'image', path: 'media/start.png', label: 'Start', origin: 'upload' });
+  await fs.writeFile(ledgerFile, JSON.stringify(ledger));
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ object: 'list', data: [{ id: 'seedance-2.5-flash', type: 'video', label: 'Seedance 2.5 Flash', available: true,
+    constraints: { resolutions: ['480p', '720p'], aspect_ratios: ['16:9', '9:16'], duration_seconds: { min: 4, max: 30 }, references: { images: 10, videos: 5 }, frames: true, sound_always: false } }] })));
+  let submitted: Record<string, unknown> | undefined;
+  fixture.take = async params => { submitted = params; throw new Error('Fixture stops before any paid request'); };
+  const jobs = new CanvasJobs(root, () => {}, () => {});
+  try {
+    const input = { asset: 'loopling-take', inputs: { added: ['starting-image'], method: 'frames' } };
+    const options = await jobs.options(input, false);
+    expect(options).toMatchObject({ current: 'seedance-2.5-flash', choices: [{ id: 'seedance-2.5-flash', name: 'Seedance 2.5 Flash', frames: 'first_last' }] });
+    expect((options.choices as Array<Record<string, unknown>>)[0]).not.toHaveProperty('unavailable');
+    expect(await jobs.generate(input, false)).toMatchObject({ ok: true });
+    await until(() => submitted !== undefined);
+    expect(submitted).toMatchObject({ model: 'seedance-2.5-flash', first_frame_url: expect.stringMatching(/^data:image\/jpeg;base64,/) });
+  } finally {
+    await jobs.close();
+    resetFixture();
+    vi.unstubAllGlobals();
+  }
+});

@@ -1,5 +1,6 @@
 import { orkasVideoModels } from '../video/orkas.js';
 import { openRouterVideoModels } from '../openrouter.js';
+import { looplingVideoModels } from '../loopling.js';
 import * as fs from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -176,7 +177,8 @@ export class CanvasJobs {
     const provider = config.video?.provider ?? 'doubao';
     const catalog = !config.video?.api_key ? undefined
       : provider === 'orkas' ? await orkasVideoModels(config.video)
-      : provider === 'openrouter' ? await openRouterVideoModels(config.video) : undefined;
+      : provider === 'openrouter' ? await openRouterVideoModels(config.video)
+      : provider === 'loopling' ? await looplingVideoModels(config.video) : undefined;
     const native = catalog?.models ?? VIDEO_MODEL_SPECS[provider];
     const legacy = provider === 'atlas' ? [{ id: config.video?.model ?? 'bytedance/seedance-2.0/text-to-video', name: 'Atlas Cloud', minDuration: 4, maxDuration: 15, resolutions: ['720p','1080p'], ratios: ['16:9','9:16','1:1'], images: 0, videos: 0, frames: 'none', silent: true }] : provider === 'muapi' ? [{ id: config.video?.model ?? 'kling-v2.1-master-t2v', name: 'MuAPI', minDuration: 5, maxDuration: 10, resolutions: ['720p'], ratios: ['16:9','9:16','1:1'], images: 0, videos: 0, frames: 'none', silent: true }] : [];
     const choices = (native ?? legacy).map(spec => {
@@ -207,7 +209,7 @@ export class CanvasJobs {
     const options = await this.choices(source, config);
     const choice = (options.choices as any[]).find(c => c.id === options.current);
     if (!choice) return source;
-    if (config.video?.provider === 'orkas' || config.video?.provider === 'openrouter') {
+    if (config.video?.provider === 'orkas' || config.video?.provider === 'openrouter' || config.video?.provider === 'loopling') {
       return { ...source, choice: choice.id, ratio: choice.params.ratio, resolution: choice.params.resolution,
         duration: choice.durations.length ? choice.params.duration : undefined };
     }
@@ -313,14 +315,14 @@ export class CanvasJobs {
           const params = { prompt: source.prompt, output, model: source.choice || config.video?.model,
             ratio: source.ratio as VideoParams['ratio'], duration: source.duration, resolution: source.resolution as VideoParams['resolution'], generate_audio: source.audio,
             ...(source.method === 'frames' ? { first_frame_url: urls[0], last_frame_url: urls[1] } : { reference_image_urls: urls.filter((_, i) => kinds[i] === 'image'), reference_video_urls: urls.filter((_, i) => kinds[i] === 'video') }) };
-          if (config.video?.provider && (config.video.provider === 'openrouter' || VIDEO_MODEL_SPECS[config.video.provider])) await generateNativeVideo(params, config.video, { signal, resumeTaskId: recovery?.task });
+          if (config.video?.provider && (config.video.provider === 'openrouter' || config.video.provider === 'loopling' || VIDEO_MODEL_SPECS[config.video.provider])) await generateNativeVideo(params, config.video, { signal, resumeTaskId: recovery?.task });
           else await generateVideo(params, config, { signal });
         }
       } } catch (error) {
-        if (source.kind === 'video' && profile?.provider && (orkasVideo || profile.provider === 'openrouter' || VIDEO_MODEL_SPECS[profile.provider])) {
+        if (source.kind === 'video' && profile?.provider && (orkasVideo || profile.provider === 'openrouter' || profile.provider === 'loopling' || VIDEO_MODEL_SPECS[profile.provider])) {
           const receipt = await readTimelineJson(`${output}.video-task.json`, null) as { phase?: string } | null;
           if (!receipt || receipt.phase === 'preflight') { await fs.rm(claim, { force: true }); if (receipt) await fs.rm(`${output}.video-task.json`, { force: true }); }
-          if ((orkasVideo || profile.provider === 'openrouter') && receipt?.phase === 'terminal') await fs.rm(claim, { force: true });
+          if ((orkasVideo || profile.provider === 'openrouter' || profile.provider === 'loopling') && receipt?.phase === 'terminal') await fs.rm(claim, { force: true });
         } else if (source.kind === 'image' && profile?.provider === 'orkas' &&
           !await fs.lstat(`${output}.image-task.json`).then(() => true, error => {
             if (error.code === 'ENOENT') return false;

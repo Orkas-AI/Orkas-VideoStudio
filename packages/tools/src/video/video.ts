@@ -1,5 +1,6 @@
 import { OPENROUTER_DURATION, openRouterVideoModels } from '../openrouter.js';
 export { buildOpenRouterCreateRequest } from '../openrouter.js';
+import { LOOPLING_DURATION, looplingVideoModels } from '../loopling.js';
 import { estimateOrkasVideo, orkasVideoModels } from './orkas.js';
 import { recordedReferences, writeGenerationRecord } from '../generation-record.js';
 import { generateNativeVideo } from './native.js';
@@ -330,6 +331,7 @@ function resolveVideoProvider(provider: VideoProviderConfig['provider']): VideoP
 export function videoProviderLimits(cfg?: VideoProviderConfig): VideoProviderLimits {
   if (cfg?.provider === 'openrouter') return OPENROUTER_LIMITS;
   if (cfg?.provider === 'orkas') return { provider: 'orkas', ratios: [...PLAN_RATIOS, 'adaptive'], durations: { min: 1, max: 30 }, operations: ['generate'] };
+  if (cfg?.provider === 'loopling') return { provider: 'loopling', ratios: [...PLAN_RATIOS, 'adaptive'], durations: LOOPLING_DURATION, operations: ['generate'] };
   if (cfg?.provider && VIDEO_MODEL_SPECS[cfg.provider] && (cfg.provider !== 'doubao' || Boolean(cfg.model && videoModelSpec('doubao', cfg.model)))) {
     const spec = videoModelSpec(cfg.provider, cfg.model ?? VIDEO_MODEL_SPECS[cfg.provider][0].id);
     if (!spec) throw new Error('Select a supported video model before validating its plan.');
@@ -388,13 +390,13 @@ export function validateDownloadedVideo(buffer: Buffer): void {
 export async function generateVideo(params: VideoParams, config: OvsConfig = loadConfig(), opts: GenerateVideoOpts = {}): Promise<VideoResult> {
   const cfg = config.video;
   if (!cfg?.api_key) {
-    throw new Error('No video provider configured. Set video.provider and video.api_key (doubao, atlas, muapi, or openrouter), or use OVS_VIDEO_API_KEY; MuAPI also supports MUAPI_API_KEY and OpenRouter supports OPENROUTER_API_KEY.');
+    throw new Error('No video provider configured. Set video.provider and video.api_key (doubao, atlas, muapi, openrouter, or loopling), or use OVS_VIDEO_API_KEY; MuAPI also supports MUAPI_API_KEY, OpenRouter supports OPENROUTER_API_KEY, and loopling supports LOOPLING_API_KEY.');
   }
   const resumeId = opts.resumeTaskId;
   if (resumeId !== undefined && (!resumeId.trim() || resumeId.length > 1024 || resumeId === '.' || resumeId === '..')) {
     throw new Error('Provide a valid nonempty video task ID to resume.');
   }
-  if (cfg.provider === 'orkas' || cfg.provider === 'openrouter') return generateNativeVideo(params, cfg, opts);
+  if (cfg.provider === 'orkas' || cfg.provider === 'openrouter' || cfg.provider === 'loopling') return generateNativeVideo(params, cfg, opts);
   if ((cfg.provider && VIDEO_MODEL_SPECS[cfg.provider] && cfg.provider !== 'doubao') || params.first_frame_url || params.last_frame_url || videoModelSpec('doubao', params.model ?? cfg.model ?? '')?.seedanceExplicitEdit) return generateNativeVideo(params, cfg, opts);
   const now = opts.now ?? Date.now;
   const interval = opts.pollIntervalMs ?? POLL_INTERVAL_MS;
@@ -487,6 +489,7 @@ export async function estimateVideo(params: Omit<VideoParams, 'output'>, config:
 export function models(config: OvsConfig = loadConfig()) {
   if (config.video?.provider === 'orkas') return orkasVideoModels(config.video);
   if (config.video?.provider === 'openrouter') return openRouterVideoModels(config.video);
+  if (config.video?.provider === 'loopling') return looplingVideoModels(config.video);
   const provider = config.video?.provider ?? 'doubao';
   return { provider, model: config.video?.model ?? VIDEO_MODEL_SPECS[provider]?.[0]?.id ?? null, models: VIDEO_MODEL_SPECS[provider] ?? [], legacy_limits: VIDEO_MODEL_SPECS[provider] ? undefined : videoProviderLimits(config.video) };
 }

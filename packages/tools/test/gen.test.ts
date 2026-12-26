@@ -1358,6 +1358,21 @@ describe('config env overlay', () => {
     }
   });
 
+  it('uses LOOPLING_API_KEY only for an explicit loopling selection', () => {
+    vi.stubEnv('OVS_CONFIG_DIR', dir);
+    vi.stubEnv('OVS_VIDEO_PROVIDER', '');
+    vi.stubEnv('OVS_VIDEO_API_KEY', '');
+    vi.stubEnv('LOOPLING_API_KEY', 'lpl-key');
+    try {
+      expect(loadConfig().video?.api_key).toBeUndefined();
+      vi.stubEnv('OVS_VIDEO_PROVIDER', 'Loopling');
+      vi.stubEnv('OVS_VIDEO_API_KEY', 'generic-key');
+      expect(loadConfig().video).toMatchObject({ provider: 'loopling', api_key: 'lpl-key' });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it('does not select MuAPI from MUAPI_API_KEY without an explicit provider', () => {
     const prev = { ...process.env };
     process.env.OVS_CONFIG_DIR = dir;

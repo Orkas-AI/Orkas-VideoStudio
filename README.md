@@ -459,7 +459,7 @@ or with environment variables. Environment variables override the file.
 |---|---|---|
 | Speech (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
 | Image (`ovs image`) | `openai` (any OpenAI-compatible endpoint, including Seedream), `gemini`, `minimax`, `openrouter`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas`, `loopling` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 To use the Orkas API, select `orkas` in `image.provider` or `video.provider` and set `ORKAS_API_KEY`. For video, request a quote with `ovs video --quote`. After approving the cost, generate with the same model and settings and `--quote-id`.
 
@@ -487,10 +487,10 @@ Some providers need a few more settings:
 - **WebSocket speech** goes through `tts.proxy_url` only when you configure it.
 - **Video references** are passed as public image or video URLs. Supported counts and
   first/last-frame support vary by model.
-- **[MuAPI](https://muapi.ai)** (video) and **[OpenRouter](https://openrouter.ai)** (image and
-  video) run only when you select `muapi` or `openrouter` as the provider; a key alone never
-  selects them. Their keys, default models and limits are in
-  [provider details](./docs/providers.md).
+- **[MuAPI](https://muapi.ai)** (video), **[OpenRouter](https://openrouter.ai)** (image and
+  video) and **[loopling](https://loopling.ai/developers)** (video) run only when you select
+  `muapi`, `openrouter` or `loopling` as the provider; a key alone never selects them. Their
+  keys, default models and limits are in [provider details](./docs/providers.md).
 
 Provider model catalogs describe each provider's API contract. They don't guarantee live
 availability or pricing.
@@ -625,10 +625,10 @@ in the same timeline as motion graphics and generated shots.
 ### Which video, image and speech models can it use?
 
 For video: Seedance, Kling, Veo (through Google or Google Cloud), Runway, Wan, MiniMax and
-Vidu, plus Atlas, MuAPI and OpenRouter. For images: Gemini, OpenAI or any OpenAI-compatible
-endpoint (including Seedream), and OpenRouter. For speech: OpenAI, Doubao, MiniMax, Alibaba
-(Qwen and CosyVoice), Google, ElevenLabs and OpenAI-compatible endpoints. All of them run on
-your own keys. See [BYO generation providers](#byo-generation-providers).
+Vidu, plus Atlas, MuAPI, OpenRouter and loopling. For images: Gemini, OpenAI or any
+OpenAI-compatible endpoint (including Seedream), and OpenRouter. For speech: OpenAI, Doubao,
+MiniMax, Alibaba (Qwen and CosyVoice), Google, ElevenLabs and OpenAI-compatible endpoints.
+All of them run on your own keys. See [BYO generation providers](#byo-generation-providers).
 
 ### How do I install it?
 

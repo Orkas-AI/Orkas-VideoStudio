@@ -314,7 +314,7 @@ ovs studio --production ./lamp-ad --agent claude    # canvas with its own Claude
 |---|---|---|
 | 音声合成（`ovs speak`） | `openai`、`openai-compatible`、`doubao`、`minimax`、`aliyun`（Qwen / CosyVoice）、`google`、`elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
 | 画像（`ovs image`） | `openai`（Seedream を含む任意の OpenAI 互換エンドポイント）、`gemini`、`minimax`、`openrouter`、`orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| 動画（`ovs video`） | `doubao`（Seedance）、`minimax`、`vidu`、`kling`、`google`（Veo）、`google-cloud`（Veo）、`runway`、`aliyun`（Wan）、`atlas`、`muapi`、`openrouter`、`orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| 動画（`ovs video`） | `doubao`（Seedance）、`minimax`、`vidu`、`kling`、`google`（Veo）、`google-cloud`（Veo）、`runway`、`aliyun`（Wan）、`atlas`、`muapi`、`openrouter`、`orkas`、`loopling` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 Orkas の公開 API を使うには、`image.provider` または `video.provider` に `orkas` を指定し、`ORKAS_API_KEY` を設定します。動画は `ovs video --quote` で見積もりを取得し、費用の承認後、同じモデルと設定に `--quote-id` を付けて生成します。
 
@@ -335,7 +335,7 @@ ovs video-params --request '{"duration":5,"ratio":"9:16"}' # what that request w
 - **クローン専用の声**には、プロバイダーに登録した音声 ID が必要です。
 - **WebSocket の音声合成**は、`tts.proxy_url` を設定した場合にのみ、そのプロキシを経由します。
 - **動画の参照素材**は、公開された画像または動画の URL として渡されます。対応する数や、最初/最後のフレームへの対応はモデルによって異なります。
-- **[MuAPI](https://muapi.ai)**（動画）と **[OpenRouter](https://openrouter.ai)**（画像と動画）は、プロバイダーに `muapi` または `openrouter` を指定したときだけ使われます。キーを設定しただけで選ばれることはありません。必要なキー、デフォルトのモデル、制限は[プロバイダーの詳細](./docs/providers.md)（英語）をご覧ください。
+- **[MuAPI](https://muapi.ai)**（動画）、**[OpenRouter](https://openrouter.ai)**（画像と動画）、**[loopling](https://loopling.ai/developers)**（動画）は、プロバイダーに `muapi`、`openrouter`、`loopling` のいずれかを指定したときだけ使われます。キーを設定しただけで選ばれることはありません。必要なキー、デフォルトのモデル、制限は[プロバイダーの詳細](./docs/providers.md)（英語）をご覧ください。
 
 プロバイダーのモデルカタログは、各プロバイダーの API 仕様を記述したものです。現時点での利用可否や料金を保証するものではありません。
 
@@ -421,7 +421,7 @@ OrkasVideoStudio は無料で、MIT ライセンスです。編集、デザイ�
 
 ### どの動画・画像・音声モデルを使えますか？
 
-動画では Seedance、Kling、Veo（Google または Google Cloud 経由）、Runway、Wan、MiniMax、Vidu、OpenRouter に加え、Atlas と MuAPI を使えます。画像では Gemini と OpenRouter に加え、OpenAI または Seedream を含む任意の OpenAI 互換エンドポイントを使えます。音声では OpenAI、Doubao、MiniMax、Alibaba（Qwen と CosyVoice）、Google、ElevenLabs、OpenAI 互換エンドポイントを使えます。いずれも自分のキーで動作します。[生成プロバイダーの持ち込み（BYO）](#生成プロバイダーの持ち込みbyo)をご覧ください。
+動画では Seedance、Kling、Veo（Google または Google Cloud 経由）、Runway、Wan、MiniMax、Vidu、OpenRouter に加え、Atlas、MuAPI、loopling を使えます。画像では Gemini と OpenRouter に加え、OpenAI または Seedream を含む任意の OpenAI 互換エンドポイントを使えます。音声では OpenAI、Doubao、MiniMax、Alibaba（Qwen と CosyVoice）、Google、ElevenLabs、OpenAI 互換エンドポイントを使えます。いずれも自分のキーで動作します。[生成プロバイダーの持ち込み（BYO）](#生成プロバイダーの持ち込みbyo)をご覧ください。
 
 ### インストールするにはどうすればいいですか？
 

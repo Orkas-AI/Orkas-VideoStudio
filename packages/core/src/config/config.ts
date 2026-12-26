@@ -24,7 +24,7 @@ export interface ImageProviderConfig {
   model?: string;
 }
 export interface VideoProviderConfig {
-  provider?: 'doubao' | 'atlas' | 'muapi' | 'minimax' | 'vidu' | 'kling' | 'google' | 'google-cloud' | 'runway' | 'aliyun' | 'openrouter' | 'orkas';
+  provider?: 'doubao' | 'atlas' | 'muapi' | 'minimax' | 'vidu' | 'kling' | 'google' | 'google-cloud' | 'runway' | 'aliyun' | 'openrouter' | 'orkas' | 'loopling';
   workspace_id?: string;
   region?: string;
   base_url?: string;
@@ -109,17 +109,20 @@ export function loadConfig(): OvsConfig {
   const configuredVideoProvider = normalizeProvider<VideoProviderConfig['provider'] & string>(process.env.OVS_VIDEO_PROVIDER);
   const fileVideoProvider = normalizeProvider<VideoProviderConfig['provider'] & string>(fromFile.video?.provider);
   const effectiveVideoProvider = configuredVideoProvider ?? fileVideoProvider;
-  // MUAPI_API_KEY / OPENROUTER_API_KEY are intentionally opt-in: an unrelated
-  // key in the shell must never change a provider-less config into a billable
-  // request. When the vendor is explicitly selected, its vendor-specific key
-  // wins over the generic key so a stale OVS_VIDEO_API_KEY cannot silently 401.
+  // MUAPI_API_KEY / OPENROUTER_API_KEY / LOOPLING_API_KEY are intentionally
+  // opt-in: an unrelated key in the shell must never change a provider-less
+  // config into a billable request. When the vendor is explicitly selected, its
+  // vendor-specific key wins over the generic key so a stale OVS_VIDEO_API_KEY
+  // cannot silently 401.
   const videoApiKey = effectiveVideoProvider === 'muapi'
     ? process.env.MUAPI_API_KEY || process.env.OVS_VIDEO_API_KEY
     : effectiveVideoProvider === 'openrouter'
       ? process.env.OPENROUTER_API_KEY || process.env.OVS_VIDEO_API_KEY
       : effectiveVideoProvider === 'orkas'
         ? process.env.ORKAS_API_KEY || process.env.OVS_VIDEO_API_KEY
-        : process.env.OVS_VIDEO_API_KEY;
+        : effectiveVideoProvider === 'loopling'
+          ? process.env.LOOPLING_API_KEY || process.env.OVS_VIDEO_API_KEY
+          : process.env.OVS_VIDEO_API_KEY;
   const video: VideoProviderConfig = {
     ...fromFile.video,
     ...(effectiveVideoProvider ? { provider: effectiveVideoProvider } : {}),

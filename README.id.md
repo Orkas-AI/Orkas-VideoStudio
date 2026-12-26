@@ -314,7 +314,7 @@ Konfigurasikan penyedia di `~/.config/orkas-video-studio/config.json` (atau `$OV
 |---|---|---|
 | Suara ucapan (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
 | Gambar (`ovs image`) | `openai` (endpoint apa pun yang kompatibel dengan OpenAI, termasuk Seedream), `gemini`, `minimax`, `openrouter`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas`, `loopling` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 Untuk memakai API publik Orkas, pilih `orkas` di `image.provider` atau `video.provider` dan atur `ORKAS_API_KEY`. Untuk video, minta perkiraan biaya dengan `ovs video --quote`. Setelah biaya disetujui, gunakan model dan pengaturan yang sama dengan `--quote-id`.
 
@@ -335,7 +335,7 @@ Beberapa penyedia memerlukan beberapa pengaturan tambahan:
 - **Suara khusus kloning** memerlukan ID suara yang Anda daftarkan pada penyedia.
 - **Suara ucapan via WebSocket** melewati `tts.proxy_url` hanya jika Anda mengonfigurasinya.
 - **Referensi video** diberikan sebagai URL gambar atau video publik. Jumlah yang didukung dan dukungan frame pertama/terakhir berbeda-beda menurut model.
-- **[MuAPI](https://muapi.ai)** (video) dan **[OpenRouter](https://openrouter.ai)** (gambar dan video) hanya dipakai jika Anda memilih `muapi` atau `openrouter` sebagai penyedia; kunci saja tidak pernah memilihnya. Kunci, model default, dan batasannya ada di [detail penyedia](./docs/providers.md) (dalam bahasa Inggris).
+- **[MuAPI](https://muapi.ai)** (video), **[OpenRouter](https://openrouter.ai)** (gambar dan video), dan **[loopling](https://loopling.ai/developers)** (video) hanya dipakai jika Anda memilih `muapi`, `openrouter`, atau `loopling` sebagai penyedia; kunci saja tidak pernah memilihnya. Kunci, model default, dan batasannya ada di [detail penyedia](./docs/providers.md) (dalam bahasa Inggris).
 
 Katalog model penyedia menjelaskan kontrak API setiap penyedia. Katalog ini tidak menjamin ketersediaan atau harga yang berlaku saat ini.
 
@@ -421,7 +421,7 @@ Bisa. OrkasVideoStudio memangkas dan menggabungkan klip, mengubah bingkainya ke 
 
 ### Model video, gambar, dan suara ucapan apa saja yang bisa dipakai?
 
-Untuk video: Seedance, Kling, Veo (melalui Google atau Google Cloud), Runway, Wan, MiniMax, dan Vidu, ditambah Atlas, MuAPI, dan OpenRouter. Untuk gambar: Gemini, serta OpenAI atau endpoint apa pun yang kompatibel dengan OpenAI, termasuk Seedream, dan OpenRouter. Untuk suara ucapan: OpenAI, Doubao, MiniMax, Alibaba (Qwen dan CosyVoice), Google, ElevenLabs, dan endpoint yang kompatibel dengan OpenAI. Semuanya berjalan dengan kunci Anda sendiri. Lihat [Penyedia pembuatan konten milik Anda sendiri (BYO)](#penyedia-pembuatan-konten-milik-anda-sendiri-byo).
+Untuk video: Seedance, Kling, Veo (melalui Google atau Google Cloud), Runway, Wan, MiniMax, dan Vidu, ditambah Atlas, MuAPI, OpenRouter, dan loopling. Untuk gambar: Gemini, serta OpenAI atau endpoint apa pun yang kompatibel dengan OpenAI, termasuk Seedream, dan OpenRouter. Untuk suara ucapan: OpenAI, Doubao, MiniMax, Alibaba (Qwen dan CosyVoice), Google, ElevenLabs, dan endpoint yang kompatibel dengan OpenAI. Semuanya berjalan dengan kunci Anda sendiri. Lihat [Penyedia pembuatan konten milik Anda sendiri (BYO)](#penyedia-pembuatan-konten-milik-anda-sendiri-byo).
 
 ### Bagaimana cara menginstalnya?
 

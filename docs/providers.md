@@ -1,7 +1,7 @@
 # Provider details
 
-Settings for the MuAPI and OpenRouter providers. For the full provider list, the config file
-and environment variables, see [BYO generation providers](../README.md#byo-generation-providers).
+Settings for the MuAPI, OpenRouter and loopling providers. For the full provider list, the config
+file and environment variables, see [BYO generation providers](../README.md#byo-generation-providers).
 
 ## MuAPI (video)
 
@@ -32,6 +32,17 @@ reference images) and video to `POST {base}/videos` (default model
 `{base}/videos/{id}`); signed result URLs download without auth and `unsigned_urls` download
 with Bearer auth. Every request sends `HTTP-Referer` / `X-Title` attribution so OpenRouter can
 report usage back to this project. The default base URL is `https://openrouter.ai/api/v1`.
+
+## loopling (video)
+
+**[loopling](https://loopling.ai/developers)** must be selected explicitly with
+`video.provider: "loopling"`. When selected, `LOOPLING_API_KEY`
+([create one](https://loopling.ai/developers/keys)) takes precedence over `OVS_VIDEO_API_KEY`;
+the key never selects loopling by itself. The default model is `seedance-2.5-flash`, and
+`ovs video-models` lists every available model with its limits. Local images from the canvas are
+uploaded to loopling as references. Every request sends `metadata.client` set to
+`OrkasVideoStudio` so loopling can tell which integration it came from. The base URL is always
+`https://loopling.ai/v1`.
 
 Provider model catalogs describe each provider's API contract. They don't guarantee live
 availability or pricing.

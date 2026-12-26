@@ -314,7 +314,7 @@ ovs studio --production ./lamp-ad --agent claude    # canvas with its own Claude
 |---|---|---|
 | 음성 합성(`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun`(Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
 | 이미지(`ovs image`) | `openai`(Seedream을 포함한 모든 OpenAI 호환 엔드포인트), `gemini`, `minimax`, `openrouter`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| 동영상(`ovs video`) | `doubao`(Seedance), `minimax`, `vidu`, `kling`, `google`(Veo), `google-cloud`(Veo), `runway`, `aliyun`(Wan), `atlas`, `muapi`, `openrouter`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| 동영상(`ovs video`) | `doubao`(Seedance), `minimax`, `vidu`, `kling`, `google`(Veo), `google-cloud`(Veo), `runway`, `aliyun`(Wan), `atlas`, `muapi`, `openrouter`, `orkas`, `loopling` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 Orkas 공개 API를 사용하려면 `image.provider` 또는 `video.provider`를 `orkas`로 선택하고 `ORKAS_API_KEY`를 설정하세요. 비디오는 `ovs video --quote`로 예상 비용을 조회한 뒤, 승인 후 동일한 모델 및 설정과 `--quote-id`를 사용해 생성합니다.
 
@@ -335,7 +335,7 @@ ovs video-params --request '{"duration":5,"ratio":"9:16"}' # what that request w
 - **클론 전용 음성**에는 제공업체에 등록한 음성 ID가 필요합니다.
 - **WebSocket 음성 합성**은 직접 설정한 경우에만 `tts.proxy_url`을 거칩니다.
 - **동영상 참조 자료**는 공개된 이미지 또는 동영상 URL로 전달됩니다. 지원 개수와 첫 프레임/마지막 프레임 지원 여부는 모델마다 다릅니다.
-- **[MuAPI](https://muapi.ai)**(동영상)와 **[OpenRouter](https://openrouter.ai)**(이미지와 동영상)는 제공업체를 `muapi` 또는 `openrouter`로 지정했을 때만 사용됩니다. 키만 있다고 선택되지는 않습니다. 필요한 키, 기본 모델, 제한은 [제공업체 세부 정보](./docs/providers.md)(영어)를 참고하세요.
+- **[MuAPI](https://muapi.ai)**(동영상), **[OpenRouter](https://openrouter.ai)**(이미지와 동영상), **[loopling](https://loopling.ai/developers)**(동영상)은 제공업체를 `muapi`, `openrouter` 또는 `loopling`으로 지정했을 때만 사용됩니다. 키만 있다고 선택되지는 않습니다. 필요한 키, 기본 모델, 제한은 [제공업체 세부 정보](./docs/providers.md)(영어)를 참고하세요.
 
 제공업체 모델 카탈로그는 각 제공업체의 API 사양을 설명합니다. 실시간 이용 가능 여부나 가격을 보장하지는 않습니다.
 
@@ -421,7 +421,7 @@ OrkasVideoStudio는 무료이며 MIT 라이선스입니다. 편집, 디자인된
 
 ### 어떤 동영상, 이미지, 음성 모델을 쓸 수 있나요?
 
-동영상에는 Seedance, Kling, Veo(Google 또는 Google Cloud 경유), Runway, Wan, MiniMax, Vidu, OpenRouter와 함께 Atlas, MuAPI를 쓸 수 있습니다. 이미지에는 Gemini와 OpenRouter, 그리고 OpenAI 또는 Seedream을 포함한 모든 OpenAI 호환 엔드포인트를 쓸 수 있습니다. 음성에는 OpenAI, Doubao, MiniMax, Alibaba(Qwen 및 CosyVoice), Google, ElevenLabs, OpenAI 호환 엔드포인트를 쓸 수 있습니다. 모두 자신의 키로 실행됩니다. [생성 제공업체 직접 연결(BYO)](#생성-제공업체-직접-연결byo)을 참고하세요.
+동영상에는 Seedance, Kling, Veo(Google 또는 Google Cloud 경유), Runway, Wan, MiniMax, Vidu, OpenRouter와 함께 Atlas, MuAPI, loopling을 쓸 수 있습니다. 이미지에는 Gemini와 OpenRouter, 그리고 OpenAI 또는 Seedream을 포함한 모든 OpenAI 호환 엔드포인트를 쓸 수 있습니다. 음성에는 OpenAI, Doubao, MiniMax, Alibaba(Qwen 및 CosyVoice), Google, ElevenLabs, OpenAI 호환 엔드포인트를 쓸 수 있습니다. 모두 자신의 키로 실행됩니다. [생성 제공업체 직접 연결(BYO)](#생성-제공업체-직접-연결byo)을 참고하세요.
 
 ### 어떻게 설치하나요?
 

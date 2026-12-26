@@ -314,7 +314,7 @@ Configurez les fournisseurs dans `~/.config/orkas-video-studio/config.json` (ou 
 |---|---|---|
 | Synthèse vocale (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
 | Image (`ovs image`) | `openai` (tout point de terminaison compatible OpenAI, y compris Seedream), `gemini`, `minimax`, `openrouter`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| Vidéo (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Vidéo (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas`, `loopling` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 Pour utiliser l’API publique d’Orkas, choisissez `orkas` dans `image.provider` ou `video.provider` et définissez `ORKAS_API_KEY`. Pour les vidéos, demandez une estimation avec `ovs video --quote`. Après validation du coût, générez avec le même modèle, les mêmes réglages et `--quote-id`.
 
@@ -335,7 +335,7 @@ Certains fournisseurs nécessitent quelques réglages supplémentaires :
 - Les **voix uniquement clonées** nécessitent l'identifiant de voix que vous avez enregistré auprès du fournisseur.
 - La **synthèse vocale via WebSocket** ne passe par `tts.proxy_url` que si vous le configurez.
 - Les **références vidéo** sont transmises sous forme d'URL publiques d'images ou de vidéos. Le nombre pris en charge et la prise en charge de la première/dernière image varient selon le modèle.
-- **[MuAPI](https://muapi.ai)** (vidéo) et **[OpenRouter](https://openrouter.ai)** (image et vidéo) ne sont utilisés que si vous choisissez `muapi` ou `openrouter` comme fournisseur ; une clé seule ne les sélectionne jamais. Leurs clés, modèles par défaut et limites figurent dans les [détails des fournisseurs](./docs/providers.md) (en anglais).
+- **[MuAPI](https://muapi.ai)** (vidéo), **[OpenRouter](https://openrouter.ai)** (image et vidéo) et **[loopling](https://loopling.ai/developers)** (vidéo) ne sont utilisés que si vous choisissez `muapi`, `openrouter` ou `loopling` comme fournisseur ; une clé seule ne les sélectionne jamais. Leurs clés, modèles par défaut et limites figurent dans les [détails des fournisseurs](./docs/providers.md) (en anglais).
 
 Les catalogues de modèles des fournisseurs décrivent le contrat d'API de chaque fournisseur. Ils ne garantissent ni la disponibilité en temps réel ni les tarifs.
 
@@ -421,7 +421,7 @@ Oui. Il coupe et assemble des clips, les recadre en 9:16, 1:1 ou 16:9, supprime 
 
 ### Quels modèles de vidéo, d'image et de synthèse vocale peut-il utiliser ?
 
-Pour la vidéo : Seedance, Kling, Veo (via Google ou Google Cloud), Runway, Wan, MiniMax et Vidu, ainsi qu'Atlas, MuAPI et OpenRouter. Pour les images : Gemini, et OpenAI ou tout point de terminaison compatible OpenAI, y compris Seedream, et OpenRouter. Pour la synthèse vocale : OpenAI, Doubao, MiniMax, Alibaba (Qwen et CosyVoice), Google, ElevenLabs et les points de terminaison compatibles OpenAI. Tous fonctionnent avec vos propres clés. Voir [Fournisseurs de génération : vos propres clés (BYO)](#fournisseurs-de-génération--vos-propres-clés-byo).
+Pour la vidéo : Seedance, Kling, Veo (via Google ou Google Cloud), Runway, Wan, MiniMax et Vidu, ainsi qu'Atlas, MuAPI, OpenRouter et loopling. Pour les images : Gemini, et OpenAI ou tout point de terminaison compatible OpenAI, y compris Seedream, et OpenRouter. Pour la synthèse vocale : OpenAI, Doubao, MiniMax, Alibaba (Qwen et CosyVoice), Google, ElevenLabs et les points de terminaison compatibles OpenAI. Tous fonctionnent avec vos propres clés. Voir [Fournisseurs de génération : vos propres clés (BYO)](#fournisseurs-de-génération--vos-propres-clés-byo).
 
 ### Comment l'installer ?
 

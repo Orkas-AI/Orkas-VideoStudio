@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Highlights
+
+- Generate videos through your own loopling API key with `video.provider: "loopling"`. It is opt-in: `LOOPLING_API_KEY` (falling back to `OVS_VIDEO_API_KEY`) applies only when the provider is explicitly selected. The default model is `seedance-2.5-flash`, and `ovs video-models` lists the others with their limits.
+
 ## 2026.12.24
 
 ### Highlights

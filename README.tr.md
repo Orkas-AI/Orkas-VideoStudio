@@ -314,7 +314,7 @@ Sağlayıcıları `~/.config/orkas-video-studio/config.json` (veya `$OVS_CONFIG_
 |---|---|---|
 | Konuşma (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
 | Görsel (`ovs image`) | `openai` (Seedream dahil, OpenAI uyumlu herhangi bir uç nokta), `gemini`, `minimax`, `openrouter`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas`, `loopling` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 Orkas genel API’sini kullanmak için `image.provider` veya `video.provider` alanında `orkas` seçin ve `ORKAS_API_KEY` değişkenini ayarlayın. Video için önce `ovs video --quote` ile maliyeti öğrenin. Maliyet onaylandıktan sonra aynı model ve ayarları `--quote-id` ile kullanın.
 
@@ -335,7 +335,7 @@ Bazı sağlayıcılar birkaç ek ayar gerektirir:
 - **Yalnızca klonlama yoluyla kullanılabilen sesler**, sağlayıcıya kaydettirdiğiniz ses kimliğini gerektirir.
 - **WebSocket üzerinden konuşma**, yalnızca siz yapılandırdığınızda `tts.proxy_url` üzerinden geçer.
 - **Video referansları** herkese açık görsel veya video URL'leri olarak iletilir. Desteklenen referans sayısı ve ilk/son kare desteği modele göre değişir.
-- **[MuAPI](https://muapi.ai)** (video) ve **[OpenRouter](https://openrouter.ai)** (görsel ve video) yalnızca sağlayıcı olarak `muapi` veya `openrouter` seçtiğinizde kullanılır; tek başına bir anahtar onları seçmez. Anahtarları, varsayılan modelleri ve sınırları için [sağlayıcı ayrıntılarına](./docs/providers.md) (İngilizce) bakın.
+- **[MuAPI](https://muapi.ai)** (video), **[OpenRouter](https://openrouter.ai)** (görsel ve video) ve **[loopling](https://loopling.ai/developers)** (video) yalnızca sağlayıcı olarak `muapi`, `openrouter` veya `loopling` seçtiğinizde kullanılır; tek başına bir anahtar onları seçmez. Anahtarları, varsayılan modelleri ve sınırları için [sağlayıcı ayrıntılarına](./docs/providers.md) (İngilizce) bakın.
 
 Sağlayıcı model katalogları her sağlayıcının API sözleşmesini tanımlar. Anlık erişilebilirliği veya fiyatlandırmayı garanti etmez.
 
@@ -421,7 +421,7 @@ Evet. Klipleri kırpar ve birleştirir, 9:16, 1:1 veya 16:9 oranına yeniden kad
 
 ### Hangi video, görsel ve konuşma modellerini kullanabilir?
 
-Video için: Seedance, Kling, Veo (Google veya Google Cloud üzerinden), Runway, Wan, MiniMax ve Vidu, ayrıca Atlas, MuAPI ve OpenRouter. Görsel için: Gemini ve OpenAI ya da Seedream dahil OpenAI uyumlu herhangi bir uç nokta ve OpenRouter. Konuşma için: OpenAI, Doubao, MiniMax, Alibaba (Qwen ve CosyVoice), Google, ElevenLabs ve OpenAI uyumlu uç noktalar. Hepsi kendi anahtarlarınızla çalışır. [Kendi üretim sağlayıcılarınızı kullanın](#kendi-üretim-sağlayıcılarınızı-kullanın) bölümüne bakın.
+Video için: Seedance, Kling, Veo (Google veya Google Cloud üzerinden), Runway, Wan, MiniMax ve Vidu, ayrıca Atlas, MuAPI, OpenRouter ve loopling. Görsel için: Gemini ve OpenAI ya da Seedream dahil OpenAI uyumlu herhangi bir uç nokta ve OpenRouter. Konuşma için: OpenAI, Doubao, MiniMax, Alibaba (Qwen ve CosyVoice), Google, ElevenLabs ve OpenAI uyumlu uç noktalar. Hepsi kendi anahtarlarınızla çalışır. [Kendi üretim sağlayıcılarınızı kullanın](#kendi-üretim-sağlayıcılarınızı-kullanın) bölümüne bakın.
 
 ### OrkasVideoStudio nasıl kurulur?
 

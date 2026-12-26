@@ -924,7 +924,7 @@ const main = defineCommand({
         if (!result.ok) process.exitCode = 1;
       },
     }),
-    'video-models': defineCommand({ meta: { name: 'video-models', description: 'List configured video capabilities. Orkas and OpenRouter use live catalogs without generating.' }, async run() { printJson(await video.models()); } }),
+    'video-models': defineCommand({ meta: { name: 'video-models', description: 'List configured video capabilities. Orkas, OpenRouter and loopling use live catalogs without generating.' }, async run() { printJson(await video.models()); } }),
     'video-params': defineCommand({ meta: { name: 'video-params', description: 'Compare wanted and representable native video settings without generating.' }, args: { request: { type: 'string', required: true, description: 'JSON VideoParameterInput' } }, run({ args }) { printJson(video.parameters(JSON.parse(String(args.request)))); } }),
     video: videoCmd,
   },

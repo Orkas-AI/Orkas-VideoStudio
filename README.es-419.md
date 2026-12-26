@@ -314,7 +314,7 @@ Configura los proveedores en `~/.config/orkas-video-studio/config.json` (o `$OVS
 |---|---|---|
 | Voz (`ovs speak`) | `openai`, `openai-compatible`, `doubao`, `minimax`, `aliyun` (Qwen / CosyVoice), `google`, `elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
 | Imagen (`ovs image`) | `openai` (cualquier endpoint compatible con OpenAI, incluido Seedream), `gemini`, `minimax`, `openrouter`, `orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| Video (`ovs video`) | `doubao` (Seedance), `minimax`, `vidu`, `kling`, `google` (Veo), `google-cloud` (Veo), `runway`, `aliyun` (Wan), `atlas`, `muapi`, `openrouter`, `orkas`, `loopling` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 Para usar la API pública de Orkas, elige `orkas` en `image.provider` o `video.provider` y configura `ORKAS_API_KEY`. Para video, consulta el costo con `ovs video --quote`. Una vez aprobado, genera con el mismo modelo, la misma configuración y `--quote-id`.
 
@@ -335,7 +335,7 @@ Algunos proveedores necesitan unos ajustes más:
 - **Las voces disponibles solo por clonación** necesitan el ID de voz que registraste con el proveedor.
 - **La voz por WebSocket** pasa por `tts.proxy_url` solo si lo configuras.
 - **Las referencias de video** se pasan como URLs públicas de imagen o video. La cantidad admitida y el soporte para primer y último fotograma varían según el modelo.
-- **[MuAPI](https://muapi.ai)** (video) y **[OpenRouter](https://openrouter.ai)** (imagen y video) solo se usan si eliges `muapi` u `openrouter` como proveedor; una clave por sí sola nunca los selecciona. Sus claves, modelos predeterminados y límites están en [detalles de los proveedores](./docs/providers.md) (en inglés).
+- **[MuAPI](https://muapi.ai)** (video), **[OpenRouter](https://openrouter.ai)** (imagen y video) y **[loopling](https://loopling.ai/developers)** (video) solo se usan si eliges `muapi`, `openrouter` o `loopling` como proveedor; una clave por sí sola nunca los selecciona. Sus claves, modelos predeterminados y límites están en [detalles de los proveedores](./docs/providers.md) (en inglés).
 
 Los catálogos de modelos de los proveedores describen el contrato de API de cada uno. No garantizan la disponibilidad en tiempo real ni los precios.
 
@@ -421,7 +421,7 @@ Sí. Recorta y une clips, los reencuadra a 9:16, 1:1 o 16:9, elimina silencios y
 
 ### ¿Qué modelos de video, imagen y voz puede usar?
 
-Para video: Seedance, Kling, Veo (mediante Google o Google Cloud), Runway, Wan, MiniMax y Vidu, además de Atlas, MuAPI y OpenRouter. Para imágenes: Gemini, y OpenAI o cualquier endpoint compatible con OpenAI, incluido Seedream, y OpenRouter. Para voz: OpenAI, Doubao, MiniMax, Alibaba (Qwen y CosyVoice), Google, ElevenLabs y endpoints compatibles con OpenAI. Todos funcionan con tus propias claves. Consulta [Trae tus propios proveedores de generación](#trae-tus-propios-proveedores-de-generación).
+Para video: Seedance, Kling, Veo (mediante Google o Google Cloud), Runway, Wan, MiniMax y Vidu, además de Atlas, MuAPI, OpenRouter y loopling. Para imágenes: Gemini, y OpenAI o cualquier endpoint compatible con OpenAI, incluido Seedream, y OpenRouter. Para voz: OpenAI, Doubao, MiniMax, Alibaba (Qwen y CosyVoice), Google, ElevenLabs y endpoints compatibles con OpenAI. Todos funcionan con tus propias claves. Consulta [Trae tus propios proveedores de generación](#trae-tus-propios-proveedores-de-generación).
 
 ### ¿Cómo lo instalo?
 

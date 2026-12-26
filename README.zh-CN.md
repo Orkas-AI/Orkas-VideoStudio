@@ -314,7 +314,7 @@ ovs studio --production ./lamp-ad --agent claude    # canvas with its own Claude
 |---|---|---|
 | 语音（`ovs speak`） | `openai`、`openai-compatible`、`doubao`、`minimax`、`aliyun`（Qwen / CosyVoice）、`google`、`elevenlabs` | `OVS_TTS_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` · `_VOICE` · `_FORMAT` · `_PROXY_URL` |
 | 图片（`ovs image`） | `openai`（任何 OpenAI 兼容端点，包括 Seedream）、`gemini`、`minimax`、`openrouter`、`orkas` | `OVS_IMAGE_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
-| 视频（`ovs video`） | `doubao`（Seedance）、`minimax`、`vidu`、`kling`、`google`（Veo）、`google-cloud`（Veo）、`runway`、`aliyun`（Wan）、`atlas`、`muapi`、`openrouter`、`orkas` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
+| 视频（`ovs video`） | `doubao`（Seedance）、`minimax`、`vidu`、`kling`、`google`（Veo）、`google-cloud`（Veo）、`runway`、`aliyun`（Wan）、`atlas`、`muapi`、`openrouter`、`orkas`、`loopling` | `OVS_VIDEO_PROVIDER` · `_BASE_URL` · `_API_KEY` · `_MODEL` |
 
 使用 Orkas API 时，将 `image.provider` 或 `video.provider` 设为 `orkas`，并设置 `ORKAS_API_KEY`。视频先用 `ovs video --quote` 估价，确认费用后使用相同模型和参数，并传入 `--quote-id`。
 
@@ -335,7 +335,7 @@ ovs video-params --request '{"duration":5,"ratio":"9:16"}' # what that request w
 - **仅限克隆的音色**需要你在服务商处注册的音色 ID。
 - **WebSocket 语音**只有在你配置了 `tts.proxy_url` 时才会经由它连接。
 - **视频参考素材**以公开的图片或视频 URL 传入。支持的数量以及是否支持首尾帧因模型而异。
-- **[MuAPI](https://muapi.ai)**（视频）和 **[OpenRouter](https://openrouter.ai)**（图片和视频）只有在你把服务商设为 `muapi` 或 `openrouter` 时才会启用，单凭 Key 不会自动选中。所需的 Key、默认模型和限制见[服务商详细设置](./docs/providers.md)（英文）。
+- **[MuAPI](https://muapi.ai)**（视频）、**[OpenRouter](https://openrouter.ai)**（图片和视频）和 **[loopling](https://loopling.ai/developers)**（视频）只有在你把服务商设为 `muapi`、`openrouter` 或 `loopling` 时才会启用，单凭 Key 不会自动选中。所需的 Key、默认模型和限制见[服务商详细设置](./docs/providers.md)（英文）。
 
 服务商模型目录描述的是各服务商的 API 约定，并不保证实时可用性或价格。
 
@@ -421,7 +421,7 @@ OrkasVideoStudio 免费，采用 MIT 许可证。剪辑、设计动态图形、�
 
 ### 支持哪些视频、图片和语音模型？
 
-视频：Seedance、Kling、Veo（通过 Google 或 Google Cloud）、Runway、Wan、MiniMax、Vidu 和 OpenRouter，以及 Atlas 和 MuAPI。图片：Gemini 和 OpenRouter，以及 OpenAI 或任何 OpenAI 兼容端点，包括 Seedream。语音：OpenAI、豆包、MiniMax、阿里云（Qwen 和 CosyVoice）、Google、ElevenLabs 和 OpenAI 兼容端点。它们全部使用你自己的 Key。参见[自带生成服务商](#自带生成服务商)。
+视频：Seedance、Kling、Veo（通过 Google 或 Google Cloud）、Runway、Wan、MiniMax、Vidu 和 OpenRouter，以及 Atlas、MuAPI 和 loopling。图片：Gemini 和 OpenRouter，以及 OpenAI 或任何 OpenAI 兼容端点，包括 Seedream。语音：OpenAI、豆包、MiniMax、阿里云（Qwen 和 CosyVoice）、Google、ElevenLabs 和 OpenAI 兼容端点。它们全部使用你自己的 Key。参见[自带生成服务商](#自带生成服务商)。
 
 ### 怎么安装？
 
